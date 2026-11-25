@@ -39,3 +39,4 @@ _bastidores/
 
 # capturas de evidencia regeneradas pelo e2e (nao versionar)
 specs/*/evidencias/
+inventario-vps*.txt

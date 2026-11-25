@@ -1,0 +1,51 @@
+# Producao/staging na VPS. Segredos NUNCA aqui: ficam em /opt/nexo/segredos/*.env (chmod 600, fora do Git).
+# Uso (na VPS, em /opt/nexo):  NEXO_VERSION=<versao> docker compose -f compose.prod.yaml up -d
+name: nexo
+
+x-log: &log
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  db:
+    image: postgres:18.7-bookworm
+    restart: unless-stopped
+    env_file: [/opt/nexo/segredos/db.env] # POSTGRES_USER, POSTGRES_DB, POSTGRES_PASSWORD
+    volumes: [nexo_pgdata:/var/lib/postgresql]
+    networks: [interna] # sem "ports": o banco nao e publicado
+    mem_limit: 512m
+    logging: *log
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: nexo-app:${NEXO_VERSION:?defina NEXO_VERSION}
+    restart: unless-stopped
+    env_file: [/opt/nexo/segredos/app.env] # SEM a credencial do dono do banco
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["127.0.0.1:3010:3000"] # so o Nginx da VPS (mesma maquina) alcanca
+    networks: [interna]
+    mem_limit: 1g
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    logging: *log
+
+  # Migrate e provisionamento (credencial do dono do banco). Nao sobe sozinho:
+  #   docker compose -f compose.prod.yaml run --rm tools node node_modules/prisma/build/index.js migrate deploy
+  tools:
+    image: nexo-app:${NEXO_VERSION:?defina NEXO_VERSION}
+    profiles: ["tools"]
+    env_file: [/opt/nexo/segredos/tools.env]
+    depends_on: { db: { condition: service_healthy } }
+    networks: [interna]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+
+networks:
+  interna: {}
+
+volumes:
+  nexo_pgdata:
