@@ -30,6 +30,12 @@ for (const nome of Object.keys(ambiente)) {
   if (nome === "TEST" || nome === "CI_TEST" || nome.startsWith("VITEST")) delete ambiente[nome];
 }
 
+// Teste nunca envia e-mail de verdade: mesmo com a chave do Resend em app/.env, o app de teste sobe sem ela
+// (valor vazio vale como ausente e o `next start` nao sobrescreve variavel ja definida).
+ambiente.RESEND_API_KEY = "";
+ambiente.EMAIL_FROM = "";
+ambiente.RESEND_API_URL = "";
+
 // Armazenamento de TESTE (R-5): pasta fora de app/ e do Git (ver .gitignore) e segredo de assinatura derivado so para o
 // teste. Os testes HTTP calculam os mesmos valores (tests/http/helpers/storage.ts). Limites pequenos para provar
 // "acima do limite" sem arquivos grandes; cada um pode ser sobrescrito por variavel de ambiente.

@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Copy, Loader2, MailX, UserCheck, UserPlus, UserX } from "lucide-react";
+import { Check, Copy, Loader2, MailCheck, MailX, UserCheck, UserPlus, UserX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -22,6 +22,7 @@ interface Created {
   link: string;
   expiresAt: string;
   email: string;
+  emailSent: boolean;
 }
 
 /**
@@ -48,7 +49,7 @@ export function TeamInviteDialog({ clientName }: { clientName: string }) {
     setFormError(null);
     try {
       const result = await api.inviteTeamMember({ email: values.email, approve: values.approve });
-      setCreated({ link: result.link, expiresAt: result.expiresAt, email: values.email });
+      setCreated({ link: result.link, expiresAt: result.expiresAt, email: values.email, emailSent: result.emailSent });
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.fields.email) setError("email", { message: error.fields.email });
@@ -99,10 +100,22 @@ export function TeamInviteDialog({ clientName }: { clientName: string }) {
               </DialogDescription>
             </DialogHeader>
             <div className="flex items-start gap-3 rounded-md border bg-muted p-3 text-sm" role="status">
-              <MailX className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              {created.emailSent ? (
+                <MailCheck className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              ) : (
+                <MailX className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              )}
               <p>
-                O envio por e-mail ainda não está disponível, então <strong>nenhum e-mail foi enviado</strong>. Copie o link e envie à pessoa por um canal
-                seguro. <strong>Este link aparece só agora</strong>: depois de fechar esta janela não será possível vê-lo de novo (crie outro convite se precisar).
+                {created.emailSent ? (
+                  <>
+                    <strong>O convite foi enviado por e-mail.</strong> Se a pessoa não receber, copie o link e envie por um canal seguro.
+                  </>
+                ) : (
+                  <>
+                    O envio por e-mail não está disponível ou falhou, então <strong>nenhum e-mail foi enviado</strong>. Copie o link e envie à pessoa
+                    por um canal seguro.
+                  </>
+                )} <strong>Este link aparece só agora</strong>: depois de fechar esta janela não será possível vê-lo de novo (crie outro convite se precisar).
               </p>
             </div>
             <Field id={`${id}-link`} label="Link do convite">

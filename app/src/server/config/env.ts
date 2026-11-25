@@ -13,6 +13,10 @@ const csv = (value: string | undefined) =>
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 /** Producao so aceita https; http so para teste local explicito (host de loopback + ALLOW_INSECURE_LOCAL_APP_URL=true). */
+function emptyToUndefined(v: unknown): unknown {
+  return typeof v === "string" && v.trim() === "" ? undefined : v;
+}
+
 export function isAcceptableProductionAppUrl(appUrl: string, allowInsecureLocal: boolean): boolean {
   let u: URL;
   try {
@@ -110,10 +114,35 @@ const schema = z
     TEAM_RATE_MAX: z.coerce.number().int().min(1).max(100000).default(20),
     // Dominios autorizados para link de gravacao (CSV). Vazio = lista padrao do codigo (domain/external-link.ts).
     RECORDING_LINK_DOMAINS: z.string().max(2000).optional(),
+    // ---- E-mail transacional pelo Resend (convite e recuperacao de senha). Valores so em app/.env. ----
+    // Sem os dois, o envio fica indisponivel (a interface avisa e o link do convite e copiado a mao).
+    // Valor vazio (ex.: copiado do .env.example) conta como ausente.
+    RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().regex(/^re_[A-Za-z0-9_]{10,200}$/, "RESEND_API_KEY invalida").optional()),
+    // Remetente de um dominio verificado no Resend. Ex.: Nexo <no-reply@nexo.genezi.com.br>
+    EMAIL_FROM: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .max(200)
+        .regex(/^(?:[^<>\r\n]{1,80} <)?[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}>?$/, "EMAIL_FROM invalido")
+        .optional(),
+    ),
+    // So para teste automatizado: endereco da API. https, ou http em loopback.
+    RESEND_API_URL: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .url()
+        .refine((v) => v.startsWith("https://") || /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(v), "RESEND_API_URL precisa ser https")
+        .default("https://api.resend.com"),
+    ),
   })
   .superRefine((value, ctx) => {
     if (value.NODE_ENV === "production" && value.TRUST_PROXY === undefined) {
       ctx.addIssue({ code: "custom", path: ["TRUST_PROXY"], message: "TRUST_PROXY precisa ser definido (true ou false) em producao" });
+    }
+    if (Boolean(value.RESEND_API_KEY) !== Boolean(value.EMAIL_FROM)) {
+      ctx.addIssue({ code: "custom", path: ["EMAIL_FROM"], message: "RESEND_API_KEY e EMAIL_FROM precisam ser definidos juntos" });
     }
     if (value.NODE_ENV === "production" && !value.STORAGE_SIGNING_SECRET) {
       ctx.addIssue({ code: "custom", path: ["STORAGE_SIGNING_SECRET"], message: "STORAGE_SIGNING_SECRET precisa ser definido em producao" });

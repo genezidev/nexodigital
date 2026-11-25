@@ -1,6 +1,7 @@
 import "server-only";
 import type { NextRequest } from "next/server";
 import { teamInviteBody, teamMemberPatchBody } from "@/lib/schemas-team";
+import { trySendInvitationEmail } from "@/server/email/invitation-mail";
 import { getServerEnv } from "@/server/config/env";
 import { getDb } from "@/server/db/client";
 import type { Authorized } from "@/server/http/api";
@@ -24,13 +25,14 @@ export async function getTeam(a: Authorized, requestId: string) {
   );
 }
 
-/** Cria o convite e devolve o link UMA vez (sem e-mail ainda: o dono copia, como o admin ja faz). */
+/** Cria o convite, tenta enviar por e-mail e devolve o link UMA vez (o dono copia se o envio nao estiver ativo ou falhar). */
 export async function postInvitation(a: Authorized, req: NextRequest, requestId: string) {
   await limitMutation("team", a.ctx.userId);
   const b = await parseBody(req, teamInviteBody);
   const created = await inviteCollaborator(getDb(), a.ctx, { email: b.email, approve: b.approve });
   const link = `${new URL(getServerEnv().APP_URL).origin}/invite/${created.token}`;
-  return json({ invitationId: created.invitationId, link, expiresAt: created.expiresAt.toISOString(), emailSent: false }, 201, requestId);
+  const emailSent = await trySendInvitationEmail(b.email, link);
+  return json({ invitationId: created.invitationId, link, expiresAt: created.expiresAt.toISOString(), emailSent }, 201, requestId);
 }
 
 export async function deleteInvitation(a: Authorized, invitationId: string, requestId: string) {

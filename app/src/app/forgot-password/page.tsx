@@ -1,6 +1,7 @@
 import { MailX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { AuthCard } from "@/components/app/auth-card";
 import { ForgotPasswordForm } from "@/components/app/forgot-password-form";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,9 @@ import { isEmailDeliveryAvailable } from "@/server/config/email";
 
 export const metadata: Metadata = { title: "Recuperar senha" };
 
-export default function ForgotPasswordPage() {
+// Decide em tempo de requisicao (a variavel de ambiente nao pode ficar gravada no build).
+export default async function ForgotPasswordPage() {
+  await connection();
   if (!isEmailDeliveryAvailable()) {
     // Estado honesto: sem envio de e-mail nao existe link de redefinicao. Nada de "enviamos um e-mail".
     return (

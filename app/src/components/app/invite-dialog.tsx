@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Copy, Loader2, MailX, UserPlus } from "lucide-react";
+import { Check, Copy, Loader2, MailCheck, MailX, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -21,6 +21,7 @@ interface Created {
   link: string;
   expiresAt: string;
   email: string;
+  emailSent: boolean;
 }
 
 export function InviteDialog({ clientId, clientName }: { clientId: string; clientName: string }) {
@@ -43,7 +44,7 @@ export function InviteDialog({ clientId, clientName }: { clientId: string; clien
     setFormError(null);
     try {
       const result = await api.createInvitation(clientId, values);
-      setCreated({ link: result.link, expiresAt: result.expiresAt, email: values.email });
+      setCreated({ link: result.link, expiresAt: result.expiresAt, email: values.email, emailSent: result.emailSent });
     } catch (error) {
       if (error instanceof ApiError) {
         for (const [field, message] of Object.entries(error.fields)) {
@@ -97,10 +98,22 @@ export function InviteDialog({ clientId, clientName }: { clientId: string; clien
               </DialogDescription>
             </DialogHeader>
             <div className="flex items-start gap-3 rounded-md border bg-muted p-3 text-sm" role="status">
-              <MailX className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              {created.emailSent ? (
+                <MailCheck className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              ) : (
+                <MailX className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              )}
               <p>
-                O envio por e-mail não está configurado neste ambiente, então <strong>nenhum e-mail foi enviado</strong>. Copie o link e
-                envie à pessoa por um canal seguro. <strong>Este link aparece só agora</strong>: depois de fechar esta janela não será
+                {created.emailSent ? (
+                  <>
+                    <strong>O convite foi enviado por e-mail.</strong> Se a pessoa não receber, copie o link e envie por um canal seguro.
+                  </>
+                ) : (
+                  <>
+                    O envio por e-mail não está configurado ou falhou, então <strong>nenhum e-mail foi enviado</strong>. Copie o link e envie à
+                    pessoa por um canal seguro.
+                  </>
+                )} <strong>Este link aparece só agora</strong>: depois de fechar esta janela não será
                 possível vê-lo de novo (crie outro convite se precisar).
               </p>
             </div>
