@@ -417,3 +417,14 @@ Formato inspirado no MADR (https://github.com/adr/madr, MIT ou CC0).
 **Por que:** menos risco e nada de arquivo de cliente na VPS; dinheiro e o dado mais sensivel do sistema; PIX estatico atende o pedido sem custo e sem custodiar dinheiro.
 
 **Limites aceitos:** o PIX estatico nao confirma sozinho; o link de boleto nao e verificado pelo sistema (sem busca); troca da chave PIX e protegida por confirmacao, auditoria e aviso, nao por segundo fator (MFA do admin e da fase 5).
+
+## D-0030: fase 4: ordem, e-mail e agendador, indicadores publicados e conexao com o Instagram preparada (2026-11-27)
+
+- Data: 2026-11-27 · Estado: decidida pelo dono (ordem pelo agente, a pedido); implementacao em andamento (`specs/0005/spec.md`)
+- Quem decidiu: o dono do projeto
+
+**Escolha:** (1) o cliente so ve indicador **publicado** por periodo. (2) E-mail imediato so para cobranca emitida e relatorio publicado; resumo diario para o resto, com preferencia por pessoa. (3) Agendador: cron da VPS as 08:00 de Maceio chama o app; as regras ficam no app (testaveis). (4) Avisos no fuso de cada cliente. (5) Ordem: e-mail e agendador, indicadores com importacao, links, melhorias, reunioes, paineis. (6) Importacao CSV/JSON com previa; conexao direta com o Instagram **nao entra agora**: o modelo ja tem `method = API` e uma interface `MetricSource`; o conector oficial (Instagram API with Instagram Login) depende de app na Meta com App Review e verificacao do negocio e do cliente autorizar a propria conta.
+
+**Por que:** o resumo diario ja tem valor com o que existe; o CSV cobre o uso enquanto a aprovacao da Meta nao sai; numero nunca e inventado (ausente = nulo).
+
+**Limites aceitos:** e-mail do plano gratis do Resend (100 por dia) exige fila e resumo; o conector automatico fica para quando houver app aprovado; Postiz (AGPL-3.0) so como servico separado, se um dia for necessario.

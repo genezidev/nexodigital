@@ -59,12 +59,20 @@ API do Instagram, Meta ou Postiz, leitura automática de redes (nada de raspagem
 
 Unitários: comparação (anterior zero ou ausente), períodos equivalentes e sobrepostos, validação de CSV (datas, números em pt-BR, colunas), deduplicação e revisão, deduplicação de e-mail. Integração (banco real): isolamento por cliente e papel em todas as tabelas, importação transacional (erro numa linha não grava nada), revisão preservada, preferências, fila de e-mail sem duplicar. HTTP: o cliente não recebe rascunho, nota interna nem dado de outro cliente. E2E: importar CSV com prévia e erros, comparação no painel do cliente, reunião e ata compartilhadas, resumo de avisos; acessibilidade, celular e tema escuro. Mutação em cada regra de comparação e de dado ausente. Ao final, `python scripts/verificar.py --executar`.
 
-## Decisões pendentes do dono
+## Decisões do dono (2026-11-27) — spec aprovada para construir
 
-1. **Indicadores publicados:** o cliente só vê o que a agência **publicar** (como nos relatórios), ou vê tudo que for cadastrado? Recomendo **publicar por período**, para você revisar antes.
-2. **Importação:** aceitar o CSV de exportação do Instagram Insights como está (com mapeamento de colunas guardado para a próxima vez)? Preciso de **um exemplo real do arquivo** (sem dados pessoais) para o mapeamento inicial.
-3. **E-mail:** só **resumo diário** (um por pessoa, com o plano grátis de 100 por dia), ou também um e-mail imediato para eventos importantes (cobrança emitida, relatório publicado)? Recomendo imediato só para cobrança e relatório, e resumo para o resto.
-4. **Agendador:** posso usar o cron da própria VPS (uma linha, junto do backup) para disparar a tarefa diária? Horário sugerido: 08:00 no fuso de Maceió.
-5. **Fuso dos avisos:** usar o fuso de cada cliente (hoje Maceió) para "vence hoje" e "reunião amanhã"?
-6. **Linha de base do primeiro cliente:** você importa o CSV original ou prefere que eu deixe só a tela pronta?
-7. **Ordem dentro da fase:** sugiro P5 (e-mail e agendador) **antes** de P1 a P4, porque o resumo diário já tem valor com o que existe (cobrança, aprovação, gravação), ou prefere indicadores primeiro?
+1. **Indicadores publicados:** o cliente só vê o que a agência **publicar** (por período).
+2. **Importação:** CSV do Instagram Insights com mapeamento de colunas guardado. O dono vai tentar obter um exemplo real; **não bloqueia** o restante. Conexão direta com o Instagram do cliente: ver "Conexão automática com o Instagram" abaixo.
+3. **E-mail:** imediato **só** para cobrança emitida e relatório publicado; resumo diário para o resto.
+4. **Agendador:** cron da própria VPS, 08:00 no fuso de Maceió.
+5. **Fuso:** o de cada cliente.
+6. **Linha de base do primeiro cliente:** tela e importador prontos; a importação do CSV original acontece quando o arquivo existir (sem bloquear nada).
+7. **Ordem (decidida pelo agente, a pedido do dono):** **P5 primeiro** (e-mail e agendador, que já têm valor com cobrança, aprovação e gravação), depois **P1** (indicadores e importação), **P2** (links), **P3** (melhorias), **P4** (reuniões) e **P6** (painéis).
+
+### Conexão automática com o Instagram (pergunta do dono) — fora desta entrega, preparada
+
+- **Existe e é oficial:** a *Instagram API with Instagram Login* (Meta) lê métricas da conta **profissional** (comercial ou criador) depois que o próprio dono da conta autoriza por login. Não há raspagem e não depende do Abre.bio.
+- **O que exige:** (1) um app na Meta (conta de desenvolvedor da agência); (2) a conta do cliente ser profissional; (3) o cliente clicar em "autorizar"; (4) como a agência atende contas de **outras pessoas**, o app precisa de *Advanced Access*, que passa por **App Review e verificação do negócio** (política de privacidade, vídeo de demonstração, instruções para o revisor). Em modo de desenvolvimento dá para testar com contas que tenham função no app, sem revisão.
+- **Limites reais:** algumas métricas não existem em contas com menos de 100 seguidores; métricas de usuário só guardam cerca de 90 dias; os dados podem atrasar até 48 h; quando falta dado a API devolve **vazio, não zero** (igual à nossa regra).
+- **Como entra aqui:** o modelo de dados já nasce com `method = MANUAL | IMPORTACAO | API`. Quando a agência tiver o app aprovado, um conector entra por trás de uma interface (`MetricSource`), com token guardado só no servidor (cifrado), escopo mínimo, expiração e revogação, e grava no mesmo `metric_snapshots`. **Nada do restante muda.** Até lá, o CSV (Insights ou Meta Business Suite) cobre o uso.
+- **Postiz (GitHub):** é um agendador de posts de código aberto (licença **AGPL-3.0**), com Instagram entre as redes; não é uma biblioteca de métricas e a AGPL obrigaria a abrir o nosso código se o incorporássemos. Se um dia for útil, roda **separado**, como serviço próprio, e o Nexo conversa com ele (fase 6).
