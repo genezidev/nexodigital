@@ -13,6 +13,7 @@ import {
 } from "@/server/domain/content-state";
 import { ConflictError, DomainRuleError, NotFoundError } from "@/server/errors";
 import { recordAudit } from "@/server/repositories/audit";
+import { notify } from "@/server/services/notifications";
 import { countEvidence } from "@/server/repositories/assets";
 import { getCycle } from "@/server/repositories/cycles";
 import {
@@ -265,6 +266,10 @@ export async function sendVersion(db: Db, ctx: TenantContext, contentId: string,
     if (!draft) throw new DomainRuleError("NO_DRAFT", "Nao ha rascunho para enviar.");
     if (expectedDraftId !== undefined && draft.id !== expectedDraftId) throw new ConflictError("STALE_VERSION", "O rascunho mudou: recarregue antes de enviar.");
     await publishVersion(s, content, draft.id, next, "send");
+    // So avisa o cliente se ele enxerga a peca (compartilhada) e se ela foi mesmo para aprovacao.
+    if (next === "AGUARDANDO_APROVACAO" && content.visibility === "COMPARTILHADO") {
+      await notify(s.tx, { clientId: ctx.clientId, audience: "CLIENT_APPROVERS", type: "CONTENT_SENT_FOR_APPROVAL", excludeUserId: ctx.userId, target: { kind: "content", id: contentId }, detail: content.title });
+    }
     return { versionId: draft.id, status: next };
   });
 }
@@ -346,6 +351,14 @@ export async function decideApproval(db: Db, ctx: TenantContext, input: Decision
         const sub = cycle ? await getSubscription(s, cycle.subscriptionId) : null;
         overRevisionLimit = !!sub && (await countRevisionRequests(s, input.contentId)) > sub.revisionsPerPiece;
       }
+      await notify(s.tx, {
+        clientId: ctx.clientId,
+        audience: "AGENCY",
+        type: input.decision === "APROVADO" ? "CONTENT_APPROVED" : "CONTENT_CHANGES_REQUESTED",
+        excludeUserId: ctx.userId,
+        target: { kind: "content", id: input.contentId },
+        detail: content.title,
+      });
       return { approvalId: approval.id, replayed: false, overRevisionLimit };
     });
   } catch (e) {
@@ -370,6 +383,17 @@ export async function addComment(
     const visible = input.contentId ? await getContent(s, input.contentId) : await getScript(s, input.scriptId!);
     if (!visible) throw new NotFoundError();
     const row = await insertComment(s, { ...input, body });
+    // Comentario INTERNO nunca avisa o cliente; o compartilhado avisa o outro lado.
+    if (input.visibility === "COMPARTILHADO") {
+      await notify(s.tx, {
+        clientId: ctx.clientId,
+        audience: isAgency(ctx) ? "CLIENT_ALL" : "AGENCY",
+        type: "COMMENT_ADDED",
+        excludeUserId: ctx.userId,
+        target: input.contentId ? { kind: "content", id: input.contentId } : { kind: "script", id: input.scriptId! },
+        detail: visible.title,
+      });
+    }
     return { id: row.id };
   });
 }

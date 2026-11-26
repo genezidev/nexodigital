@@ -112,6 +112,8 @@ const schema = z
     MEDIA_LINK_RATE_MAX: z.coerce.number().int().min(1).max(100000).default(60),
     // Limite por pessoa (janela de 10 min) para convidar e gerenciar a equipe do proprio cliente (D-0026).
     TEAM_RATE_MAX: z.coerce.number().int().min(1).max(100000).default(20),
+    // Limite por pessoa (janela de 10 min) para marcar avisos do sino como lidos.
+    NOTIFICATION_RATE_MAX: z.coerce.number().int().min(1).max(100000).default(120),
     // Dominios autorizados para link de gravacao (CSV). Vazio = lista padrao do codigo (domain/external-link.ts).
     RECORDING_LINK_DOMAINS: z.string().max(2000).optional(),
     // ---- E-mail transacional pelo Resend (convite e recuperacao de senha). Valores so em app/.env. ----

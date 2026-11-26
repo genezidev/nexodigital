@@ -23,6 +23,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { BrandMark } from "@/components/app/brand";
+import { NotificationBell } from "@/components/app/notification-bell";
 import { ThemeSync, ThemeToggle, type ThemeChoice } from "@/components/app/theme";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,7 +36,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { ApiError, api } from "@/lib/api/client";
+import { ApiError, api, type NotificationsPayload } from "@/lib/api/client";
 import { hardNavigate } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
@@ -72,6 +73,8 @@ export interface ShellProps {
   profileHref: string;
   /** Portal: clientes que a pessoa pode escolher. O servidor reconfere a escolha. */
   switcher?: { activeClientId: string | null; clients: { id: string; name: string }[] };
+  /** Avisos iniciais do sino (carregados no servidor); null se nao foi possivel carregar. */
+  notifications?: NotificationsPayload | null;
   children: ReactNode;
 }
 
@@ -196,7 +199,7 @@ function ClientSwitcher({ switcher }: { switcher: NonNullable<ShellProps["switch
   );
 }
 
-export function AppShell({ area, user, themePreference, nav, contextLabel, profileHref, switcher, children }: ShellProps) {
+export function AppShell({ area, user, themePreference, nav, contextLabel, profileHref, switcher, notifications, children }: ShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   return (
     <div className="min-h-dvh">
@@ -241,6 +244,7 @@ export function AppShell({ area, user, themePreference, nav, contextLabel, profi
             )}
           </div>
 
+          <NotificationBell initial={notifications ?? null} />
           <ThemeToggle preference={themePreference} />
           <UserMenu user={user} profileHref={profileHref} />
         </header>

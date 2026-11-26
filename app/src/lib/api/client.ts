@@ -114,6 +114,23 @@ function toApiError(status: number, payload: unknown): ApiError {
   return new ApiError(status, code, message);
 }
 
+const notificationsOut = z.object({
+  unread: z.number(),
+  items: z.array(
+    z.object({
+      id: z.string(),
+      clientName: z.string(),
+      type: z.string(),
+      title: z.string(),
+      detail: z.string().nullable(),
+      href: z.string(),
+      readAt: z.string().nullable(),
+      createdAt: z.string(),
+    }),
+  ),
+});
+export type NotificationsPayload = z.infer<typeof notificationsOut>;
+
 async function call<S extends z.ZodType>(method: string, path: string, schema: S, body?: unknown): Promise<z.output<S>> {
   let response: Response;
   try {
@@ -293,5 +310,8 @@ export const api = {
 
   switchClient: (clientId: string) => call("POST", "/api/portal/context", nothing, { clientId }),
   setName: (name: string) => call("PATCH", "/api/me/profile", z.object({ name: z.string() }), { name }),
+  notifications: (limit = 20) => call("GET", `/api/me/notifications?limit=${limit}`, notificationsOut),
+  markNotificationRead: (id: string) => call("POST", `/api/me/notifications/${encodeURIComponent(id)}/read`, z.object({ updated: z.number() }), {}),
+  markAllNotificationsRead: () => call("POST", "/api/me/notifications/read-all", z.object({ updated: z.number() }), {}),
   setTheme: (theme: "SYSTEM" | "LIGHT" | "DARK") => call("PUT", "/api/me/theme", z.object({ theme: z.enum(["SYSTEM", "LIGHT", "DARK"]) }), { theme }),
 };

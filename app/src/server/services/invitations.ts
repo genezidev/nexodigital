@@ -8,6 +8,7 @@ import type { Db } from "@/server/db/client";
 import { withSystem, withTenant } from "@/server/db/scope";
 import { ConflictError, InvalidInvitationError, WeakPasswordError } from "@/server/errors";
 import { recordAudit } from "@/server/repositories/audit";
+import { notify } from "@/server/services/notifications";
 import { insertInvitation } from "@/server/repositories/invitations";
 
 export const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 dias (spec 0001)
@@ -126,6 +127,8 @@ export async function acceptInvitation(db: Db, input: AcceptInput, now: Date = n
           diff: { role: inv.role },
         },
       });
+      // Avisa a agencia (admins e staff atribuido) de que a pessoa entrou. Melhor esforco: nunca derruba o aceite.
+      await notify(tx, { clientId: inv.clientId, audience: "AGENCY", type: "INVITATION_ACCEPTED", excludeUserId: user.id, target: { kind: "client" }, detail: name });
       return { userId: user.id, clientId: inv.clientId };
     });
   } catch (error) {

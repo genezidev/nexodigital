@@ -42,6 +42,17 @@ export async function withSystem<T>(db: Db, sys: SystemContext, fn: (tx: Tx) => 
   }, TX_OPTIONS);
 }
 
+/**
+ * Transacao da PROPRIA pessoa, sem cliente e sem escopo de sistema: so grava `app.user_id`. A RLS de `notifications`
+ * (user_id = app_user_id()) e o que garante que ela le e marca como lida so as proprias linhas, mesmo que o codigo erre.
+ */
+export async function withOwnRows<T>(db: Db, userId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  return db.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT set_config('app.client_id', '', true), set_config('app.system', 'off', true), set_config('app.audience', '', true), set_config('app.user_id', ${userId}, true)`;
+    return fn(tx);
+  }, TX_OPTIONS);
+}
+
 export async function withSystemScoped<T>(db: Db, sys: SystemContext, fn: (scope: SystemScoped) => Promise<T>): Promise<T> {
   return withSystem(db, sys, (tx) => fn({ tx, sys }));
 }

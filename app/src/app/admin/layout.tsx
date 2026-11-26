@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { AppShell, type NavItem } from "@/components/app/shell";
+import { loadInitialNotifications } from "@/server/page-notifications";
 import { AccessDenied } from "@/components/app/states";
 import { ROLE_LABEL } from "@/lib/schemas";
 import { getPageActor } from "@/server/page-session";
@@ -38,6 +39,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       nav={nav}
       contextLabel={actor.role === "ADMIN" ? "Painel da agência" : "Equipe da agência"}
       profileHref="/admin/profile"
+      notifications={await loadInitialNotifications(actor.userId)}
     >
       {children}
     </AppShell>

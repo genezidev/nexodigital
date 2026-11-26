@@ -8,6 +8,7 @@ import { checkScriptTransition, isScriptEditable } from "@/server/domain/script-
 import { ConflictError, DomainRuleError, NotFoundError } from "@/server/errors";
 import { getAsset, insertLink } from "@/server/repositories/assets";
 import { recordAudit } from "@/server/repositories/audit";
+import { notify } from "@/server/services/notifications";
 import { getContent } from "@/server/repositories/contents";
 import { assertAssignable } from "@/server/services/contents";
 import {
@@ -87,6 +88,12 @@ async function moveScript(s: Scoped, scriptId: string, to: ScriptStatus, opts: {
   if (!r.ok) throw new DomainRuleError(r.code, r.message, r.allowed);
   await updateScript(s, scriptId, { status: to });
   await recordAudit(s, { action: "script.status_changed", entityType: "script", entityId: scriptId, diff: { from: script.status, to, rerecording: opts.rerecording === true } });
+  // O cliente so ve o roteiro a partir de ENVIADO: avisa nas passagens que dependem dele.
+  const clientSide = to === "ENVIADO" ? { audience: "CLIENT_ALL" as const, type: "SCRIPT_SENT" as const }
+    : to === "AGUARDANDO_APROVACAO" ? { audience: "CLIENT_APPROVERS" as const, type: "SCRIPT_AWAITING_APPROVAL" as const }
+    : to === "AGUARDANDO_GRAVACAO" && opts.rerecording ? { audience: "CLIENT_ALL" as const, type: "RECORDING_RERECORD_REQUESTED" as const }
+    : null;
+  if (clientSide) await notify(s.tx, { clientId: s.ctx.clientId, ...clientSide, excludeUserId: s.ctx.userId, target: { kind: "script", id: scriptId }, detail: script.title });
 }
 
 export async function transitionScript(db: Db, ctx: TenantContext, scriptId: string, to: ScriptStatus, opts: { rerecording?: boolean; justification?: string } = {}) {
@@ -135,6 +142,7 @@ export async function submitRecording(db: Db, ctx: TenantContext, input: SubmitR
     });
     if (input.assetId) await insertLink(s, { assetId: input.assetId, role: "GRAVACAO", recordingId: rec.id });
     await recordAudit(s, { action: "recording.submitted", entityType: "recording", entityId: rec.id, diff: { scriptId: input.scriptId, kind: rec.kind } });
+    await notify(s.tx, { clientId: ctx.clientId, audience: "AGENCY", type: "RECORDING_SUBMITTED", excludeUserId: ctx.userId, target: { kind: "script", id: input.scriptId }, detail: script.title });
     return { id: rec.id, replayed: false };
   });
 }

@@ -77,6 +77,7 @@ model User {
   recordingsReviewed  Recording[]      @relation("RecordingReviewer")
   assetsUploaded      Asset[]          @relation("AssetUploader")
   mediaLinksCreated   MediaLink[]      @relation("MediaLinkCreator")
+  notifications       Notification[]
 
   @@unique([email])
   @@map("users")
@@ -186,6 +187,7 @@ model Client {
   assets          Asset[]
   assetLinks      AssetLink[]
   mediaLinks      MediaLink[]
+  notifications   Notification[]
 
   @@unique([slug])
   @@map("clients")
@@ -762,4 +764,28 @@ model AppSetting {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@map("app_settings")
+}
+
+// Sino de notificacoes (migration 20261126100000, spec 0003 lote 2). Uma linha por PESSOA avisada. O texto e o destino
+// (`href`, sempre caminho interno) sao gravados na criacao; o nome do cliente tambem, para o administrador ver avisos
+// de varios clientes sem ler `clients`. A pessoa so le e marca como lida as proprias linhas (RLS por `app.user_id`).
+model Notification {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  clientId   String    @map("client_id") @db.Uuid
+  clientName String    @map("client_name")
+  type       String
+  title      String
+  detail     String?
+  href       String
+  entityType String?   @map("entity_type")
+  entityId   String?   @map("entity_id")
+  readAt     DateTime? @map("read_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  client Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("notifications")
 }

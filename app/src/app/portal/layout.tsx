@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppShell, type NavItem } from "@/components/app/shell";
+import { loadInitialNotifications } from "@/server/page-notifications";
 import { ROLE_LABEL } from "@/lib/schemas";
 import { getMyClients, requireClientPageActor } from "@/server/page-session";
 
@@ -30,6 +31,7 @@ export default async function PortalLayout({ children }: { children: ReactNode }
       nav={active?.role === "CLIENT_OWNER" ? NAV_OWNER : NAV}
       contextLabel={active?.name ?? "Portal do cliente"}
       profileHref="/portal/profile"
+      notifications={await loadInitialNotifications(actor.userId)}
       switcher={{ activeClientId: active?.id ?? null, clients: clients.map((c) => ({ id: c.id, name: c.name })) }}
     >
       {children}
