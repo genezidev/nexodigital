@@ -56,11 +56,14 @@ O gancho (`/etc/letsencrypt/renewal-hooks/deploy/nexo-copiar-cert.sh`) copia `fu
 
 Etapa 2 (só depois de o certificado existir): trocar o arquivo pelo `nexo.genezi.com.br.conf` completo, rodar `nginx -t` e só então recarregar. **Se `nginx -t` falhar, não recarregue**: o Nginx é compartilhado com os outros sites.
 
+## 5b. Versão fixa para o compose
+O compose exige `NEXO_VERSION`. Grave em `/opt/nexo/.env` (`NEXO_VERSION=<versao>`, chmod 600) para que cron e comandos sem a variável exportada funcionem; ao publicar outra versão, atualize esse arquivo.
+
 ## 6. Backup e prova de restauração
 ```bash
 bash /opt/nexo/backup-nexo.sh && bash /opt/nexo/restaurar-teste.sh
 ```
-Agendar no cron (03:40) só depois de a restauração ter passado. Cópia **fora da VPS**: decisão do dono (hoje os backups ficam na mesma máquina).
+Agendar no cron (03:40, depois do backup do casaperto às 03:20) só depois de a restauração ter passado: `40 3 * * * /bin/bash /opt/nexo/backup-nexo.sh >> /opt/backups/nexo/backup.log 2>&1`. Cópia **fora da VPS**: decisão do dono (hoje os backups ficam na mesma máquina).
 
 ## 7. Volta atrás
 - App: `NEXO_VERSION=<anterior> docker compose -f compose.prod.yaml up -d app` (a imagem anterior fica na VPS).
