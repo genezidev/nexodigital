@@ -55,14 +55,15 @@ export function FormError({ message }: { message: string | null | undefined }) {
 }
 
 /** Campo de senha com botao de mostrar/ocultar (rotulado, 44px, aria-pressed). */
-export const PasswordInput = forwardRef<HTMLInputElement, Omit<ComponentProps<typeof Input>, "type">>(function PasswordInput(
-  { className, ...props },
+export const PasswordInput = forwardRef<HTMLInputElement, Omit<ComponentProps<typeof Input>, "type"> & { leadingIcon?: ReactNode }>(function PasswordInput(
+  { className, leadingIcon, ...props },
   ref,
 ) {
   const [visible, setVisible] = useState(false);
   return (
     <div className="relative">
-      <Input ref={ref} type={visible ? "text" : "password"} className={`pr-12 ${className ?? ""}`} {...props} />
+      {leadingIcon ? <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground">{leadingIcon}</span> : null}
+      <Input ref={ref} type={visible ? "text" : "password"} className={`pr-12 ${leadingIcon ? "pl-10" : ""} ${className ?? ""}`} {...props} />
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}

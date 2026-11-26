@@ -1,4 +1,4 @@
-import { ChangePasswordForm, ThemeChooser } from "@/components/app/profile-forms";
+import { ChangeNameForm, ChangePasswordForm, ThemeChooser } from "@/components/app/profile-forms";
 import type { ThemeChoice } from "@/components/app/theme";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -19,14 +19,13 @@ export function ProfileContent({
       <Card>
         <CardHeader>
           <CardTitle>Seus dados</CardTitle>
-          <CardDescription>Para alterar nome ou e-mail, fale com o administrador da agência.</CardDescription>
+          <CardDescription>Você pode alterar o seu nome. Para trocar o e-mail, fale com o administrador da agência.</CardDescription>
         </CardHeader>
         <CardContent>
+          <div className="mb-6">
+            <ChangeNameForm key={user.name} currentName={user.name} />
+          </div>
           <dl className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <dt className="text-sm text-muted-foreground">Nome</dt>
-              <dd className="font-medium">{user.name}</dd>
-            </div>
             <div>
               <dt className="text-sm text-muted-foreground">E-mail</dt>
               <dd className="font-medium break-all">{user.email}</dd>

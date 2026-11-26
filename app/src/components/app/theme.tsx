@@ -16,7 +16,7 @@ import { ApiError, api } from "@/lib/api/client";
 
 export type ThemeChoice = "SYSTEM" | "LIGHT" | "DARK";
 
-const THEME_EVENT = "nexo-theme-change";
+export const THEME_EVENT = "nexo-theme-change";
 
 function prefersDark(): boolean {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;

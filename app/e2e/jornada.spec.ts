@@ -68,7 +68,7 @@ test.describe.serial("admin cadastra dois clientes, convida e cada pessoa so ve 
   test("P1: admin entra, cria Cliente A e Cliente B e ve os dois na lista com auditoria", async ({ page }) => {
     await loginViaUi(page, ADMIN_EMAIL, seedPassword());
     await expect(page).toHaveURL(/\/admin$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Painel" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Visão geral" })).toBeVisible();
 
     state.idA = await createClient(page, nameA);
     state.idB = await createClient(page, nameB);

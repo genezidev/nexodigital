@@ -1,5 +1,5 @@
 import type { TenantContext } from "@/server/authorization/context";
-import { assertCan } from "@/server/authorization/permissions";
+import { assertCan, can } from "@/server/authorization/permissions";
 import type { Db } from "@/server/db/client";
 import { withTenant } from "@/server/db/scope";
 import { NotFoundError } from "@/server/errors";
@@ -91,6 +91,8 @@ export async function loadPortalPlan(db: Db, ctx: TenantContext, opts: { cycleId
   assertCan(ctx, "subscription:read");
   const sub = await withTenant(db, ctx, async (s) => (await getActiveSubscription(s)) ?? (await listSubscriptions(s))[0] ?? null);
   if (!sub) return { subscription: null, cycle: null, progress: null };
+  // D-0027: o valor sai AQUI, no servidor, para quem nao tem finance:read (colaborador): nem a API nem a tela o recebem.
+  const subscription = can(ctx, "finance:read") ? sub : { ...sub, amountCents: undefined };
   let cycle;
   if (opts.cycleId) {
     cycle = await withTenant(db, ctx, (s) => getCycle(s, opts.cycleId!));
@@ -102,5 +104,5 @@ export async function loadPortalPlan(db: Db, ctx: TenantContext, opts: { cycleId
     cycle = cycles.find((c) => c.year * 12 + c.month <= now.year * 12 + now.month) ?? cycles.at(-1) ?? null;
   }
   const progress = cycle ? await getCycleProgress(db, ctx, cycle.id) : null;
-  return { subscription: sub, cycle, progress };
+  return { subscription, cycle, progress };
 }

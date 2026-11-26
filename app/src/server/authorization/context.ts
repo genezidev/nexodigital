@@ -25,7 +25,7 @@ export interface TenantContext {
 /** Escopo sem cliente (operacoes de ADMIN entre clientes e fluxos publicos por token). */
 export interface SystemContext {
   readonly [systemBrand]: true;
-  readonly reason: "admin" | "staff-area" | "public-token-flow" | "session-resolution" | "seed" | "maintenance" | "storage-capacity";
+  readonly reason: "admin" | "staff-area" | "public-token-flow" | "session-resolution" | "seed" | "maintenance" | "storage-capacity" | "self-profile";
   readonly userId: string | null;
 }
 
@@ -149,6 +149,11 @@ export function systemContextForSession(userId: string): SystemContext {
  */
 export function systemContextForPublicTokenFlow(): SystemContext {
   return systemContext("public-token-flow", null);
+}
+
+/** A PROPRIA pessoa troca o proprio nome (userId da sessao). Sem cliente: grava so em users e na auditoria. */
+export function systemContextForSelfProfile(userId: string): SystemContext {
+  return systemContext("self-profile", userId);
 }
 
 /** Uso exclusivo do seed e de testes, que rodam fora de uma sessao. */

@@ -41,7 +41,7 @@ export default async function AdminHome() {
     if (overview.kind === "STAFF") {
       return (
         <>
-          <PageHeader crumbs={[{ label: "Painel" }]} title="Painel" description="Clientes atribuídos a você." />
+          <PageHeader crumbs={[]} title="Visão geral" description="Clientes atribuídos a você." />
           {overview.clients.length === 0 ? (
             <EmptyState icon={Building2} title="Nenhum cliente atribuído" description="Quando o administrador atribuir clientes a você, eles aparecerão aqui." />
           ) : (
@@ -70,9 +70,9 @@ export default async function AdminHome() {
     return (
       <>
         <PageHeader
-          crumbs={[{ label: "Painel" }]}
-          title="Painel"
-          description="Visão geral da agência."
+          crumbs={[]}
+          title="Visão geral"
+          description="Resumo da agência."
           actions={<CreateClientDialog />}
         />
         {overview.clientsTotal === 0 ? (

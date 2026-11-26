@@ -55,7 +55,7 @@ export function ForgotPasswordForm() {
           {...register("email")}
         />
       </Field>
-      <Button type="submit" disabled={isSubmitting} className="w-full">
+      <Button type="submit" variant="brand" disabled={isSubmitting} className="w-full">
         {isSubmitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
         {isSubmitting ? "Enviando…" : "Enviar link de redefinição"}
       </Button>

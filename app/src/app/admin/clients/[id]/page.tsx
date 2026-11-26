@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import { AccountBadge, ClientStatusBadge, InvitationBadge } from "@/components/app/badges";
+import { ClientStatusActions } from "@/components/app/client-status-actions";
 import { InviteDialog } from "@/components/app/invite-dialog";
 import { MemberActions, RevokeInvitationButton } from "@/components/app/member-actions";
 import { guarded } from "@/components/app/page-error";
@@ -32,10 +33,10 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
     const now = new Date();
     const tz = TIMEZONES.find((t) => t.value === client.timezone)?.label ?? client.timezone;
 
-    return { client, members, staff, invitations, audit, permissions, now, tz };
+    return { client, members, staff, invitations, audit, permissions, now, tz, isAdmin: actor.role === "ADMIN" };
   });
   if (!loaded.ok) return loaded.view;
-  const { client, members, staff, invitations, audit, permissions, now, tz } = loaded.data;
+  const { client, members, staff, invitations, audit, permissions, now, tz, isAdmin } = loaded.data;
 
   return (
     <>
@@ -43,7 +44,12 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
         crumbs={[{ label: "Painel", href: "/admin" }, { label: "Clientes", href: "/admin/clients" }, { label: client.name }]}
         title={client.name}
         description={<ClientStatusBadge status={client.status} />}
-        actions={permissions.canInvite && client.status === "ACTIVE" ? <InviteDialog clientId={client.id} clientName={client.name} /> : undefined}
+        actions={
+          <>
+            {permissions.canInvite && client.status === "ACTIVE" ? <InviteDialog clientId={client.id} clientName={client.name} /> : null}
+            {isAdmin ? <ClientStatusActions clientId={client.id} name={client.name} status={client.status} /> : null}
+          </>
+        }
       />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">

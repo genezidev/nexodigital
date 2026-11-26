@@ -64,7 +64,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           {...register("confirm")}
         />
       </Field>
-      <Button type="submit" disabled={isSubmitting} className="w-full">
+      <Button type="submit" variant="brand" disabled={isSubmitting} className="w-full">
         {isSubmitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
         {isSubmitting ? "Salvando…" : "Salvar nova senha"}
       </Button>

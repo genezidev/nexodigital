@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -9,10 +10,56 @@ import type { z } from "zod";
 import { Field, FormError, PasswordInput, describedBy } from "@/components/app/field";
 import { useThemeChoice, type ThemeChoice } from "@/components/app/theme";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ApiError, api } from "@/lib/api/client";
-import { changePasswordSchema } from "@/lib/schemas";
+import { changePasswordSchema, profileNameSchema } from "@/lib/schemas";
 
 type Values = z.infer<typeof changePasswordSchema>;
+type NameValues = z.infer<typeof profileNameSchema>;
+
+/** A pessoa troca o PROPRIO nome. E-mail e papel continuam so com a agencia. */
+export function ChangeNameForm({ currentName }: { currentName: string }) {
+  const router = useRouter();
+  const [formError, setFormError] = useState<string | null>(null);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<NameValues>({ resolver: zodResolver(profileNameSchema), defaultValues: { name: currentName } });
+
+  async function onSubmit(values: NameValues) {
+    setFormError(null);
+    try {
+      await api.setName(values.name);
+      toast.success("Nome atualizado.");
+      router.refresh();
+    } catch (error) {
+      setFormError(error instanceof ApiError ? error.message : "Não foi possível salvar o nome. Tente novamente.");
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex max-w-md flex-col gap-4" aria-label="Alterar nome">
+      <FormError message={formError} />
+      <Field id="profile-name" label="Nome" error={errors.name?.message}>
+        <Input
+          id="profile-name"
+          autoComplete="name"
+          maxLength={120}
+          aria-invalid={errors.name ? true : undefined}
+          aria-describedby={describedBy("profile-name", errors.name?.message, undefined)}
+          {...register("name")}
+        />
+      </Field>
+      <div>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+          {isSubmitting ? "Salvando…" : "Salvar nome"}
+        </Button>
+      </div>
+    </form>
+  );
+}
 
 export function ChangePasswordForm() {
   const [formError, setFormError] = useState<string | null>(null);

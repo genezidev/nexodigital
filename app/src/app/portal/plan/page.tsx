@@ -65,10 +65,12 @@ export default async function PortalPlanPage() {
                   {formatDay(sub.startsOn)} a {sub.endsOn ? formatDay(sub.endsOn) : "sem data de fim"}
                 </dd>
               </div>
-              <div>
-                <dt className="text-sm text-muted-foreground">Valor mensal</dt>
-                <dd className="font-medium">{formatCents(sub.amountCents)}</dd>
-              </div>
+              {sub.amountCents !== undefined ? (
+                <div>
+                  <dt className="text-sm text-muted-foreground">Valor mensal</dt>
+                  <dd className="font-medium">{formatCents(sub.amountCents)}</dd>
+                </div>
+              ) : null}
               <div>
                 <dt className="text-sm text-muted-foreground">Publicações por mês</dt>
                 <dd className="font-medium">{sub.quota}</dd>

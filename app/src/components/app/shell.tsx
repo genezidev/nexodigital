@@ -10,7 +10,6 @@ import {
   Package,
   Repeat,
   Home,
-  Layers,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -23,6 +22,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { BrandMark } from "@/components/app/brand";
 import { ThemeSync, ThemeToggle, type ThemeChoice } from "@/components/app/theme";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,9 +78,7 @@ export interface ShellProps {
 function Brand() {
   return (
     <div className="flex items-center gap-2 px-2 text-sidebar-foreground">
-      <span className="flex size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar">
-        <Layers className="size-5" aria-hidden="true" />
-      </span>
+      <BrandMark />
       <span className="text-lg font-semibold tracking-tight">Nexo Digital</span>
     </div>
   );

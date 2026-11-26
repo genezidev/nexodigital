@@ -275,6 +275,8 @@ export const api = {
     ),
   revokeInvitation: (clientId: string, invitationId: string) =>
     call("DELETE", `/api/admin/clients/${encodeURIComponent(clientId)}/invitations/${encodeURIComponent(invitationId)}`, nothing),
+  setClientStatus: (clientId: string, status: "ACTIVE" | "SUSPENDED" | "ARCHIVED") =>
+    call("PATCH", `/api/admin/clients/${encodeURIComponent(clientId)}`, z.object({ id: z.string(), status: z.string() }), { status }),
   setMemberBlocked: (clientId: string, memberId: string, blocked: boolean) =>
     call(
       "PUT",
@@ -290,5 +292,6 @@ export const api = {
     ),
 
   switchClient: (clientId: string) => call("POST", "/api/portal/context", nothing, { clientId }),
+  setName: (name: string) => call("PATCH", "/api/me/profile", z.object({ name: z.string() }), { name }),
   setTheme: (theme: "SYSTEM" | "LIGHT" | "DARK") => call("PUT", "/api/me/theme", z.object({ theme: z.enum(["SYSTEM", "LIGHT", "DARK"]) }), { theme }),
 };

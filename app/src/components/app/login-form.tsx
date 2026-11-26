@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { Loader2, Lock, Mail } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -35,8 +35,11 @@ export function LoginForm({ next }: { next: string }) {
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5" aria-label="Entrar">
       <FormError message={formError} />
       <Field id="email" label="E-mail" error={errors.email?.message}>
+        <span className="relative block">
+        <Mail className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <Input
           id="email"
+          className="pl-10"
           type="email"
           autoComplete="username"
           inputMode="email"
@@ -44,17 +47,19 @@ export function LoginForm({ next }: { next: string }) {
           aria-describedby={describedBy("email", errors.email?.message, undefined)}
           {...register("email")}
         />
+        </span>
       </Field>
       <Field id="password" label="Senha" error={errors.password?.message}>
         <PasswordInput
           id="password"
+          leadingIcon={<Lock className="size-5" aria-hidden="true" />}
           autoComplete="current-password"
           aria-invalid={errors.password ? true : undefined}
           aria-describedby={describedBy("password", errors.password?.message, undefined)}
           {...register("password")}
         />
       </Field>
-      <Button type="submit" disabled={isSubmitting} className="w-full">
+      <Button type="submit" variant="brand" disabled={isSubmitting} className="w-full">
         {isSubmitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
         {isSubmitting ? "Entrando…" : "Entrar"}
       </Button>

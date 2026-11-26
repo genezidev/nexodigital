@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (actor) redirect(homeFor(actor.role));
   const { next } = await searchParams;
   return (
-    <AuthCard title="Entrar" description="O acesso é feito por convite da agência. Não há cadastro público.">
+    <AuthCard title="Bem-vindo à Nexo Digital" description="Acesse seu portal" invitationOnly>
       <LoginForm next={safeNext(next)} />
     </AuthCard>
   );

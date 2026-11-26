@@ -244,6 +244,11 @@ describe("visibilidade: rascunho e nota interna nunca chegam ao portal (R-13)", 
     for (const c of detail.comments) expect(c.visibility).toBe("COMPARTILHADO");
     const plan = (await http("/api/portal/plan", { cookie: x.cookie.ownerA })).json as { subscription: Record<string, unknown>; progress: Record<string, unknown> };
     expect(Object.keys(plan.progress).sort()).toEqual(["approved", "hasQuota", "percent", "planned", "produced", "published", "quota", "surplus"]);
+    // D-0027: o dono ve o valor; o colaborador NAO recebe o campo na API (nao basta esconder na tela).
+    expect(plan.subscription).toHaveProperty("amountCents");
+    const asCollab = (await http("/api/portal/plan", { cookie: x.cookie.collabA })).json as { subscription: Record<string, unknown> };
+    expect(asCollab.subscription).not.toHaveProperty("amountCents");
+    expect(JSON.stringify(asCollab)).not.toMatch(/amount|valor|cents/i);
     expect(plan.subscription).not.toHaveProperty("billingDay");
     expect(plan.subscription).not.toHaveProperty("planId");
   });

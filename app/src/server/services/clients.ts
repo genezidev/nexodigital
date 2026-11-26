@@ -72,6 +72,35 @@ export async function createClientAsAdmin(db: Db, actor: Actor, input: NewClient
   throw new ConflictError("SLUG_TAKEN", "Nao foi possivel gerar um identificador unico. Tente novamente.");
 }
 
+export type ClientStatusChange = "ACTIVE" | "SUSPENDED" | "ARCHIVED";
+
+/**
+ * Suspende, arquiva ou reativa um cliente (so ADMIN; D-0028). Nada e apagado: o historico, as aprovacoes e a auditoria ficam.
+ * Cliente que nao esta ATIVO perde o acesso das pessoas dele na requisicao seguinte (a sessao e conferida no banco);
+ * o ADMIN continua vendo o cliente para poder reativar. Mudar para o mesmo estado e recusado (409), sem auditoria falsa.
+ */
+export async function setClientStatusAsAdmin(db: Db, actor: Actor, clientId: string, status: ClientStatusChange) {
+  assertAdmin(actor);
+  const sys = await systemContextForAdmin(db, actor.userId);
+  return withSystemScoped(db, sys, async (s) => {
+    const current = await s.tx.client.findUnique({ where: { id: clientId }, select: { id: true, status: true, name: true } });
+    if (!current) throw new NotFoundError();
+    if (current.status === status) throw new ConflictError("SAME_STATUS", "O cliente ja esta neste estado.");
+    await s.tx.client.update({ where: { id: clientId }, data: { status } });
+    await s.tx.auditLog.create({
+      data: {
+        clientId,
+        actorId: actor.userId,
+        action: "client.status_changed",
+        entityType: "client",
+        entityId: clientId,
+        diff: sanitizeDiff({ from: current.status, to: status }),
+      },
+    });
+    return { id: clientId, status };
+  });
+}
+
 /** Lista clientes que a pessoa pode ver: ADMIN todos; STAFF so os atribuidos. Outros papeis: nenhum acesso. */
 export async function listClientsForActor(db: Db, actor: Actor, query: PageQuery) {
   if (actor.role === "ADMIN") {

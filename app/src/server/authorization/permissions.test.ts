@@ -40,6 +40,8 @@ describe("matriz de permissoes da fase 2", () => {
     ["media_link:remove", true, true, true, true],
     // D-0026: so o dono (e o admin) gerenciam a equipe; colaborador e STAFF nao
     ["team:manage", true, false, true, false],
+    // D-0027: valor e dado financeiro so para agencia e dono
+    ["finance:read", true, true, true, false],
   ];
   it.each(rows)("%s", (action, admin, staff, owner, collab) => {
     expect(can(ADMIN, action), "ADMIN").toBe(admin);
@@ -53,6 +55,10 @@ describe("matriz de permissoes da fase 2", () => {
     expect(can(ctx("USER", "CLIENT_COLLABORATOR", ["content:write", "plan:manage", "content:classify"]), "content:write")).toBe(false);
     expect(can(ctx("USER", "CLIENT_COLLABORATOR", ["plan:manage"]), "plan:manage")).toBe(false);
     expect(can(ctx("USER", "CLIENT_OWNER", ["content:write"]), "content:write")).toBe(false);
+  });
+
+  it("finance:read nao e concedivel a colaborador por entrada em permissions", () => {
+    expect(can(ctx("USER", "CLIENT_COLLABORATOR", ["finance:read"]), "finance:read")).toBe(false);
   });
 
   it("team:manage nao e concedivel: nem a colaborador nem por entrada em permissions", () => {

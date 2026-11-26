@@ -33,7 +33,7 @@ for (const size of SIZES) {
       const c = await ctx(browser, size, theme);
       const page = await c.newPage();
       for (const [path, heading] of [
-        ["/login", "Entrar"],
+        ["/login", "Bem-vindo à Nexo Digital"],
         ["/invite/token-que-nao-existe-0123456789abcdef", "Convite inválido ou expirado"],
         ["/forgot-password", "Recuperação de senha indisponível"],
         ["/reset-password?error=INVALID_TOKEN", "Link inválido ou expirado"],
@@ -55,7 +55,7 @@ for (const size of SIZES) {
       const page = await c.newPage();
       await loginViaUi(page, ADMIN_EMAIL, seedPassword());
       const routes: [string, string][] = [
-        ["/admin", "Painel"],
+        ["/admin", "Visão geral"],
         [`/admin/clients?q=${encodeURIComponent(data.clientName)}`, "Clientes"],
         ["/admin/clients?q=nenhum-cliente-com-este-nome", "Clientes"],
         [`/admin/clients/${data.clientId}`, data.clientName],

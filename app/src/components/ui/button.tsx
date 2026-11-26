@@ -18,6 +18,8 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // Azul da marca (#0750DB) com texto branco (7,3:1) nos dois temas: botao principal das telas publicas.
+        brand: "bg-[#0750db] text-white hover:bg-[#0646c0]",
       },
       size: {
         default: "h-11 px-4 py-2 has-[>svg]:px-3",

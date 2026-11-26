@@ -53,7 +53,8 @@ export const subscriptionPortalOut = z.object({
   planName: z.string(),
   scopeSnapshot: z.string(),
   exclusionsSnapshot: z.string(),
-  amountCents: z.number(),
+  // Ausente para colaborador (D-0027): o servico remove antes; aqui so aceita a ausencia.
+  amountCents: z.number().optional(),
   quota: z.number(),
   revisionsPerPiece: z.number(),
   approvalDeadlineBusinessDays: z.number(),

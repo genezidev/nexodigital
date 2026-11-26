@@ -40,7 +40,9 @@ export type Action =
   | "media_link:create"
   | "media_link:remove"
   // D-0026: o dono do cliente gerencia a equipe (colaboradores) do proprio cliente
-  | "team:manage";
+  | "team:manage"
+  // D-0027: dado financeiro (valor do plano, e na fase 3 contrato e cobranca). So agencia e dono do cliente; colaborador nunca.
+  | "finance:read";
 
 const CLIENT_SIDE_COMMON: readonly Action[] = [
   "client:read",
@@ -85,8 +87,9 @@ const BY_MEMBER_ROLE: Record<string, readonly Action[]> = {
     "media_link:read",
     "media_link:create",
     "media_link:remove",
+    "finance:read",
   ],
-  CLIENT_OWNER: [...CLIENT_SIDE_COMMON, "member:read", "content:approve", "team:manage"],
+  CLIENT_OWNER: [...CLIENT_SIDE_COMMON, "member:read", "content:approve", "team:manage", "finance:read"],
   // So aprova com a concessao explicita "content:approve" em client_members.permissions.
   CLIENT_COLLABORATOR: [...CLIENT_SIDE_COMMON],
 };

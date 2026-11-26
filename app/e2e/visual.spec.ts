@@ -46,7 +46,7 @@ for (const size of SIZES) {
       const anon = await context(browser, size, theme);
       const pub = await anon.newPage();
       await pub.goto("/login");
-      await expect(pub.getByRole("heading", { level: 1, name: "Entrar" })).toBeVisible();
+      await expect(pub.getByRole("heading", { level: 1, name: "Bem-vindo à Nexo Digital" })).toBeVisible();
       await shot(pub, "login", size.w, theme);
       await pub.getByLabel("E-mail").fill("sem-arroba");
       await pub.getByRole("button", { name: "Entrar", exact: true }).click();
@@ -64,7 +64,7 @@ for (const size of SIZES) {
       const adminCtx = await context(browser, size, theme);
       const admin = await adminCtx.newPage();
       await loginViaUi(admin, ADMIN_EMAIL, seedPassword());
-      await expect(admin.getByRole("heading", { level: 1, name: "Painel" })).toBeVisible();
+      await expect(admin.getByRole("heading", { level: 1, name: "Visão geral" })).toBeVisible();
       await shot(admin, "admin-painel", size.w, theme);
       await admin.goto(`/admin/clients?q=${encodeURIComponent(data.clientName)}`);
       await expect(admin.getByRole("link", { name: data.clientName })).toBeVisible();

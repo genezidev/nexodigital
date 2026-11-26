@@ -94,7 +94,7 @@ export function AcceptInviteForm({ token, email }: { token: string; email: strin
           {...register("confirm")}
         />
       </Field>
-      <Button type="submit" disabled={isSubmitting} className="w-full">
+      <Button type="submit" variant="brand" disabled={isSubmitting} className="w-full">
         {isSubmitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
         {isSubmitting ? "Ativando…" : "Ativar conta e entrar"}
       </Button>
