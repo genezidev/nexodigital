@@ -1,6 +1,7 @@
 import { Clock, EyeOff, Share2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
+  INVOICE_STATUS_LABEL,
   CONTENT_STATUS_CLIENT_LABEL,
   CONTENT_STATUS_LABEL,
   CYCLE_STATUS_LABEL,
@@ -77,4 +78,11 @@ export function CycleStatusBadge({ status }: { status: string }) {
 
 export function SubscriptionStatusBadge({ status }: { status: string }) {
   return <Badge variant={status === "ATIVA" ? "success" : status === "PAUSADA" ? "warning" : "secondary"}>{SUBSCRIPTION_STATUS_LABEL[status] ?? status}</Badge>;
+}
+
+const INVOICE_VARIANT: Record<string, Variant> = { RASCUNHO: "outline", ABERTA: "secondary", PARCIAL: "warning", PAGA: "success", VENCIDA: "destructive", CANCELADA: "secondary" };
+
+/** Situacao da cobranca: sempre com TEXTO (nunca so cor). */
+export function InvoiceStatusBadge({ status }: { status: string }) {
+  return <Badge variant={INVOICE_VARIANT[status] ?? "secondary"}>{INVOICE_STATUS_LABEL[status] ?? status}</Badge>;
 }

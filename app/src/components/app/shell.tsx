@@ -7,6 +7,8 @@ import {
   Clapperboard,
   ClipboardCheck,
   FileText,
+  FileBarChart,
+  FileSignature,
   Package,
   Repeat,
   Home,
@@ -15,7 +17,9 @@ import {
   Menu,
   ScrollText,
   UserRound,
+  Settings,
   Users,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -54,6 +58,10 @@ const ICONS = {
   approvals: ClipboardCheck,
   plan: BadgeCheck,
   team: Users,
+  finance: Wallet,
+  contracts: FileSignature,
+  reports: FileBarChart,
+  settings: Settings,
 } satisfies Record<string, LucideIcon>;
 
 export interface NavItem {

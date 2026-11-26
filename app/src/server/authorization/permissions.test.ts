@@ -40,8 +40,15 @@ describe("matriz de permissoes da fase 2", () => {
     ["media_link:remove", true, true, true, true],
     // D-0026: so o dono (e o admin) gerenciam a equipe; colaborador e STAFF nao
     ["team:manage", true, false, true, false],
-    // D-0027: valor e dado financeiro so para agencia e dono
-    ["finance:read", true, true, true, false],
+    // D-0027/D-0029: financeiro so para ADMIN e dono; STAFF so com concessao (testada abaixo); colaborador nunca
+    ["finance:read", true, false, true, false],
+    ["contract:read", true, false, true, false],
+    ["finance:manage", true, false, false, false],
+    ["contract:manage", true, false, false, false],
+    // D-0029: relatorios (agencia escreve rascunho, so o ADMIN publica, o cliente le)
+    ["report:read", true, true, true, true],
+    ["report:write", true, true, false, false],
+    ["report:publish", true, false, false, false],
   ];
   it.each(rows)("%s", (action, admin, staff, owner, collab) => {
     expect(can(ADMIN, action), "ADMIN").toBe(admin);
@@ -59,6 +66,22 @@ describe("matriz de permissoes da fase 2", () => {
 
   it("finance:read nao e concedivel a colaborador por entrada em permissions", () => {
     expect(can(ctx("USER", "CLIENT_COLLABORATOR", ["finance:read"]), "finance:read")).toBe(false);
+  });
+
+  it("STAFF le financeiro e contrato SO com a concessao finance:read; a concessao nunca da escrita nem publicacao", () => {
+    const comGrant = ctx("STAFF", "STAFF", ["finance:read"]);
+    expect(can(ctx("STAFF", "STAFF"), "finance:read")).toBe(false);
+    expect(can(comGrant, "finance:read")).toBe(true);
+    expect(can(comGrant, "contract:read")).toBe(true);
+    for (const a of ["finance:manage", "contract:manage", "report:publish"] as const) expect(can(comGrant, a), a).toBe(false);
+    // outra concessao (ou so uma revogacao) nao abre o financeiro
+    expect(can(ctx("STAFF", "STAFF", ["content:approve", "-content:write"]), "finance:read")).toBe(false);
+  });
+
+  it("concessao finance:read nao vale para colaborador nem para dono de outro papel; contrato:manage e finance:manage so do ADMIN", () => {
+    expect(can(ctx("USER", "CLIENT_COLLABORATOR", ["finance:read", "contract:read", "finance:manage"]), "contract:read")).toBe(false);
+    expect(can(ctx("USER", "CLIENT_OWNER", ["finance:manage"]), "finance:manage")).toBe(false);
+    expect(can(ctx("STAFF", "STAFF", ["finance:manage", "contract:manage"]), "contract:manage")).toBe(false);
   });
 
   it("team:manage nao e concedivel: nem a colaborador nem por entrada em permissions", () => {

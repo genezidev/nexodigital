@@ -80,7 +80,7 @@ export default async function PlansPage() {
                         {p.code} · criado em {formatDate(p.createdAt)}
                       </div>
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">{formatCents(p.monthlyAmountCents)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{p.monthlyAmountCents === undefined ? "—" : formatCents(p.monthlyAmountCents)}</TableCell>
                     <TableCell className="text-right tabular-nums">{p.monthlyQuota}</TableCell>
                     <TableCell className="hidden lg:table-cell text-right tabular-nums">{p.revisionsPerPiece}</TableCell>
                     <TableCell className="hidden lg:table-cell text-right tabular-nums">{p.approvalDeadlineBusinessDays}</TableCell>
@@ -99,7 +99,7 @@ export default async function PlansPage() {
                               planId={p.id}
                               defaults={{
                                 name: p.name,
-                                amountText: (p.monthlyAmountCents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                                amountText: ((p.monthlyAmountCents ?? 0) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
                                 quota: p.monthlyQuota,
                                 revisions: p.revisionsPerPiece,
                                 deadline: p.approvalDeadlineBusinessDays,

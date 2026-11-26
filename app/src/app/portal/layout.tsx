@@ -11,11 +11,13 @@ const NAV: NavItem[] = [
   { href: "/portal/contents", label: "Conteúdos", icon: "contents" },
   { href: "/portal/approvals", label: "Aprovações", icon: "approvals" },
   { href: "/portal/scripts", label: "Roteiros", icon: "scripts" },
+  { href: "/portal/reports", label: "Relatórios", icon: "reports" },
   { href: "/portal/profile", label: "Perfil", icon: "profile" },
 ];
 
 // D-0026: "Equipe" so aparece para o dono do cliente ativo. E conveniencia: a pagina e a API conferem de novo no servidor.
-const NAV_OWNER: NavItem[] = [...NAV.slice(0, -1), { href: "/portal/team", label: "Equipe", icon: "team" }, NAV[NAV.length - 1]];
+// D-0029: "Financeiro" tambem so para o dono (colaborador nunca ve dinheiro nem contratos).
+const NAV_OWNER: NavItem[] = [...NAV.slice(0, -1), { href: "/portal/finance", label: "Financeiro", icon: "finance" }, { href: "/portal/contracts", label: "Contratos", icon: "contracts" }, { href: "/portal/team", label: "Equipe", icon: "team" }, NAV[NAV.length - 1]];
 
 // Portal do cliente. A lista de clientes do seletor vem do banco (participacoes ativas da pessoa logada);
 // o "cliente ativo" mostrado so conta se ainda estiver nessa lista. Cada pagina repete a decisao de acesso.

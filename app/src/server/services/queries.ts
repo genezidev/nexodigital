@@ -19,7 +19,12 @@ export const pageContentsFor = (db: Db, ctx: TenantContext, q: ContentPageQuery)
 export const pageScriptsFor = (db: Db, ctx: TenantContext, q: ScriptPageQuery) => withTenant(db, ctx, (s) => pageScripts(s, q));
 export const pageAssetsFor = (db: Db, ctx: TenantContext, q: AssetPageQuery) => withTenant(db, ctx, (s) => pageAssets(s, q));
 export const pageCyclesFor = (db: Db, ctx: TenantContext, q: Parameters<typeof pageCycles>[1]) => withTenant(db, ctx, (s) => pageCycles(s, q));
-export const pageSubscriptionsFor = (db: Db, ctx: TenantContext, q: Parameters<typeof pageSubscriptions>[1]) => withTenant(db, ctx, (s) => pageSubscriptions(s, q));
+/** D-0029: STAFF sem a concessao finance:read nao recebe o valor da assinatura (some do dado, nao so da tela). */
+export const pageSubscriptionsFor = (db: Db, ctx: TenantContext, q: Parameters<typeof pageSubscriptions>[1]) =>
+  withTenant(db, ctx, async (s) => {
+    const result = await pageSubscriptions(s, q);
+    return can(ctx, "finance:read") ? result : { ...result, items: result.items.map((i) => ({ ...i, amountCents: undefined })) };
+  });
 
 /** Conteudo com versoes, decisoes, comentarios e arquivos ja filtrados para quem pede (cliente: so o compartilhado). */
 export async function getContentView(db: Db, ctx: TenantContext, contentId: string) {

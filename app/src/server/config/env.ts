@@ -114,6 +114,8 @@ const schema = z
     TEAM_RATE_MAX: z.coerce.number().int().min(1).max(100000).default(20),
     // Limite por pessoa (janela de 10 min) para marcar avisos do sino como lidos.
     NOTIFICATION_RATE_MAX: z.coerce.number().int().min(1).max(100000).default(120),
+    // Limite por pessoa (janela de 10 min) para as acoes do financeiro (criar, emitir, registrar pagamento, estornar...).
+    FINANCE_RATE_MAX: z.coerce.number().int().min(1).max(100000).default(60),
     // Dominios autorizados para link de gravacao (CSV). Vazio = lista padrao do codigo (domain/external-link.ts).
     RECORDING_LINK_DOMAINS: z.string().max(2000).optional(),
     // ---- E-mail transacional pelo Resend (convite e recuperacao de senha). Valores so em app/.env. ----

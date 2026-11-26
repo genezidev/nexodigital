@@ -22,7 +22,11 @@ export type NotificationType =
   | "SCRIPT_AWAITING_APPROVAL"
   | "RECORDING_SUBMITTED"
   | "RECORDING_RERECORD_REQUESTED"
-  | "INVITATION_ACCEPTED";
+  | "INVITATION_ACCEPTED"
+  | "INVOICE_ISSUED"
+  | "PAYMENT_RECORDED"
+  | "REPORT_PUBLISHED"
+  | "CONTRACT_SHARED";
 
 const TITLE: Record<NotificationType, string> = {
   CONTENT_SENT_FOR_APPROVAL: "Peça aguardando a sua aprovação",
@@ -34,14 +38,22 @@ const TITLE: Record<NotificationType, string> = {
   RECORDING_SUBMITTED: "Gravação enviada pelo cliente",
   RECORDING_RERECORD_REQUESTED: "Pedido de nova gravação",
   INVITATION_ACCEPTED: "Convite aceito",
+  INVOICE_ISSUED: "Nova cobrança disponível",
+  PAYMENT_RECORDED: "Pagamento registrado",
+  REPORT_PUBLISHED: "Novo relatório publicado",
+  CONTRACT_SHARED: "Contrato disponível para você",
 };
 
-export type NotificationTarget = { kind: "content" | "script"; id: string } | { kind: "client" };
+export type NotificationTarget = { kind: "content" | "script" | "invoice" | "report" | "contract"; id: string } | { kind: "client" };
 
 /** Caminho interno de destino, por quem recebe (agencia ou cliente). Nunca vem de texto livre. */
 export function notificationHref(audience: NotificationAudience, clientId: string, target: NotificationTarget): string {
   const agency = audience === "AGENCY";
   if (target.kind === "client") return `/admin/clients/${clientId}`;
+  // Financeiro e contrato: o dono abre a lista/detalhe do portal; a agencia, a tela do cliente escolhido.
+  if (target.kind === "invoice") return agency ? `/admin/finance/${target.id}?client=${clientId}` : `/portal/finance/${target.id}`;
+  if (target.kind === "contract") return agency ? `/admin/contracts?client=${clientId}` : `/portal/contracts`;
+  if (target.kind === "report") return agency ? `/admin/reports/${target.id}?client=${clientId}` : `/portal/reports/${target.id}`;
   const area = target.kind === "content" ? "contents" : "scripts";
   return agency ? `/admin/${area}/${target.id}?client=${clientId}` : `/portal/${area}/${target.id}`;
 }

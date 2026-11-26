@@ -406,3 +406,14 @@ Formato inspirado no MADR (https://github.com/adr/madr, MIT ou CC0).
 **Limites aceitos:** o dono nao cria outro dono nem muda papel (so a agencia); a unica permissao concedivel e `content:approve`; a tabela `users` continua sem RLS por cliente (observado, ja era assim desde a fase 1): a protecao de nome e e-mail de outras pessoas esta no codigo e nos DTOs, nao no banco.
 
 **Como conferir:** `tests/integration/equipe-dono.test.ts` (SQL direto como `nexo_app`), `tests/http/equipe-dono.test.ts`, `e2e/equipe-dono.spec.ts`, `src/server/authorization/permissions.test.ts`.
+
+## D-0029: fase 3 (contratos, relatorios e financeiro): documentos por link, financeiro so para agencia autorizada e dono, PIX estatico (2026-11-26)
+
+- Data: 2026-11-26 · Estado: decidida pelo dono; implementacao em andamento (`specs/0004/spec.md`)
+- Quem decidiu: o dono do projeto
+
+**Escolha:** (1) documentos (contrato, relatorio, comprovante) **por link**, sem PDF enviado para a VPS. (2) Financeiro e contratos: ADMIN e o dono do cliente; **STAFF so por concessao** (perde o `finance:read` padrao); colaborador nunca. (3) Pagamento acima do saldo e recusado. (4) Boleto: qualquer HTTPS publico; **PIX pela chave da agencia** como "copia e cola" e QR **estaticos** (BR Code), valor = saldo calculado no servidor; o sistema nunca toca no dinheiro e **o admin confirma o pagamento a mao** (PIX estatico nao tem aviso de pagamento). Confirmacao automatica exigiria provedor de pagamento (PSP), fica fora e atras de uma interface futura. (5) Recibo: comprovante com os dados essenciais, sem valor fiscal. (6) Cobranca do mes manual com previa. (7) Aviso de vencida na fase 4. (8) Contrato ASSINADO exige link, data e nome de quem assinou.
+
+**Por que:** menos risco e nada de arquivo de cliente na VPS; dinheiro e o dado mais sensivel do sistema; PIX estatico atende o pedido sem custo e sem custodiar dinheiro.
+
+**Limites aceitos:** o PIX estatico nao confirma sozinho; o link de boleto nao e verificado pelo sistema (sem busca); troca da chave PIX e protegida por confirmacao, auditoria e aviso, nao por segundo fator (MFA do admin e da fase 5).

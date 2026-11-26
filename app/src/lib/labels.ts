@@ -156,3 +156,21 @@ export function progressSummary(p: { quota: number; hasQuota: boolean; percent: 
   if (!p.hasQuota) return "Sem cota definida";
   return `${p.published} de ${p.quota} publicadas (${formatPercent(p.percent)})`;
 }
+
+export const INVOICE_STATUS_LABEL: Record<string, string> = {
+  RASCUNHO: "Rascunho",
+  ABERTA: "Aberta",
+  PARCIAL: "Paga em parte",
+  PAGA: "Paga",
+  VENCIDA: "Vencida",
+  CANCELADA: "Cancelada",
+};
+
+export const PAYMENT_METHOD_LABEL: Record<string, string> = {
+  PIX: "PIX",
+  BOLETO: "Boleto",
+  TRANSFERENCIA: "Transferência",
+  DINHEIRO: "Dinheiro",
+  CARTAO: "Cartão",
+  OUTRO: "Outra forma",
+};

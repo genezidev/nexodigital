@@ -111,7 +111,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
                         <TableCell className="whitespace-normal">
                           {formatDay(s.startsOn)} a {s.endsOn ? formatDay(s.endsOn) : "sem data de fim"}
                         </TableCell>
-                        <TableCell className="text-right tabular-nums">{formatCents(s.amountCents)}</TableCell>
+                        <TableCell className="text-right tabular-nums">{s.amountCents === undefined ? "—" : formatCents(s.amountCents)}</TableCell>
                         <TableCell className="text-right tabular-nums">{s.quota}</TableCell>
                         <TableCell>
                           <SubscriptionStatusBadge status={s.status} />

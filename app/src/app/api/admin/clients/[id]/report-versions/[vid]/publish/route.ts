@@ -1,0 +1,8 @@
+import { adminCtx } from "@/server/http/api";
+import { route } from "@/server/http/handler";
+import * as h from "@/server/http/handlers/documents";
+
+export const POST = route<{ id: string; vid: string }>(async (req, { params, requestId }) => {
+  const a = await adminCtx(req, params.id);
+  return h.postReportPublish(a, params.vid, requestId);
+});

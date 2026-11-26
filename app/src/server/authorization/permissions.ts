@@ -41,8 +41,17 @@ export type Action =
   | "media_link:remove"
   // D-0026: o dono do cliente gerencia a equipe (colaboradores) do proprio cliente
   | "team:manage"
-  // D-0027: dado financeiro (valor do plano, e na fase 3 contrato e cobranca). So agencia e dono do cliente; colaborador nunca.
-  | "finance:read";
+  // D-0027/D-0029: dado financeiro (valor do plano, cobrancas, pagamentos, contratos). ADMIN e dono do cliente; STAFF so com a
+  // concessao explicita "finance:read" em client_members.permissions; colaborador nunca.
+  | "finance:read"
+  // D-0029: so o ADMIN emite, cancela, registra pagamento, estorna, cuida dos contratos e dos dados de PIX e recibo.
+  | "finance:manage"
+  | "contract:read"
+  | "contract:manage"
+  // D-0029: relatorios. A agencia escreve rascunho (ADMIN e STAFF atribuido); so o ADMIN publica; o cliente le o publicado.
+  | "report:read"
+  | "report:write"
+  | "report:publish";
 
 const CLIENT_SIDE_COMMON: readonly Action[] = [
   "client:read",
@@ -58,6 +67,7 @@ const CLIENT_SIDE_COMMON: readonly Action[] = [
   "media_link:read",
   "media_link:create",
   "media_link:remove",
+  "report:read",
 ];
 
 const BY_MEMBER_ROLE: Record<string, readonly Action[]> = {
@@ -87,15 +97,21 @@ const BY_MEMBER_ROLE: Record<string, readonly Action[]> = {
     "media_link:read",
     "media_link:create",
     "media_link:remove",
-    "finance:read",
+    "report:read",
+    "report:write",
   ],
-  CLIENT_OWNER: [...CLIENT_SIDE_COMMON, "member:read", "content:approve", "team:manage", "finance:read"],
+  CLIENT_OWNER: [...CLIENT_SIDE_COMMON, "member:read", "content:approve", "team:manage", "finance:read", "contract:read"],
   // So aprova com a concessao explicita "content:approve" em client_members.permissions.
   CLIENT_COLLABORATOR: [...CLIENT_SIDE_COMMON],
 };
 
 /** Concessoes que o ADMIN pode dar a um CLIENT_COLLABORATOR (nenhuma outra e aceita). */
 const GRANTABLE_TO_COLLABORATOR: readonly Action[] = ["content:approve"];
+
+/** Concessoes que o ADMIN pode dar a um STAFF (por pessoa e cliente): ler cobrancas, pagamentos e contratos. Nada de escrita. */
+const GRANTABLE_TO_STAFF: readonly Action[] = ["finance:read", "contract:read"];
+/** `contract:read` do STAFF vem junto com a concessao `finance:read` (uma so chave na tela). */
+const STAFF_GRANT_KEY: Record<string, string> = { "finance:read": "finance:read", "contract:read": "finance:read" };
 
 /** Acoes que NINGUEM da agencia executa: a decisao do cliente nunca e tomada em nome dele. */
 const NEVER_BY_AGENCY: readonly Action[] = ["content:approve"];
@@ -106,6 +122,7 @@ export function can(ctx: TenantContext, action: Action): boolean {
   if (!ctx.memberRole) return false;
   if (ctx.memberRole === "STAFF" && ctx.permissions.includes(`-${action}`)) return false;
   if (BY_MEMBER_ROLE[ctx.memberRole]?.includes(action)) return true;
+  if (ctx.memberRole === "STAFF" && GRANTABLE_TO_STAFF.includes(action)) return ctx.permissions.includes(STAFF_GRANT_KEY[action]);
   if (ctx.memberRole === "CLIENT_COLLABORATOR" && GRANTABLE_TO_COLLABORATOR.includes(action)) {
     return ctx.permissions.includes(action);
   }

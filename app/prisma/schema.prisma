@@ -78,6 +78,15 @@ model User {
   assetsUploaded      Asset[]          @relation("AssetUploader")
   mediaLinksCreated   MediaLink[]      @relation("MediaLinkCreator")
   notifications       Notification[]
+  agencySettingsUpdated   AgencySettings[]   @relation("AgencySettingsUpdater")
+  invoicesCreated         Invoice[]          @relation("InvoiceCreator")
+  invoiceInternalUpdated  InvoiceInternal[]  @relation("InvoiceInternalUpdater")
+  paymentsMade            Payment[]          @relation("PaymentActor")
+  contractsCreated        Contract[]         @relation("ContractCreator")
+  contractVersionsCreated ContractVersion[]  @relation("ContractVersionCreator")
+  reportsCreated          Report[]           @relation("ReportCreator")
+  reportVersionsCreated   ReportVersion[]    @relation("ReportVersionCreator")
+  reportVersionsPublished ReportVersion[]    @relation("ReportVersionPublisher")
 
   @@unique([email])
   @@map("users")
@@ -188,6 +197,12 @@ model Client {
   assetLinks      AssetLink[]
   mediaLinks      MediaLink[]
   notifications   Notification[]
+  invoices        Invoice[]
+  payments        Payment[]
+  contracts       Contract[]
+  contractVersions ContractVersion[]
+  reports         Report[]
+  reportVersions  ReportVersion[]
 
   @@unique([slug])
   @@map("clients")
@@ -414,6 +429,7 @@ model Subscription {
 
   client Client           @relation(fields: [clientId], references: [id], onDelete: Restrict)
   plan   ServicePlan      @relation(fields: [planId], references: [id], onDelete: Restrict)
+  invoices Invoice[]
   cycles EditorialCycle[]
 
   @@unique([clientId, id])
@@ -788,4 +804,246 @@ model Notification {
 
   @@index([userId, createdAt(sort: Desc)])
   @@map("notifications")
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Fase 3 (migration 20261127100000, spec 0004, D-0029): financeiro, contratos e relatorios.
+// Dinheiro em centavos INTEIROS (Int: teto de R$ 1.000.000,00 por cobranca, imposto por CHECK). Pagamento e imutavel
+// (estorno e uma linha nova). Situacao PARCIAL/PAGA/VENCIDA nao e gravada: sai da soma dos pagamentos.
+// ---------------------------------------------------------------------------------------------------------------
+
+enum InvoiceStatus {
+  RASCUNHO
+  ABERTA
+  CANCELADA
+}
+
+enum InvoiceKind {
+  MENSALIDADE
+  AVULSA
+}
+
+enum PaymentKind {
+  PAGAMENTO
+  ESTORNO
+}
+
+enum PaymentMethod {
+  PIX
+  BOLETO
+  TRANSFERENCIA
+  DINHEIRO
+  CARTAO
+  OUTRO
+}
+
+enum ContractStatus {
+  RASCUNHO
+  ENVIADO
+  ASSINADO
+  ENCERRADO
+}
+
+enum ReportKind {
+  AUDITORIA_INICIAL
+  MENSAL
+  OUTRO
+}
+
+enum ReportStatus {
+  RASCUNHO
+  PUBLICADA
+  SUBSTITUIDA
+}
+
+// Uma linha so (id = 'agency'): quem recebe, chave PIX e dados do recibo. So o ADMIN escreve.
+model AgencySettings {
+  id             String   @id @default("agency")
+  legalName      String?  @map("legal_name")
+  document       String?
+  city           String?
+  pixKeyType     String?  @map("pix_key_type")
+  pixKey         String?  @map("pix_key")
+  pixBeneficiary String?  @map("pix_beneficiary")
+  pixCity        String?  @map("pix_city")
+  updatedById    String?  @map("updated_by_id") @db.Uuid
+  updatedAt      DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  updatedBy User? @relation("AgencySettingsUpdater", fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@map("agency_settings")
+}
+
+model Invoice {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId        String        @map("client_id") @db.Uuid
+  subscriptionId  String?       @map("subscription_id") @db.Uuid
+  kind            InvoiceKind   @default(AVULSA)
+  competenceYear  Int           @map("competence_year")
+  competenceMonth Int           @map("competence_month")
+  description     String
+  amountCents     Int           @map("amount_cents")
+  dueOn           DateTime      @map("due_on") @db.Date
+  status          InvoiceStatus @default(RASCUNHO)
+  boletoUrl       String?       @map("boleto_url")
+  pixEnabled      Boolean       @default(true) @map("pix_enabled")
+  sharedNote      String?       @map("shared_note")
+  idempotencyKey  String        @map("idempotency_key")
+  issuedAt        DateTime?     @map("issued_at") @db.Timestamptz(3)
+  cancelledAt     DateTime?     @map("cancelled_at") @db.Timestamptz(3)
+  cancelReason    String?       @map("cancel_reason")
+  createdById     String        @map("created_by_id") @db.Uuid
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime      @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  client       Client           @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  subscription Subscription?    @relation(fields: [clientId, subscriptionId], references: [clientId, id], onDelete: Restrict)
+  createdBy    User             @relation("InvoiceCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  payments     Payment[]
+  internal     InvoiceInternal?
+
+  @@unique([clientId, id])
+  @@unique([clientId, idempotencyKey])
+  @@index([clientId, status, dueOn])
+  @@map("invoices")
+}
+
+// Observacao INTERNA da cobranca, em tabela propria: so a agencia le (a RLS esconde do cliente, nao so o DTO).
+model InvoiceInternal {
+  invoiceId   String   @id @map("invoice_id") @db.Uuid
+  clientId    String   @map("client_id") @db.Uuid
+  note        String
+  updatedById String   @map("updated_by_id") @db.Uuid
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  invoice   Invoice @relation(fields: [clientId, invoiceId], references: [clientId, id], onDelete: Restrict)
+  updatedBy User    @relation("InvoiceInternalUpdater", fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@unique([clientId, invoiceId])
+  @@map("invoice_internal")
+}
+
+model Payment {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId       String        @map("client_id") @db.Uuid
+  invoiceId      String        @map("invoice_id") @db.Uuid
+  kind           PaymentKind
+  amountCents    Int           @map("amount_cents")
+  paidOn         DateTime?     @map("paid_on") @db.Date
+  method         PaymentMethod?
+  reference      String?
+  evidenceUrl    String?       @map("evidence_url")
+  reversalOfId   String?       @map("reversal_of_id") @db.Uuid
+  reversalReason String?       @map("reversal_reason")
+  idempotencyKey String        @map("idempotency_key")
+  receiptYear    Int?          @map("receipt_year")
+  receiptSeq     Int?          @map("receipt_seq")
+  actorId        String        @map("actor_id") @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  client     Client   @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  invoice    Invoice  @relation(fields: [clientId, invoiceId], references: [clientId, id], onDelete: Restrict)
+  reversalOf Payment? @relation("PaymentReversal", fields: [clientId, reversalOfId], references: [clientId, id], onDelete: Restrict)
+  reversals  Payment[] @relation("PaymentReversal")
+  actor      User     @relation("PaymentActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@unique([clientId, id])
+  @@unique([clientId, idempotencyKey])
+  @@unique([receiptYear, receiptSeq])
+  @@unique([reversalOfId])
+  @@index([clientId, invoiceId])
+  @@map("payments")
+}
+
+model Contract {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId         String         @map("client_id") @db.Uuid
+  title            String
+  status           ContractStatus @default(RASCUNHO)
+  visibility       Visibility     @default(INTERNO)
+  startsOn         DateTime?      @map("starts_on") @db.Date
+  endsOn           DateTime?      @map("ends_on") @db.Date
+  signingUrl       String?        @map("signing_url")
+  signedOn         DateTime?      @map("signed_on") @db.Date
+  signedBy         String?        @map("signed_by")
+  signedEvidenceUrl String?       @map("signed_evidence_url")
+  currentVersionId String?        @map("current_version_id") @db.Uuid
+  createdById      String         @map("created_by_id") @db.Uuid
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime       @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  client    Client            @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  createdBy User              @relation("ContractCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  versions  ContractVersion[]
+
+  @@unique([clientId, id])
+  @@index([clientId, status])
+  @@map("contracts")
+}
+
+model ContractVersion {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId    String   @map("client_id") @db.Uuid
+  contractId  String   @map("contract_id") @db.Uuid
+  number      Int
+  documentUrl String   @map("document_url")
+  note        String?
+  createdById String   @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  contract  Contract @relation(fields: [clientId, contractId], references: [clientId, id], onDelete: Restrict)
+  createdBy User     @relation("ContractVersionCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@unique([clientId, id])
+  @@unique([contractId, number])
+  @@map("contract_versions")
+}
+
+model Report {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId    String     @map("client_id") @db.Uuid
+  kind        ReportKind
+  title       String
+  createdById String     @map("created_by_id") @db.Uuid
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  client    Client          @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  createdBy User            @relation("ReportCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  versions  ReportVersion[]
+
+  @@unique([clientId, id])
+  @@index([clientId, kind])
+  @@map("reports")
+}
+
+model ReportVersion {
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId         String       @map("client_id") @db.Uuid
+  reportId         String       @map("report_id") @db.Uuid
+  number           Int
+  status           ReportStatus @default(RASCUNHO)
+  periodStart      DateTime     @map("period_start") @db.Date
+  periodEnd        DateTime     @map("period_end") @db.Date
+  summary          String
+  highlights       String?
+  limitations      String?
+  learnings        String?
+  nextSteps        String?      @map("next_steps")
+  documentUrl      String?      @map("document_url")
+  deliverySnapshot Json?        @map("delivery_snapshot")
+  publishedAt      DateTime?    @map("published_at") @db.Timestamptz(3)
+  publishedById    String?      @map("published_by_id") @db.Uuid
+  createdById      String       @map("created_by_id") @db.Uuid
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  client      Client  @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  report      Report  @relation(fields: [clientId, reportId], references: [clientId, id], onDelete: Restrict)
+  createdBy   User    @relation("ReportVersionCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  publishedBy User?   @relation("ReportVersionPublisher", fields: [publishedById], references: [id], onDelete: Restrict)
+
+  @@unique([clientId, id])
+  @@unique([reportId, number])
+  @@index([clientId, status])
+  @@map("report_versions")
 }

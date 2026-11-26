@@ -77,7 +77,9 @@ export async function deactivatePlan(db: Db, actor: Actor, planId: string) {
 
 export async function listCatalog(db: Db, actor: Actor) {
   const sys = await systemContextForStaffArea(db, actor.userId);
-  return withSystemScoped(db, sys, (s) => listPlans(s));
+  const plans = await withSystemScoped(db, sys, (s) => listPlans(s));
+  // D-0029: o catalogo nao tem cliente, entao a concessao por cliente nao se aplica: so o ADMIN ve o valor mensal.
+  return actor.role === "ADMIN" ? plans : plans.map((p) => ({ ...p, monthlyAmountCents: undefined }));
 }
 
 // ---------- Assinatura ----------

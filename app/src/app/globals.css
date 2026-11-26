@@ -149,3 +149,24 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Impressao (recibo): esconde menu, cabecalho e tudo marcado com data-no-print; sobra so o documento. */
+@media print {
+  aside,
+  header[class*="sticky"],
+  nav,
+  [data-no-print],
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .md\:pl-60 {
+    padding-left: 0 !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+}

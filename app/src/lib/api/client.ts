@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { invoiceDetailAgencyOut, invoiceOut, monthlyPreviewOut } from "@/server/http/dto-finance";
 import type { attachBody, contentBody, cycleBody, materialBody, planBody, planVersionBody, planningPatchBody, scriptBody, scriptPatchBody, subscriptionBody } from "@/lib/schemas-fase2";
 
 // Cliente UNICO da API do navegador. Toda chamada passa por `call`, que:
@@ -42,6 +43,21 @@ const KNOWN: Record<string, string> = {
   INTERNAL: "Algo deu errado do nosso lado. Tente novamente em instantes.",
   // Fase 2: regras de negocio recusadas pelo servidor (a mensagem do servidor nao tem acentos; esta e a oficial).
   ALREADY_DECIDED: "Esta versão já foi decidida por outra pessoa. Atualize a página para ver o resultado.",
+  // Financeiro, contratos e relatorios (fase 3): a pessoa precisa saber POR QUE foi recusada.
+  OVER_BALANCE: "O valor é maior que o saldo da cobrança.",
+  NOT_OPEN: "Só uma cobrança emitida e não cancelada recebe pagamento.",
+  ALREADY_REVERSED: "Este pagamento já foi estornado.",
+  HAS_PAYMENTS: "Cobrança com pagamento não se cancela: estorne o pagamento antes.",
+  INVOICE_EXISTS: "Já existe uma cobrança igual (mesma assinatura e competência).",
+  ALREADY_CANCELLED: "Esta cobrança já está cancelada.",
+  IDEMPOTENCY_MISMATCH: "Este pedido já foi feito com outro valor. Atualize a página.",
+  DRAFT_EXISTS: "Já existe um rascunho deste relatório.",
+  CONTRACT_CLOSED: "Contrato encerrado não recebe versão nova.",
+  NOT_DRAFT: "Este item já foi emitido ou publicado e não pode mais ser alterado.",
+  SIGNATURE_EVIDENCE_REQUIRED: "Para marcar como assinado, informe o link do documento assinado, a data e o nome de quem assinou.",
+  NO_PAYMENT_WAY: "Informe o link do boleto ou habilite o PIX antes de emitir.",
+  INVOICE_ISSUED: "Depois de emitida, valor, competência e descrição não mudam: cancele e crie outra.",
+  DRAFT_NOT_SHAREABLE: "Contrato em rascunho não pode ser compartilhado.",
   STALE_VERSION: "Há uma versão mais recente deste conteúdo. Recarregue a página para ver a versão atual.",
   NOT_AWAITING: "Este conteúdo não está mais aguardando aprovação.",
   COMMENT_REQUIRED: "Pedir revisão exige um comentário explicando o que mudar.",
@@ -313,5 +329,32 @@ export const api = {
   notifications: (limit = 20) => call("GET", `/api/me/notifications?limit=${limit}`, notificationsOut),
   markNotificationRead: (id: string) => call("POST", `/api/me/notifications/${encodeURIComponent(id)}/read`, z.object({ updated: z.number() }), {}),
   markAllNotificationsRead: () => call("POST", "/api/me/notifications/read-all", z.object({ updated: z.number() }), {}),
+  // financeiro (fase 3): so a agencia chama estas rotas; o dono do cliente so le (paginas do servidor)
+  createInvoice: (clientId: string, input: Record<string, unknown>) =>
+    call("POST", `/api/admin/clients/${enc(clientId)}/invoices`, z.object({ invoice: invoiceOut, replayed: z.boolean() }), input),
+  editInvoice: (clientId: string, invoiceId: string, input: Record<string, unknown>) =>
+    call("PATCH", `/api/admin/clients/${enc(clientId)}/invoices/${enc(invoiceId)}`, invoiceDetailAgencyOut, input),
+  issueInvoice: (clientId: string, invoiceId: string) => call("POST", `/api/admin/clients/${enc(clientId)}/invoices/${enc(invoiceId)}/issue`, z.object({ id: z.string(), status: z.string() }), {}),
+  cancelInvoice: (clientId: string, invoiceId: string, reason: string) =>
+    call("POST", `/api/admin/clients/${enc(clientId)}/invoices/${enc(invoiceId)}/cancel`, z.object({ id: z.string(), status: z.string() }), { reason }),
+  recordPayment: (clientId: string, invoiceId: string, input: Record<string, unknown>) =>
+    call("POST", `/api/admin/clients/${enc(clientId)}/invoices/${enc(invoiceId)}/payments`, z.object({ paymentId: z.string(), replayed: z.boolean(), receipt: z.string().nullable() }), input),
+  reversePayment: (clientId: string, paymentId: string, input: { reason: string; idempotencyKey: string }) =>
+    call("POST", `/api/admin/clients/${enc(clientId)}/payments/${enc(paymentId)}/reverse`, z.object({ reversalId: z.string(), replayed: z.boolean() }), input),
+  monthlyPreview: (clientId: string, subscriptionId: string, year: number, month: number) =>
+    call("GET", `/api/admin/clients/${enc(clientId)}/invoices/monthly?subscriptionId=${enc(subscriptionId)}&year=${year}&month=${month}`, monthlyPreviewOut),
+  createMonthly: (clientId: string, input: { subscriptionId: string; year: number; month: number }) =>
+    call("POST", `/api/admin/clients/${enc(clientId)}/invoices/monthly`, z.object({ invoice: invoiceOut }), input),
+  // contratos e relatorios (fase 3): so a agencia chama estas rotas
+  createContract: (clientId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/contracts`, idBody, input),
+  patchContract: (clientId: string, contractId: string, input: Record<string, unknown>) => call("PATCH", `/api/admin/clients/${enc(clientId)}/contracts/${enc(contractId)}`, z.object({ id: z.string() }), input),
+  addContractVersion: (clientId: string, contractId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/contracts/${enc(contractId)}/versions`, z.object({ versionId: z.string() }), input),
+  createReport: (clientId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/reports`, z.object({ reportId: z.string() }), input),
+  putReportDraft: (clientId: string, versionId: string, input: Record<string, unknown>) => call("PUT", `/api/admin/clients/${enc(clientId)}/report-versions/${enc(versionId)}`, z.object({ versionId: z.string() }), input),
+  startNewReportVersion: (clientId: string, reportId: string) => call("POST", `/api/admin/clients/${enc(clientId)}/reports/${enc(reportId)}/versions`, z.object({ versionId: z.string() }), {}),
+  publishReportVersion: (clientId: string, versionId: string) => call("POST", `/api/admin/clients/${enc(clientId)}/report-versions/${enc(versionId)}/publish`, z.object({ reportId: z.string() }), {}),
+  setStaffFinanceAccess: (clientId: string, memberId: string, allowed: boolean) =>
+    call("PUT", `/api/admin/clients/${enc(clientId)}/members/${enc(memberId)}/finance-access`, z.object({ allowed: z.boolean() }), { allowed }),
+  saveAgencySettings: (input: Record<string, unknown>) => call("PUT", "/api/admin/agency-settings", z.object({ ok: z.literal(true), keyChanged: z.boolean() }), input),
   setTheme: (theme: "SYSTEM" | "LIGHT" | "DARK") => call("PUT", "/api/me/theme", z.object({ theme: z.enum(["SYSTEM", "LIGHT", "DARK"]) }), { theme }),
 };

@@ -24,7 +24,7 @@ export interface PlanOption {
   id: string;
   name: string;
   version: number;
-  monthlyAmountCents: number;
+  monthlyAmountCents?: number;
   monthlyQuota: number;
 }
 
@@ -86,7 +86,7 @@ export function NewSubscriptionDialog({ clientId, plans }: { clientId: string; p
           <option value="">Escolha um plano</option>
           {plans.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.name} (v{p.version}) · {formatCents(p.monthlyAmountCents)} · cota {p.monthlyQuota}
+              {p.name} (v{p.version}) · {p.monthlyAmountCents === undefined ? "valor reservado" : formatCents(p.monthlyAmountCents)} · cota {p.monthlyQuota}
             </option>
           ))}
         </NativeSelect>

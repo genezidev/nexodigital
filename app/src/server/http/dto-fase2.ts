@@ -19,7 +19,7 @@ export const planOut = z.object({
   code: z.string(),
   version: z.number(),
   name: z.string(),
-  monthlyAmountCents: z.number(),
+  monthlyAmountCents: z.number().optional(),
   monthlyQuota: z.number(),
   revisionsPerPiece: z.number(),
   approvalDeadlineBusinessDays: z.number(),
@@ -37,7 +37,8 @@ export const subscriptionAgencyOut = z.object({
   planVersion: z.number(),
   scopeSnapshot: z.string(),
   exclusionsSnapshot: z.string(),
-  amountCents: z.number(),
+  // Ausente para STAFF sem a concessao finance:read (D-0029).
+  amountCents: z.number().optional(),
   quota: z.number(),
   revisionsPerPiece: z.number(),
   approvalDeadlineBusinessDays: z.number(),

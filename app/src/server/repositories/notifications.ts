@@ -1,6 +1,6 @@
 import type { Tx } from "@/server/db/scope";
 
-export type NotificationAudience = "AGENCY" | "CLIENT_APPROVERS" | "CLIENT_ALL";
+export type NotificationAudience = "AGENCY" | "CLIENT_APPROVERS" | "CLIENT_ALL" | "CLIENT_OWNERS";
 
 export interface NewNotificationRow {
   userId: string;

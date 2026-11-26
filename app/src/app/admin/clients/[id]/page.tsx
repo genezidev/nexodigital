@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import { AccountBadge, ClientStatusBadge, InvitationBadge } from "@/components/app/badges";
 import { ClientStatusActions } from "@/components/app/client-status-actions";
+import { StaffFinanceToggle } from "@/components/fase3/staff-finance-toggle";
 import { InviteDialog } from "@/components/app/invite-dialog";
 import { MemberActions, RevokeInvitationButton } from "@/components/app/member-actions";
 import { guarded } from "@/components/app/page-error";
@@ -53,6 +54,24 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
       />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
+        {isAdmin && staff.length > 0 ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Equipe da agência e o financeiro</CardTitle>
+              <CardDescription>Por padrão a equipe não vê cobranças, pagamentos nem contratos deste cliente. Você pode permitir só a leitura, por pessoa. Escrever é sempre só do administrador.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul className="flex flex-col gap-2">
+                {staff.map((m) => (
+                  <li key={m.id} className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-medium">{m.user.name}</span>
+                    <StaffFinanceToggle clientId={client.id} memberId={m.id} name={m.user.name} allowed={m.permissions.includes("finance:read")} />
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        ) : null}
         <Card>
           <CardHeader>
             <CardTitle>Trabalho do cliente</CardTitle>
