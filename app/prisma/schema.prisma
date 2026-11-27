@@ -68,6 +68,10 @@ model User {
   auditLogs              AuditLog[]
   notificationPreference NotificationPreference?
   emailOutbox            EmailOutbox[]
+  socialAccountsCreated  SocialAccount[]         @relation("SocialAccountCreator")
+  metricImportsCreated   MetricImport[]          @relation("MetricImportCreator")
+  metricsCreated         MetricSnapshot[]        @relation("MetricSnapshotCreator")
+  metricsPublished       MetricSnapshot[]        @relation("MetricSnapshotPublisher")
 
   // Fase 2: autoria preservada (usuario nunca e apagado; ver D-0007).
   contentsAssigned        Content[]         @relation("ContentAssignee")
@@ -187,6 +191,7 @@ model Client {
 
   // Fase 2 (todas com client_id obrigatorio e RLS forcada).
   subscriptions    Subscription[]
+  socialAccounts   SocialAccount[]
   cycles           EditorialCycle[]
   contents         Content[]
   contentVersions  ContentVersion[]
@@ -1087,4 +1092,89 @@ model EmailOutbox {
 
   @@unique([userId, dedupKey])
   @@map("email_outbox")
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Fase 4, indicadores (migration 20261129100000, spec 0005 P1). Valor imutavel (gatilho); revisao = nova linha;
+// dado ausente = sem linha (nunca zero). O cliente so le o PUBLICADO (RLS).
+// ---------------------------------------------------------------------------------------------------------------
+
+model SocialAccount {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId    String   @map("client_id") @db.Uuid
+  network     String
+  handle      String
+  active      Boolean  @default(true)
+  createdById String   @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  client    Client           @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  createdBy User             @relation("SocialAccountCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  snapshots MetricSnapshot[]
+  imports   MetricImport[]
+
+  @@unique([clientId, id])
+  @@unique([clientId, network, handle])
+  @@map("social_accounts")
+}
+
+model MetricImport {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId      String   @map("client_id") @db.Uuid
+  accountId     String   @map("account_id") @db.Uuid
+  source        String
+  fileName      String   @map("file_name")
+  fileHash      String   @map("file_hash")
+  rowsRead      Int      @map("rows_read")
+  rowsCreated   Int      @map("rows_created")
+  rowsRevised   Int      @map("rows_revised")
+  rowsUnchanged Int      @map("rows_unchanged")
+  rowsAbsent    Int      @map("rows_absent")
+  rowsRejected  Int      @map("rows_rejected")
+  createdById   String   @map("created_by_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  account   SocialAccount    @relation(fields: [clientId, accountId], references: [clientId, id], onDelete: Restrict)
+  createdBy User             @relation("MetricImportCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  snapshots MetricSnapshot[]
+
+  @@unique([clientId, id])
+  @@unique([clientId, accountId, fileHash])
+  @@map("metric_imports")
+}
+
+model MetricSnapshot {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId      String    @map("client_id") @db.Uuid
+  accountId     String    @map("account_id") @db.Uuid
+  metricKey     String    @map("metric_key")
+  unit          String
+  origin        String    @default("NAO_INFORMADO")
+  periodStart   DateTime  @map("period_start") @db.Date
+  periodEnd     DateTime  @map("period_end") @db.Date
+  collectedOn   DateTime  @map("collected_on") @db.Date
+  value         Decimal   @db.Decimal(18, 4)
+  source        String
+  method        String
+  evidenceUrl   String?   @map("evidence_url")
+  note          String?
+  revision      Int       @default(1)
+  supersedesId  String?   @map("supersedes_id") @db.Uuid
+  isCurrent     Boolean   @default(true) @map("is_current")
+  importId      String?   @map("import_id") @db.Uuid
+  publishedAt   DateTime? @map("published_at") @db.Timestamptz(3)
+  publishedById String?   @map("published_by_id") @db.Uuid
+  createdById   String    @map("created_by_id") @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  account     SocialAccount    @relation(fields: [clientId, accountId], references: [clientId, id], onDelete: Restrict)
+  supersedes  MetricSnapshot?  @relation("MetricRevision", fields: [clientId, supersedesId], references: [clientId, id], onDelete: Restrict)
+  revisions   MetricSnapshot[] @relation("MetricRevision")
+  import      MetricImport?    @relation(fields: [clientId, importId], references: [clientId, id], onDelete: Restrict)
+  createdBy   User             @relation("MetricSnapshotCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  publishedBy User?            @relation("MetricSnapshotPublisher", fields: [publishedById], references: [id], onDelete: Restrict)
+
+  @@unique([clientId, id])
+  @@index([clientId, periodEnd(sort: Desc)])
+  @@map("metric_snapshots")
 }

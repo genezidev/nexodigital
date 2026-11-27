@@ -23,6 +23,7 @@ import {
 } from "@/server/services/finance";
 import { loadMyNotifications } from "@/server/services/notifications";
 import { appDb, makeWorld, ownerDb, type World } from "./helpers/world";
+import { civilDate } from "./helpers/dates";
 import { makePhase2, makeStaffAssigned, type Phase2Data } from "./helpers/phase2";
 
 // Financeiro (spec 0004, D-0029) contra o banco real: situacao derivada, pagamento imutavel, estorno, concorrencia,
@@ -42,9 +43,9 @@ async function ctxOf(userId: string, clientId: string) {
   return resolveTenantContext(appDb, { userId, activeClientId: clientId });
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
-const in10 = () => new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
-const ago10 = () => new Date(Date.now() - 10 * 86400000).toISOString().slice(0, 10);
+const today = () => civilDate(0);
+const in10 = () => civilDate(10);
+const ago10 = () => civilDate(-10);
 
 async function newInvoice(amountCents = 120000, extra: Partial<Parameters<typeof createInvoice>[2]> = {}) {
   const { invoice } = await createInvoice(appDb, admin, {
@@ -167,7 +168,7 @@ describe("pagamento: saldo, situacao derivada, estorno", () => {
 
   it("data futura recusada; valor invalido recusado", async () => {
     const inv = await openInvoice(10000);
-    const tomorrow = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+    const tomorrow = civilDate(2);
     await expect(recordPayment(appDb, admin, { invoiceId: inv.id, amountCents: 100, paidOn: tomorrow, method: "PIX", idempotencyKey: key() })).rejects.toMatchObject({ code: "FUTURE_PAYMENT" });
     for (const amountCents of [0, -5, 1.5]) await expect(pay(inv.id, amountCents), String(amountCents)).rejects.toBeDefined();
   });
@@ -384,7 +385,7 @@ describe("painel financeiro (so ADMIN)", () => {
     expect(after.overdueBalanceCents - before.overdueBalanceCents).toBe(95000);
     // a vencer: vence em 10 dias (fora da janela de 7) nao entra; vence em 3 dias entra
     const far = await openInvoice(20000, { dueOn: in10() });
-    const soon = await openInvoice(40000, { dueOn: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10) });
+    const soon = await openInvoice(40000, { dueOn: civilDate(3) });
     const later = await loadFinanceOverview(appDb, { userId: w.admin.id });
     expect(later.dueSoonCount - after.dueSoonCount).toBe(1);
     expect(later.dueSoonBalanceCents - after.dueSoonBalanceCents).toBe(40000);

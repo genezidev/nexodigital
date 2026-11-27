@@ -49,6 +49,11 @@ describe("matriz de permissoes da fase 2", () => {
     ["report:read", true, true, true, true],
     ["report:write", true, true, false, false],
     ["report:publish", true, false, false, false],
+    // Fase 4: indicadores (agencia escreve rascunho; so o ADMIN importa e publica; o cliente le o publicado)
+    ["metric:read", true, true, true, true],
+    ["metric:write", true, true, false, false],
+    ["metric:import", true, false, false, false],
+    ["metric:publish", true, false, false, false],
   ];
   it.each(rows)("%s", (action, admin, staff, owner, collab) => {
     expect(can(ADMIN, action), "ADMIN").toBe(admin);

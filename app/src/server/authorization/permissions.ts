@@ -51,7 +51,13 @@ export type Action =
   // D-0029: relatorios. A agencia escreve rascunho (ADMIN e STAFF atribuido); so o ADMIN publica; o cliente le o publicado.
   | "report:read"
   | "report:write"
-  | "report:publish";
+  | "report:publish"
+  // Fase 4 (D-0030): indicadores. A agencia escreve rascunho (ADMIN e STAFF atribuido); so o ADMIN confirma importacao e publica;
+  // o cliente le so o publicado.
+  | "metric:read"
+  | "metric:write"
+  | "metric:import"
+  | "metric:publish";
 
 const CLIENT_SIDE_COMMON: readonly Action[] = [
   "client:read",
@@ -68,6 +74,7 @@ const CLIENT_SIDE_COMMON: readonly Action[] = [
   "media_link:create",
   "media_link:remove",
   "report:read",
+  "metric:read",
 ];
 
 const BY_MEMBER_ROLE: Record<string, readonly Action[]> = {
@@ -99,6 +106,8 @@ const BY_MEMBER_ROLE: Record<string, readonly Action[]> = {
     "media_link:remove",
     "report:read",
     "report:write",
+    "metric:read",
+    "metric:write",
   ],
   CLIENT_OWNER: [...CLIENT_SIDE_COMMON, "member:read", "content:approve", "team:manage", "finance:read", "contract:read"],
   // So aprova com a concessao explicita "content:approve" em client_members.permissions.

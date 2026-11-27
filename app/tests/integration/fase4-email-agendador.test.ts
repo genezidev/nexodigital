@@ -17,6 +17,7 @@ import { createInvoiceReminders, drainOutbox, enqueueDailyDigests, runDaily } fr
 import { loadMyNotifications } from "@/server/services/notifications";
 import { getEmailPreferences, setEmailPreferences } from "@/server/services/preferences";
 import { appDb, makeUser, makeWorld, ownerDb, type World } from "./helpers/world";
+import { civilDate } from "./helpers/dates";
 import { makePhase2 } from "./helpers/phase2";
 
 // Avisos por e-mail e tarefas diarias (spec 0005, P5) contra o banco real: fila criada pelo gatilho, preferencias,
@@ -27,7 +28,7 @@ let admin: TenantContext;
 let owner: TenantContext;
 const key = () => `chave-${randomUUID()}`;
 const ctxOf = (userId: string, clientId: string) => resolveTenantContext(appDb, { userId, activeClientId: clientId });
-const iso = (offsetDays: number) => new Date(Date.now() + offsetDays * 86400000).toISOString().slice(0, 10);
+const iso = (offsetDays: number) => civilDate(offsetDays);
 
 async function invoice(dueOffset: number, amountCents = 50000) {
   const { invoice: inv } = await createInvoice(appDb, admin, {

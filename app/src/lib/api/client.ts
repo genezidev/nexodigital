@@ -147,6 +147,19 @@ const notificationsOut = z.object({
 });
 export type NotificationsPayload = z.infer<typeof notificationsOut>;
 
+const metricImportPreviewOut = z.object({
+  headers: z.array(z.string()),
+  fileHash: z.string(),
+  alreadyImported: z.boolean(),
+  read: z.number(),
+  errors: z.array(z.object({ line: z.number(), message: z.string() })),
+  absent: z.number(),
+  duplicates: z.number(),
+  counts: z.object({ novo: z.number(), revisao: z.number(), igual: z.number() }),
+  sample: z.array(z.object({ line: z.number(), metricKey: z.string(), periodStart: z.string(), periodEnd: z.string(), value: z.number(), status: z.enum(["CRIADO", "REVISADO", "IGUAL"]), previous: z.number().nullable() })),
+});
+export type MetricImportPreview = z.infer<typeof metricImportPreviewOut>;
+
 async function call<S extends z.ZodType>(method: string, path: string, schema: S, body?: unknown): Promise<z.output<S>> {
   let response: Response;
   try {
@@ -358,5 +371,13 @@ export const api = {
   saveAgencySettings: (input: Record<string, unknown>) => call("PUT", "/api/admin/agency-settings", z.object({ ok: z.literal(true), keyChanged: z.boolean() }), input),
   setEmailPreferences: (input: { emailImmediate: boolean; emailDigest: boolean }) =>
     call("PUT", "/api/me/email-preferences", z.object({ emailImmediate: z.boolean(), emailDigest: z.boolean() }), input),
+  // indicadores (fase 4): a agencia escreve; o cliente so le o publicado (paginas do servidor)
+  createMetricAccount: (clientId: string, input: { network: string; handle: string }) => call("POST", `/api/admin/clients/${enc(clientId)}/metric-accounts`, z.object({ id: z.string() }), input),
+  setMetricAccountActive: (clientId: string, accountId: string, active: boolean) => call("PATCH", `/api/admin/clients/${enc(clientId)}/metric-accounts/${enc(accountId)}`, z.object({ ok: z.literal(true) }), { active }),
+  recordMetric: (clientId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/metrics`, z.object({ outcome: z.enum(["CRIADO", "REVISADO", "IGUAL"]) }), input),
+  previewMetricImport: (clientId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/metrics/import/preview`, metricImportPreviewOut, input),
+  confirmMetricImport: (clientId: string, input: Record<string, unknown>) =>
+    call("POST", `/api/admin/clients/${enc(clientId)}/metrics/import`, z.object({ importId: z.string(), created: z.number(), revised: z.number(), unchanged: z.number(), absent: z.number(), duplicates: z.number(), fileName: z.string() }), input),
+  publishMetrics: (clientId: string, input: { from: string; to: string }) => call("POST", `/api/admin/clients/${enc(clientId)}/metrics/publish`, z.object({ published: z.number() }), input),
   setTheme: (theme: "SYSTEM" | "LIGHT" | "DARK") => call("PUT", "/api/me/theme", z.object({ theme: z.enum(["SYSTEM", "LIGHT", "DARK"]) }), { theme }),
 };

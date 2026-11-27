@@ -1,0 +1,109 @@
+import { BarChart3, Download } from "lucide-react";
+import type { Metadata } from "next";
+import { ClientScopeBar, NoClientSelected } from "@/components/app/client-scope-bar";
+import { guarded } from "@/components/app/page-error";
+import { PageHeader } from "@/components/app/page-header";
+import { EmptyState } from "@/components/app/states";
+import { MetricCards } from "@/components/fase4/metric-cards";
+import { ImportMetricsDialog, NewAccountDialog, PublishMetricsDialog, RecordMetricDialog } from "@/components/fase4/metric-forms";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatDay } from "@/lib/labels";
+import { can } from "@/server/authorization/permissions";
+import { getDb } from "@/server/db/client";
+import { metricDef, ORIGIN_LABEL } from "@/server/domain/metrics";
+import { loadAdminScope, type SearchParams } from "@/server/page-data";
+import { loadMetrics, NETWORK_LABEL, type Network } from "@/server/services/metrics";
+
+export const metadata: Metadata = { title: "Indicadores" };
+
+const label = (a: { network: string; handle: string }) => `${NETWORK_LABEL[a.network as Network] ?? a.network} ${a.handle}`;
+
+export default async function AdminMetricsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const loaded = await guarded("/admin", async () => {
+    const scope = await loadAdminScope(await searchParams);
+    if (!scope.selected) return { scope, data: null, canWrite: false, canImport: false, canPublish: false };
+    const ctx = scope.selected.ctx;
+    return { scope, data: await loadMetrics(getDb(), ctx), canWrite: can(ctx, "metric:write"), canImport: can(ctx, "metric:import"), canPublish: can(ctx, "metric:publish") };
+  });
+  if (!loaded.ok) return loaded.view;
+  const { scope, data, canWrite, canImport, canPublish } = loaded.data;
+  const sel = scope.selected;
+  const crumbs = [{ label: "Painel", href: "/admin" }, { label: "Indicadores" }];
+  if (!sel || !data) {
+    return (
+      <>
+        <PageHeader crumbs={crumbs} title="Indicadores" description="Números por canal, com fonte e comparação." />
+        <ClientScopeBar action="/admin/metrics" clients={scope.clients} />
+        <NoClientSelected />
+      </>
+    );
+  }
+  const accounts = data.accounts.map((a) => ({ id: a.id, label: label(a), active: a.active }));
+  const name = (id: string) => accounts.find((a) => a.id === id)?.label ?? "Canal";
+  return (
+    <>
+      <PageHeader crumbs={crumbs} title="Indicadores" description={sel.name} />
+      <ClientScopeBar action="/admin/metrics" clients={scope.clients} selectedId={sel.id} />
+      <div className="mb-6 flex flex-wrap gap-2">
+        {canWrite ? <NewAccountDialog clientId={sel.id} /> : null}
+        {canWrite && accounts.some((a) => a.active) ? <RecordMetricDialog clientId={sel.id} accounts={accounts} /> : null}
+        {canWrite && accounts.some((a) => a.active) ? <ImportMetricsDialog clientId={sel.id} accounts={accounts} canConfirm={canImport} /> : null}
+        {canPublish ? <PublishMetricsDialog clientId={sel.id} pending={data.pendingPublish} /> : null}
+        {data.rows.length > 0 ? (
+          <a className={buttonVariants({ variant: "outline" })} href={`/api/admin/clients/${sel.id}/metrics/export`} download>
+            <Download aria-hidden="true" /> Baixar CSV
+          </a>
+        ) : null}
+      </div>
+      {accounts.length === 0 ? (
+        <EmptyState icon={BarChart3} title="Nenhum canal cadastrado" description="Cadastre o canal do cliente (por exemplo, o Instagram) para registrar ou importar números." />
+      ) : data.rows.length === 0 ? (
+        <EmptyState icon={BarChart3} title="Nenhum número ainda" description="Registre um número ou importe um CSV. O cliente só vê depois que você publicar." />
+      ) : (
+        <div className="flex flex-col gap-8">
+          <section aria-labelledby="cards-h">
+            <h2 id="cards-h" className="mb-3 text-lg font-semibold">Resumo (inclui rascunhos)</h2>
+            <MetricCards cards={data.cards} accountLabel={name} />
+          </section>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Todos os números atuais</CardTitle>
+            </CardHeader>
+            <CardContent className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <caption className="sr-only">Indicadores registrados, do período mais recente para o mais antigo</caption>
+                <thead>
+                  <tr className="border-b">
+                    <th scope="col" className="py-2 pr-3">Canal</th>
+                    <th scope="col" className="py-2 pr-3">Métrica</th>
+                    <th scope="col" className="py-2 pr-3">Período</th>
+                    <th scope="col" className="py-2 pr-3">Valor</th>
+                    <th scope="col" className="py-2 pr-3">Fonte</th>
+                    <th scope="col" className="py-2 pr-3">Situação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.rows.slice(0, 200).map((r) => (
+                    <tr key={r.id} className="border-b last:border-0">
+                      <td className="py-2 pr-3">{name(r.accountId)}</td>
+                      <td className="py-2 pr-3">{metricDef(r.metricKey)?.label ?? r.metricKey}{r.origin !== "NAO_INFORMADO" ? ` · ${ORIGIN_LABEL[r.origin]}` : ""}</td>
+                      <td className="py-2 pr-3">{r.periodStart === r.periodEnd ? formatDay(r.periodStart) : `${formatDay(r.periodStart)} a ${formatDay(r.periodEnd)}`}</td>
+                      <td className="py-2 pr-3">{r.value.toLocaleString("pt-BR")}</td>
+                      <td className="py-2 pr-3">{r.source}{r.method === "IMPORTACAO" ? " (importado)" : ""}</td>
+                      <td className="py-2 pr-3">
+                        <Badge variant={r.published ? "success" : "warning"}>{r.published ? "Publicado" : "Rascunho"}</Badge>
+                        {r.revision > 1 ? <span className="ml-2 text-muted-foreground">rev. {r.revision}</span> : null}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </>
+  );
+}

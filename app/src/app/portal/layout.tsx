@@ -11,6 +11,7 @@ const NAV: NavItem[] = [
   { href: "/portal/contents", label: "Conteúdos", icon: "contents" },
   { href: "/portal/approvals", label: "Aprovações", icon: "approvals" },
   { href: "/portal/scripts", label: "Roteiros", icon: "scripts" },
+  { href: "/portal/metrics", label: "Indicadores", icon: "metrics" },
   { href: "/portal/reports", label: "Relatórios", icon: "reports" },
   { href: "/portal/profile", label: "Perfil", icon: "profile" },
 ];

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { err, http } from "./helpers/http";
 import { api, makePhase2World, ownerDb, type Phase2World } from "./helpers/phase2";
+import { civilDate } from "../integration/helpers/dates";
 
 // Financeiro, contratos e relatorios por HTTP real (app compilado): formato fechado das respostas, visibilidade por papel,
 // idempotencia, CSRF, IDOR entre clientes e o fato de que dinheiro NAO existe na resposta de quem nao pode ver.
@@ -10,8 +11,8 @@ let x: Phase2World;
 let admin: ReturnType<typeof api>;
 let clientId: string;
 const key = () => `chave-${randomUUID()}`;
-const in10 = () => new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
-const today = () => new Date().toISOString().slice(0, 10);
+const in10 = () => civilDate(10);
+const today = () => civilDate(0);
 const MARK = "NOTA-INTERNA-HTTP-FIN";
 
 beforeAll(async () => {
