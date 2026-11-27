@@ -116,6 +116,12 @@ const schema = z
     NOTIFICATION_RATE_MAX: z.coerce.number().int().min(1).max(100000).default(120),
     // Limite por pessoa (janela de 10 min) para as acoes do financeiro (criar, emitir, registrar pagamento, estornar...).
     FINANCE_RATE_MAX: z.coerce.number().int().min(1).max(100000).default(60),
+    // Tarefas agendadas (cron da VPS chama /api/internal/jobs/*). Sem JOB_SECRET a rota nao existe (404).
+    JOB_SECRET: z.preprocess(emptyToUndefined, z.string().min(32, "JOB_SECRET precisa ter 32 caracteres ou mais").max(200).optional()),
+    // Teto de e-mails por dia (o plano gratis do Resend aceita 100); o resto fica na fila para o dia seguinte.
+    EMAIL_DAILY_LIMIT: z.coerce.number().int().min(1).max(100000).default(90),
+    // Fuso do "dia" do resumo diario (a data que entra na chave de deduplicacao).
+    DIGEST_TIMEZONE: z.string().min(3).max(60).default("America/Maceio"),
     // Dominios autorizados para link de gravacao (CSV). Vazio = lista padrao do codigo (domain/external-link.ts).
     RECORDING_LINK_DOMAINS: z.string().max(2000).optional(),
     // ---- E-mail transacional pelo Resend (convite e recuperacao de senha). Valores so em app/.env. ----

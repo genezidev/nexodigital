@@ -65,6 +65,18 @@ bash /opt/nexo/backup-nexo.sh && bash /opt/nexo/restaurar-teste.sh
 ```
 Agendar no cron (03:40, depois do backup do casaperto às 03:20) só depois de a restauração ter passado: `40 3 * * * /bin/bash /opt/nexo/backup-nexo.sh >> /opt/backups/nexo/backup.log 2>&1`. Cópia **fora da VPS**: decisão do dono (hoje os backups ficam na mesma máquina).
 
+## 6b. Tarefas agendadas (e-mail e lembretes, fase 4)
+O app não agenda nada sozinho: o cron da VPS chama `rodar-tarefa-nexo.sh`, que entra no container e dispara a rota interna com o `JOB_SECRET` (que nunca aparece na linha de comando). Sem `JOB_SECRET` a rota responde 404.
+1. Em instalação nova, `gerar-segredos.sh` já cria o `JOB_SECRET`. Em instalação existente, acrescente-o sem mostrar o valor: `echo "JOB_SECRET=$(openssl rand -hex 32)" >> /opt/nexo/segredos/app.env` e recrie o app (`docker compose -f compose.prod.yaml up -d app`).
+2. Copie o script: `scp deploy/rodar-tarefa-nexo.sh root@IP:/opt/nexo/` e `chmod 700 /opt/nexo/rodar-tarefa-nexo.sh`.
+3. Teste à mão: `bash /opt/nexo/rodar-tarefa-nexo.sh daily` (deve imprimir `200` e só contagens).
+4. Cron (fuso da VPS; confira com `date`, Maceió é UTC-3 e não tem horário de verão): resumo e lembretes às 08:00 e envio da fila a cada 5 minutos.
+```
+0 8 * * * /bin/bash /opt/nexo/rodar-tarefa-nexo.sh daily >> /opt/backups/nexo/tarefas.log 2>&1
+*/5 * * * * /bin/bash /opt/nexo/rodar-tarefa-nexo.sh drain >> /opt/backups/nexo/tarefas.log 2>&1
+```
+Ajuste `EMAIL_DAILY_LIMIT` (padrão 90, o plano grátis do Resend aceita 100 por dia) e `DIGEST_TIMEZONE` (padrão `America/Maceio`) em `app.env` se precisar. O que passar do teto fica na fila e sai no dia seguinte; e-mail parado há mais de 48 h expira.
+
 ## 7. Volta atrás
 - App: `NEXO_VERSION=<anterior> docker compose -f compose.prod.yaml up -d app` (a imagem anterior fica na VPS).
 - Banco: restaurar o dump feito antes da migration (as `.down.sql` são só para dev e teste).

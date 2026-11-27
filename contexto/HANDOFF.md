@@ -301,3 +301,11 @@ A revisao independente da fase 2 (somente leitura, nada foi executado pelo revis
 
 - O dono confirmou o teste do PIX de R$ 1,00 ("deu tudo certo"). Backup fora da VPS (R2) e revisão independente ficam por último, a pedido dele; as credenciais do R2 já foram criadas por ele.
 - Escrita `specs/0005/spec.md` (indicadores com comparação válida e importação CSV/JSON, central de links, melhorias, reuniões, notificações por e-mail com preferências, agendador diário, painéis). Sete decisões pendentes do dono na própria spec (publicação dos indicadores, exemplo real do CSV do Insights, e-mail imediato ou resumo, cron da VPS, fuso dos avisos, linha de base, ordem das histórias).
+
+## Fase 4, entrega 1 (e-mail e agendador) pronta e verificada (2026-11-27, nao commitada, nao publicada)
+
+- **Entregue** (spec 0005, D-0030): preferencias de e-mail por pessoa (perfil: e-mail imediato e resumo diario), fila `email_outbox` criada por gatilho junto do aviso (so cobranca emitida e relatorio publicado), resumo diario (um por pessoa por dia), lembretes de cobranca (vence hoje/amanha para o dono; vencida para dono e agencia, repete a cada 7 dias; fuso do cliente), envio com teto diario (`EMAIL_DAILY_LIMIT`=90), uma nova tentativa e expiracao em 48 h, rota `/api/internal/jobs/{daily,drain}` protegida por `JOB_SECRET` (404 sem ele), `deploy/rodar-tarefa-nexo.sh` e secao 6b de `docs/deploy-vps.md` com as linhas de cron.
+- **Migration** `20261128100000_fase4_email_e_agendador` (+ `.down.sql` ensaiado; `migrate diff` vazio). Leitura de avisos pelo sistema so por 3 funcoes estreitas (a RLS de `notifications` continua so por pessoa).
+- **Prova:** unitarios 695, integracao 333, HTTP (novo arquivo 5 testes), e2e (novo: preferencias, acessibilidade 360/1440 claro/escuro). Mutacoes derrubadas: e-mail para todo aviso; fila sem chave unica. O e2e `fase2-jornada` P1 falhou uma vez na rodada completa e passou ao rodar de novo (flake ja registrado).
+- **Sem prova:** envio real pelo Resend por esta rota (so por funcao falsa nos testes); o cron na VPS; aviso de peca com aprovacao parada, gravacao pendente, reuniao e ciclo no fim (dependem de P3/P4 ou ficam como proximo lote).
+- **Proxima acao:** commitar, publicar (imagem nova, backup, migration, `JOB_SECRET` no `app.env`, script e cron) e seguir para P1 (indicadores e importacao).

@@ -1,7 +1,7 @@
 import type { ThemePreference } from "@/generated/prisma/enums";
 import { systemContextForSelfProfile } from "@/server/authorization/context";
 import type { Db } from "@/server/db/client";
-import { withSystemScoped } from "@/server/db/scope";
+import { withOwnRows, withSystemScoped } from "@/server/db/scope";
 import { recordSystemAudit } from "@/server/repositories/audit";
 
 // Preferencia da PROPRIA pessoa (userId vem da sessao): users nao tem client_id nem RLS.
@@ -21,5 +21,29 @@ export async function setOwnName(db: Db, userId: string, name: string): Promise<
     await s.tx.user.update({ where: { id: userId }, data: { name } });
     await recordSystemAudit(s, { action: "user.name_changed", entityType: "user", entityId: userId, diff: { from: current.name, to: name } });
     return { name, changed: true };
+  });
+}
+
+export interface EmailPreferences {
+  emailImmediate: boolean;
+  emailDigest: boolean;
+}
+
+/** Preferencias de aviso por e-mail da PROPRIA pessoa. Sem linha gravada vale o padrao (tudo ligado). */
+export async function getEmailPreferences(db: Db, userId: string): Promise<EmailPreferences> {
+  return withOwnRows(db, userId, async (tx) => {
+    const row = await tx.notificationPreference.findUnique({ where: { userId }, select: { emailImmediate: true, emailDigest: true } });
+    return row ?? { emailImmediate: true, emailDigest: true };
+  });
+}
+
+export async function setEmailPreferences(db: Db, userId: string, input: EmailPreferences): Promise<EmailPreferences> {
+  return withOwnRows(db, userId, async (tx) => {
+    await tx.notificationPreference.upsert({
+      where: { userId },
+      create: { userId, emailImmediate: input.emailImmediate, emailDigest: input.emailDigest },
+      update: { emailImmediate: input.emailImmediate, emailDigest: input.emailDigest, updatedAt: new Date() },
+    });
+    return input;
   });
 }

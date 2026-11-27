@@ -356,5 +356,7 @@ export const api = {
   setStaffFinanceAccess: (clientId: string, memberId: string, allowed: boolean) =>
     call("PUT", `/api/admin/clients/${enc(clientId)}/members/${enc(memberId)}/finance-access`, z.object({ allowed: z.boolean() }), { allowed }),
   saveAgencySettings: (input: Record<string, unknown>) => call("PUT", "/api/admin/agency-settings", z.object({ ok: z.literal(true), keyChanged: z.boolean() }), input),
+  setEmailPreferences: (input: { emailImmediate: boolean; emailDigest: boolean }) =>
+    call("PUT", "/api/me/email-preferences", z.object({ emailImmediate: z.boolean(), emailDigest: z.boolean() }), input),
   setTheme: (theme: "SYSTEM" | "LIGHT" | "DARK") => call("PUT", "/api/me/theme", z.object({ theme: z.enum(["SYSTEM", "LIGHT", "DARK"]) }), { theme }),
 };

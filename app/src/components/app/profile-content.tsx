@@ -1,3 +1,4 @@
+import { EmailPreferencesForm } from "@/components/app/email-preferences-form";
 import { ChangeNameForm, ChangePasswordForm, ThemeChooser } from "@/components/app/profile-forms";
 import type { ThemeChoice } from "@/components/app/theme";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,11 +9,15 @@ export function ProfileContent({
   roleLabel,
   themePreference,
   clientName,
+  emailPrefs,
+  emailAvailable,
 }: {
   user: { name: string; email: string };
   roleLabel: string;
   themePreference: ThemeChoice;
   clientName?: string | null;
+  emailPrefs: { emailImmediate: boolean; emailDigest: boolean };
+  emailAvailable: boolean;
 }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -50,6 +55,15 @@ export function ProfileContent({
         </CardHeader>
         <CardContent>
           <ChangePasswordForm />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Avisos por e-mail</CardTitle>
+          <CardDescription>Os avisos continuam no sino. O e-mail só leva o título e um link para entrar, nunca valores ou conteúdo.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <EmailPreferencesForm initial={emailPrefs} available={emailAvailable} />
         </CardContent>
       </Card>
       <Card>

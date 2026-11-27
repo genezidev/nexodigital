@@ -3,7 +3,10 @@ import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
 import { ProfileContent } from "@/components/app/profile-content";
 import { ROLE_LABEL } from "@/lib/schemas";
+import { isEmailDeliveryAvailable } from "@/server/config/email";
+import { getDb } from "@/server/db/client";
 import { getMyClients, requireClientPageActor } from "@/server/page-session";
+import { getEmailPreferences } from "@/server/services/preferences";
 
 export const metadata: Metadata = { title: "Perfil" };
 
@@ -12,10 +15,10 @@ export default async function PortalProfilePage() {
     const actor = await requireClientPageActor();
     const clients = await getMyClients(actor.userId);
     const active = clients.find((c) => c.id === actor.activeClientId) ?? null;
-    return { actor, active };
+    return { actor, active, emailPrefs: await getEmailPreferences(getDb(), actor.userId) };
   });
   if (!loaded.ok) return loaded.view;
-  const { actor, active } = loaded.data;
+  const { actor, active, emailPrefs } = loaded.data;
 
   return (
     <>
@@ -25,6 +28,8 @@ export default async function PortalProfilePage() {
         roleLabel={active ? ROLE_LABEL[active.role] : "Cliente"}
         themePreference={actor.themePreference}
         clientName={active?.name ?? null}
+        emailPrefs={emailPrefs}
+        emailAvailable={isEmailDeliveryAvailable()}
       />
     </>
   );

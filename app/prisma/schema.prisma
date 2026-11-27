@@ -46,47 +46,49 @@ enum MemberStatus {
 // ---------- Better Auth (gerado) ----------
 
 model User {
-  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name          String
-  email         String
-  emailVerified Boolean    @default(false) @map("email_verified")
-  image         String?
-  role          GlobalRole @default(USER)
-  banned        Boolean    @default(false)
-  banReason     String?    @map("ban_reason")
-  banExpires    DateTime?  @map("ban_expires") @db.Timestamptz(3)
-  lastLoginAt   DateTime?  @map("last_login_at") @db.Timestamptz(3)
+  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String
+  email           String
+  emailVerified   Boolean         @default(false) @map("email_verified")
+  image           String?
+  role            GlobalRole      @default(USER)
+  banned          Boolean         @default(false)
+  banReason       String?         @map("ban_reason")
+  banExpires      DateTime?       @map("ban_expires") @db.Timestamptz(3)
+  lastLoginAt     DateTime?       @map("last_login_at") @db.Timestamptz(3)
   themePreference ThemePreference @default(SYSTEM) @map("theme_preference")
-  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  sessions            Session[]
-  accounts            Account[]
-  memberships         ClientMember[]
-  invitationsSent     Invitation[]   @relation("InvitationInviter")
-  invitationsAccepted Invitation[]   @relation("InvitationAccepter")
-  auditLogs           AuditLog[]
+  sessions               Session[]
+  accounts               Account[]
+  memberships            ClientMember[]
+  invitationsSent        Invitation[]            @relation("InvitationInviter")
+  invitationsAccepted    Invitation[]            @relation("InvitationAccepter")
+  auditLogs              AuditLog[]
+  notificationPreference NotificationPreference?
+  emailOutbox            EmailOutbox[]
 
   // Fase 2: autoria preservada (usuario nunca e apagado; ver D-0007).
-  contentsAssigned    Content[]        @relation("ContentAssignee")
-  versionsAuthored    ContentVersion[] @relation("VersionAuthor")
-  approvalsGiven      Approval[]       @relation("ApprovalAuthor")
-  commentsWritten     Comment[]        @relation("CommentAuthor")
-  scriptsAssigned     Script[]         @relation("ScriptAssignee")
-  recordingsSubmitted Recording[]      @relation("RecordingSubmitter")
-  recordingsReviewed  Recording[]      @relation("RecordingReviewer")
-  assetsUploaded      Asset[]          @relation("AssetUploader")
-  mediaLinksCreated   MediaLink[]      @relation("MediaLinkCreator")
-  notifications       Notification[]
-  agencySettingsUpdated   AgencySettings[]   @relation("AgencySettingsUpdater")
-  invoicesCreated         Invoice[]          @relation("InvoiceCreator")
-  invoiceInternalUpdated  InvoiceInternal[]  @relation("InvoiceInternalUpdater")
-  paymentsMade            Payment[]          @relation("PaymentActor")
-  contractsCreated        Contract[]         @relation("ContractCreator")
-  contractVersionsCreated ContractVersion[]  @relation("ContractVersionCreator")
-  reportsCreated          Report[]           @relation("ReportCreator")
-  reportVersionsCreated   ReportVersion[]    @relation("ReportVersionCreator")
-  reportVersionsPublished ReportVersion[]    @relation("ReportVersionPublisher")
+  contentsAssigned        Content[]         @relation("ContentAssignee")
+  versionsAuthored        ContentVersion[]  @relation("VersionAuthor")
+  approvalsGiven          Approval[]        @relation("ApprovalAuthor")
+  commentsWritten         Comment[]         @relation("CommentAuthor")
+  scriptsAssigned         Script[]          @relation("ScriptAssignee")
+  recordingsSubmitted     Recording[]       @relation("RecordingSubmitter")
+  recordingsReviewed      Recording[]       @relation("RecordingReviewer")
+  assetsUploaded          Asset[]           @relation("AssetUploader")
+  mediaLinksCreated       MediaLink[]       @relation("MediaLinkCreator")
+  notifications           Notification[]
+  agencySettingsUpdated   AgencySettings[]  @relation("AgencySettingsUpdater")
+  invoicesCreated         Invoice[]         @relation("InvoiceCreator")
+  invoiceInternalUpdated  InvoiceInternal[] @relation("InvoiceInternalUpdater")
+  paymentsMade            Payment[]         @relation("PaymentActor")
+  contractsCreated        Contract[]        @relation("ContractCreator")
+  contractVersionsCreated ContractVersion[] @relation("ContractVersionCreator")
+  reportsCreated          Report[]          @relation("ReportCreator")
+  reportVersionsCreated   ReportVersion[]   @relation("ReportVersionCreator")
+  reportVersionsPublished ReportVersion[]   @relation("ReportVersionPublisher")
 
   @@unique([email])
   @@map("users")
@@ -184,25 +186,25 @@ model Client {
   sessions    Session[]
 
   // Fase 2 (todas com client_id obrigatorio e RLS forcada).
-  subscriptions   Subscription[]
-  cycles          EditorialCycle[]
-  contents        Content[]
-  contentVersions ContentVersion[]
-  approvals       Approval[]
-  comments        Comment[]
-  scripts         Script[]
-  scriptScenes    ScriptScene[]
-  recordings      Recording[]
-  assets          Asset[]
-  assetLinks      AssetLink[]
-  mediaLinks      MediaLink[]
-  notifications   Notification[]
-  invoices        Invoice[]
-  payments        Payment[]
-  contracts       Contract[]
+  subscriptions    Subscription[]
+  cycles           EditorialCycle[]
+  contents         Content[]
+  contentVersions  ContentVersion[]
+  approvals        Approval[]
+  comments         Comment[]
+  scripts          Script[]
+  scriptScenes     ScriptScene[]
+  recordings       Recording[]
+  assets           Asset[]
+  assetLinks       AssetLink[]
+  mediaLinks       MediaLink[]
+  notifications    Notification[]
+  invoices         Invoice[]
+  payments         Payment[]
+  contracts        Contract[]
   contractVersions ContractVersion[]
-  reports         Report[]
-  reportVersions  ReportVersion[]
+  reports          Report[]
+  reportVersions   ReportVersion[]
 
   @@unique([slug])
   @@map("clients")
@@ -427,10 +429,10 @@ model Subscription {
   createdAt                    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  client Client           @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  plan   ServicePlan      @relation(fields: [planId], references: [id], onDelete: Restrict)
+  client   Client           @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  plan     ServicePlan      @relation(fields: [planId], references: [id], onDelete: Restrict)
   invoices Invoice[]
-  cycles EditorialCycle[]
+  cycles   EditorialCycle[]
 
   @@unique([clientId, id])
   @@index([clientId, status])
@@ -797,10 +799,12 @@ model Notification {
   entityType String?   @map("entity_type")
   entityId   String?   @map("entity_id")
   readAt     DateTime? @map("read_at") @db.Timestamptz(3)
+  dedupKey   String?   @map("dedup_key")
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
-  client Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  client Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  outbox EmailOutbox[]
 
   @@index([userId, createdAt(sort: Desc)])
   @@map("notifications")
@@ -924,28 +928,28 @@ model InvoiceInternal {
 }
 
 model Payment {
-  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  clientId       String        @map("client_id") @db.Uuid
-  invoiceId      String        @map("invoice_id") @db.Uuid
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId       String         @map("client_id") @db.Uuid
+  invoiceId      String         @map("invoice_id") @db.Uuid
   kind           PaymentKind
-  amountCents    Int           @map("amount_cents")
-  paidOn         DateTime?     @map("paid_on") @db.Date
+  amountCents    Int            @map("amount_cents")
+  paidOn         DateTime?      @map("paid_on") @db.Date
   method         PaymentMethod?
   reference      String?
-  evidenceUrl    String?       @map("evidence_url")
-  reversalOfId   String?       @map("reversal_of_id") @db.Uuid
-  reversalReason String?       @map("reversal_reason")
-  idempotencyKey String        @map("idempotency_key")
-  receiptYear    Int?          @map("receipt_year")
-  receiptSeq     Int?          @map("receipt_seq")
-  actorId        String        @map("actor_id") @db.Uuid
-  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  evidenceUrl    String?        @map("evidence_url")
+  reversalOfId   String?        @map("reversal_of_id") @db.Uuid
+  reversalReason String?        @map("reversal_reason")
+  idempotencyKey String         @map("idempotency_key")
+  receiptYear    Int?           @map("receipt_year")
+  receiptSeq     Int?           @map("receipt_seq")
+  actorId        String         @map("actor_id") @db.Uuid
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  client     Client   @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  invoice    Invoice  @relation(fields: [clientId, invoiceId], references: [clientId, id], onDelete: Restrict)
-  reversalOf Payment? @relation("PaymentReversal", fields: [clientId, reversalOfId], references: [clientId, id], onDelete: Restrict)
+  client     Client    @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  invoice    Invoice   @relation(fields: [clientId, invoiceId], references: [clientId, id], onDelete: Restrict)
+  reversalOf Payment?  @relation("PaymentReversal", fields: [clientId, reversalOfId], references: [clientId, id], onDelete: Restrict)
   reversals  Payment[] @relation("PaymentReversal")
-  actor      User     @relation("PaymentActor", fields: [actorId], references: [id], onDelete: Restrict)
+  actor      User      @relation("PaymentActor", fields: [actorId], references: [id], onDelete: Restrict)
 
   @@unique([clientId, id])
   @@unique([clientId, idempotencyKey])
@@ -956,21 +960,21 @@ model Payment {
 }
 
 model Contract {
-  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  clientId         String         @map("client_id") @db.Uuid
-  title            String
-  status           ContractStatus @default(RASCUNHO)
-  visibility       Visibility     @default(INTERNO)
-  startsOn         DateTime?      @map("starts_on") @db.Date
-  endsOn           DateTime?      @map("ends_on") @db.Date
-  signingUrl       String?        @map("signing_url")
-  signedOn         DateTime?      @map("signed_on") @db.Date
-  signedBy         String?        @map("signed_by")
-  signedEvidenceUrl String?       @map("signed_evidence_url")
-  currentVersionId String?        @map("current_version_id") @db.Uuid
-  createdById      String         @map("created_by_id") @db.Uuid
-  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime       @default(now()) @map("updated_at") @db.Timestamptz(3)
+  id                String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId          String         @map("client_id") @db.Uuid
+  title             String
+  status            ContractStatus @default(RASCUNHO)
+  visibility        Visibility     @default(INTERNO)
+  startsOn          DateTime?      @map("starts_on") @db.Date
+  endsOn            DateTime?      @map("ends_on") @db.Date
+  signingUrl        String?        @map("signing_url")
+  signedOn          DateTime?      @map("signed_on") @db.Date
+  signedBy          String?        @map("signed_by")
+  signedEvidenceUrl String?        @map("signed_evidence_url")
+  currentVersionId  String?        @map("current_version_id") @db.Uuid
+  createdById       String         @map("created_by_id") @db.Uuid
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime       @default(now()) @map("updated_at") @db.Timestamptz(3)
 
   client    Client            @relation(fields: [clientId], references: [id], onDelete: Restrict)
   createdBy User              @relation("ContractCreator", fields: [createdById], references: [id], onDelete: Restrict)
@@ -1037,13 +1041,50 @@ model ReportVersion {
   createdById      String       @map("created_by_id") @db.Uuid
   createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  client      Client  @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  report      Report  @relation(fields: [clientId, reportId], references: [clientId, id], onDelete: Restrict)
-  createdBy   User    @relation("ReportVersionCreator", fields: [createdById], references: [id], onDelete: Restrict)
-  publishedBy User?   @relation("ReportVersionPublisher", fields: [publishedById], references: [id], onDelete: Restrict)
+  client      Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  report      Report @relation(fields: [clientId, reportId], references: [clientId, id], onDelete: Restrict)
+  createdBy   User   @relation("ReportVersionCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  publishedBy User?  @relation("ReportVersionPublisher", fields: [publishedById], references: [id], onDelete: Restrict)
 
   @@unique([clientId, id])
   @@unique([reportId, number])
   @@index([clientId, status])
   @@map("report_versions")
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Fase 4 (migration 20261128100000, spec 0005, D-0030): preferencias de aviso por e-mail e fila de e-mail.
+// ---------------------------------------------------------------------------------------------------------------
+
+// Preferencias da PROPRIA pessoa (RLS por app.user_id). Sem linha = padrao: imediato e resumo diario ligados.
+model NotificationPreference {
+  userId         String   @id @map("user_id") @db.Uuid
+  emailImmediate Boolean  @default(true) @map("email_immediate")
+  emailDigest    Boolean  @default(true) @map("email_digest")
+  updatedAt      DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@map("notification_preferences")
+}
+
+// Fila de e-mail: so o sistema le e muda. A chave de deduplicacao (por pessoa) impede disparo duplicado.
+model EmailOutbox {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  kind           String
+  notificationId String?   @map("notification_id") @db.Uuid
+  dedupKey       String    @map("dedup_key")
+  status         String    @default("PENDING")
+  attempts       Int       @default(0)
+  lastError      String?   @map("last_error")
+  nextAttemptAt  DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  sentAt         DateTime? @map("sent_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  notification Notification? @relation(fields: [notificationId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, dedupKey])
+  @@map("email_outbox")
 }

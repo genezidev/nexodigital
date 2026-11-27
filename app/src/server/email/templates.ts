@@ -34,3 +34,28 @@ export function resetPasswordEmail(input: { url: string }) {
   );
   return { subject: "Redefinicao de senha do Nexo", html, text };
 }
+
+/** Aviso importante (cobranca emitida, relatorio publicado): so o titulo e o cliente, nunca valor nem conteudo. */
+export function notificationEmail(input: { title: string; clientName: string; url: string }) {
+  const { html, text } = layout(
+    input.title,
+    [`Cliente: ${input.clientName}`, "Entre no Nexo para ver os detalhes."],
+    { label: "Abrir no Nexo", url: input.url },
+    "Voce pode desligar estes e-mails em Meu perfil, Avisos por e-mail.",
+  );
+  return { subject: `${input.title} - Nexo`, html, text };
+}
+
+/** Resumo diario: lista so titulo e cliente de cada aviso nao lido; o conteudo fica dentro do sistema. */
+export function digestEmail(input: { items: { title: string; clientName: string }[]; more: number; url: string }) {
+  const lines = input.items.map((i) => `${i.title} (${i.clientName})`);
+  if (input.more > 0) lines.push(`... e mais ${input.more}.`);
+  const total = input.items.length + input.more;
+  const { html, text } = layout(
+    total === 1 ? "Voce tem 1 aviso novo" : `Voce tem ${total} avisos novos`,
+    lines,
+    { label: "Abrir o Nexo", url: input.url },
+    "Voce pode desligar este resumo em Meu perfil, Avisos por e-mail.",
+  );
+  return { subject: total === 1 ? "1 aviso novo no Nexo" : `${total} avisos novos no Nexo`, html, text };
+}

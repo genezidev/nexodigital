@@ -35,6 +35,8 @@ for (const nome of Object.keys(ambiente)) {
 ambiente.RESEND_API_KEY = "";
 ambiente.EMAIL_FROM = "";
 ambiente.RESEND_API_URL = "";
+// Segredo so de teste da rota de tarefas agendadas (o mesmo valor esta em tests/http/fase4-email-agendador.test.ts).
+ambiente.JOB_SECRET = "segredo-de-teste-das-tarefas-agendadas-0001";
 
 // Armazenamento de TESTE (R-5): pasta fora de app/ e do Git (ver .gitignore) e segredo de assinatura derivado so para o
 // teste. Os testes HTTP calculam os mesmos valores (tests/http/helpers/storage.ts). Limites pequenos para provar
