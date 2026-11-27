@@ -13,7 +13,8 @@ RUN node node_modules/prisma/build/index.js generate && node node_modules/next/d
 FROM node:22.23.4-bookworm-slim AS run
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
-RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/* \
+# `upgrade` traz as correcoes de seguranca do Debian publicadas depois da imagem base (ex.: libpam, CVE-2025-6020).
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/* \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /opt/yarn* /usr/local/bin/yarn*
 COPY --from=build --chown=node:node /app /app
 USER node
