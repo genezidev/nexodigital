@@ -273,11 +273,12 @@ export function ScriptStatusPanel({ clientId, scriptId, targets }: { clientId: s
   );
 }
 
-export function RecordingReviewActions({ clientId, recordingId }: { clientId: string; recordingId: string }) {
+/** ENVIADA: confirmar ou pedir regravacao. RECEBIDA (ja confirmada): so pedir regravacao (o servico ja aceita; ex.: o audio ruim so aparece depois). */
+export function RecordingReviewActions({ clientId, recordingId, received = false }: { clientId: string; recordingId: string; received?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="flex flex-wrap gap-2">
-      <Button onClick={() => setOpen(true)}>Confirmar recebimento</Button>
+      {received ? null : <Button onClick={() => setOpen(true)}>Confirmar recebimento</Button>}
       <ConfirmAction
         open={open}
         onOpenChange={setOpen}

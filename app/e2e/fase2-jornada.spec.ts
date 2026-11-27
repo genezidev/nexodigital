@@ -331,7 +331,8 @@ test.describe.serial("fase 2: jornada completa", () => {
     await expect(admin.getByText("Gravação confirmada.")).toBeVisible();
     await expect(admin.getByText("Gravação recebida").first()).toBeVisible();
 
-    // Pede regravacao com justificativa (minimo de 10 caracteres).
+    // Pede regravacao com justificativa (minimo de 10 caracteres). Depois da confirmacao a gravacao esta RECEBIDA e o botao continua
+    // disponivel de forma estavel (antes o teste so passava se clicasse antes do refresh remover o botao: corrida).
     await admin.getByRole("button", { name: "Pedir regravação" }).click();
     const rr = admin.getByRole("dialog", { name: "Pedir regravação" });
     await rr.getByLabel("Justificativa").fill("curto");

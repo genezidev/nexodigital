@@ -7,5 +7,6 @@
   {"nome":"testes-integracao","args":["node","node_modules/vitest/vitest.mjs","run","--config","vitest.integration.config.ts"],"diretorio":"app","timeout":900},
   {"nome":"build","args":["node","node_modules/next/dist/bin/next","build"],"diretorio":"app","timeout":900},
   {"nome":"testes-http","args":["node","node_modules/vitest/vitest.mjs","run","--config","vitest.http.config.ts"],"diretorio":"app","timeout":900},
+  {"nome":"limpar-banco-teste","args":["node","scripts/limpar-banco-teste.mjs"],"diretorio":"app","timeout":120},
   {"nome":"e2e-playwright","args":["node","node_modules/@playwright/test/cli.js","test"],"diretorio":"app","timeout":1800}
 ]}

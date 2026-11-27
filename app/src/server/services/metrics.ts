@@ -20,14 +20,14 @@ export const NETWORK_LABEL: Record<Network, string> = { INSTAGRAM: "Instagram", 
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 /** Data civil real. "2026-02-31" nao existe (o JS a empurraria para marco): e recusada em vez de gravar outro dia. */
-const day = (s: string) => {
+export const day = (s: string) => {
   const d = new Date(`${s}T00:00:00Z`);
   if (Number.isNaN(d.getTime()) || iso(d) !== s) throw new DomainRuleError("INVALID_DATE", "Essa data não existe no calendário.");
   return d;
 };
 const num = (v: Prisma.Decimal | { toString(): string }) => Number(v.toString());
 
-async function today(s: Scoped): Promise<string> {
+export async function today(s: Scoped): Promise<string> {
   const c = await s.tx.client.findUnique({ where: { id: s.ctx.clientId }, select: { timezone: true } });
   return localDate(new Date(), c?.timezone ?? "America/Maceio");
 }

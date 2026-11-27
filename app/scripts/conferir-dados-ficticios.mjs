@@ -5,7 +5,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const raiz = fileURLToPath(new URL("..", import.meta.url));
-const termos = [["cli", "que"], ["cli", "quedf"], ["abre", ".bio"]].map((p) => p.join("").toLowerCase());
+// "clique" sozinho NAO esta na lista: e a palavra comum de "cliques" (indicadores e central de links). Ficam o nome do cliente
+// real (com sufixo) e o dominio da ferramenta de links dele.
+const termos = [["cli", "quedf"], ["cli", "que df"], ["cli", "que-df"], ["abre", ".bio"]].map((p) => p.join("").toLowerCase());
 const pastas = ["prisma", "src", "tests", "e2e", "scripts"];
 const ignorar = new Set(["node_modules", ".next", "generated", "test-results", ".playwright-browsers"]);
 const eu = fileURLToPath(import.meta.url);

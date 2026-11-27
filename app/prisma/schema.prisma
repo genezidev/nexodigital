@@ -68,6 +68,10 @@ model User {
   auditLogs              AuditLog[]
   notificationPreference NotificationPreference?
   emailOutbox            EmailOutbox[]
+  linkPagesCreated       LinkPage[]              @relation("LinkPageCreator")
+  linkButtonsCreated     LinkButton[]            @relation("LinkButtonCreator")
+  linkMetricsCreated     LinkMetric[]            @relation("LinkMetricCreator")
+  linkMetricsPublished   LinkMetric[]            @relation("LinkMetricPublisher")
   socialAccountsCreated  SocialAccount[]         @relation("SocialAccountCreator")
   metricImportsCreated   MetricImport[]          @relation("MetricImportCreator")
   metricsCreated         MetricSnapshot[]        @relation("MetricSnapshotCreator")
@@ -191,6 +195,7 @@ model Client {
 
   // Fase 2 (todas com client_id obrigatorio e RLS forcada).
   subscriptions    Subscription[]
+  linkPages        LinkPage[]
   socialAccounts   SocialAccount[]
   cycles           EditorialCycle[]
   contents         Content[]
@@ -1177,4 +1182,83 @@ model MetricSnapshot {
   @@unique([clientId, id])
   @@index([clientId, periodEnd(sort: Desc)])
   @@map("metric_snapshots")
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Fase 4, central de links (migration 20261130100000, spec 0005 P2). Cadastro manual; numeros imutaveis (gatilho),
+// revisao = nova linha, ausente = sem linha; o cliente so le o PUBLICADO (RLS).
+// ---------------------------------------------------------------------------------------------------------------
+
+model LinkPage {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId    String   @map("client_id") @db.Uuid
+  title       String
+  url         String
+  active      Boolean  @default(true)
+  createdById String   @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  client    Client       @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  createdBy User         @relation("LinkPageCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  buttons   LinkButton[]
+  metrics   LinkMetric[]
+
+  @@unique([clientId, id])
+  @@unique([clientId, url])
+  @@map("link_pages")
+}
+
+model LinkButton {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId       String   @map("client_id") @db.Uuid
+  pageId         String   @map("page_id") @db.Uuid
+  label          String
+  destinationUrl String   @map("destination_url")
+  origin         String?
+  utmSource      String?  @map("utm_source")
+  utmMedium      String?  @map("utm_medium")
+  utmCampaign    String?  @map("utm_campaign")
+  active         Boolean  @default(true)
+  createdById    String   @map("created_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  page      LinkPage     @relation(fields: [clientId, pageId], references: [clientId, id], onDelete: Restrict)
+  createdBy User         @relation("LinkButtonCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  metrics   LinkMetric[]
+
+  @@unique([clientId, id])
+  @@unique([clientId, pageId, label])
+  @@map("link_buttons")
+}
+
+model LinkMetric {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId      String    @map("client_id") @db.Uuid
+  pageId        String    @map("page_id") @db.Uuid
+  buttonId      String?   @map("button_id") @db.Uuid
+  metricKey     String    @map("metric_key")
+  periodStart   DateTime  @map("period_start") @db.Date
+  periodEnd     DateTime  @map("period_end") @db.Date
+  value         Int
+  source        String
+  evidenceUrl   String?   @map("evidence_url")
+  note          String?
+  revision      Int       @default(1)
+  supersedesId  String?   @map("supersedes_id") @db.Uuid
+  isCurrent     Boolean   @default(true) @map("is_current")
+  publishedAt   DateTime? @map("published_at") @db.Timestamptz(3)
+  publishedById String?   @map("published_by_id") @db.Uuid
+  createdById   String    @map("created_by_id") @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  page        LinkPage     @relation(fields: [clientId, pageId], references: [clientId, id], onDelete: Restrict)
+  button      LinkButton?  @relation(fields: [clientId, buttonId], references: [clientId, id], onDelete: Restrict)
+  supersedes  LinkMetric?  @relation("LinkMetricRevision", fields: [clientId, supersedesId], references: [clientId, id], onDelete: Restrict)
+  revisions   LinkMetric[] @relation("LinkMetricRevision")
+  createdBy   User         @relation("LinkMetricCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  publishedBy User?        @relation("LinkMetricPublisher", fields: [publishedById], references: [id], onDelete: Restrict)
+
+  @@unique([clientId, id])
+  @@index([clientId, periodEnd(sort: Desc)])
+  @@map("link_metrics")
 }

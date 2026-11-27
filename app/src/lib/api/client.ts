@@ -379,5 +379,11 @@ export const api = {
   confirmMetricImport: (clientId: string, input: Record<string, unknown>) =>
     call("POST", `/api/admin/clients/${enc(clientId)}/metrics/import`, z.object({ importId: z.string(), created: z.number(), revised: z.number(), unchanged: z.number(), absent: z.number(), duplicates: z.number(), fileName: z.string() }), input),
   publishMetrics: (clientId: string, input: { from: string; to: string }) => call("POST", `/api/admin/clients/${enc(clientId)}/metrics/publish`, z.object({ published: z.number() }), input),
+  // central de links (fase 4): a agencia escreve; o cliente so le o publicado (paginas do servidor)
+  createLinkPage: (clientId: string, input: { title: string; url: string }) => call("POST", `/api/admin/clients/${enc(clientId)}/links/pages`, z.object({ id: z.string() }), input),
+  createLinkButton: (clientId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/links/buttons`, z.object({ id: z.string() }), input),
+  setLinkActive: (clientId: string, input: { kind: "page" | "button"; id: string; active: boolean }) => call("PATCH", `/api/admin/clients/${enc(clientId)}/links/active`, z.object({ ok: z.literal(true) }), input),
+  recordLinkMetric: (clientId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/links/metrics`, z.object({ outcome: z.enum(["CRIADO", "REVISADO", "IGUAL"]) }), input),
+  publishLinkMetrics: (clientId: string, input: { from: string; to: string }) => call("POST", `/api/admin/clients/${enc(clientId)}/links/publish`, z.object({ published: z.number() }), input),
   setTheme: (theme: "SYSTEM" | "LIGHT" | "DARK") => call("PUT", "/api/me/theme", z.object({ theme: z.enum(["SYSTEM", "LIGHT", "DARK"]) }), { theme }),
 };

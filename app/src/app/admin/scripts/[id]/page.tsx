@@ -153,7 +153,7 @@ export default async function AdminScriptDetail({ params, searchParams }: { para
               recordings={recordings}
               scope={scope}
               timeZone={sel.timezone}
-              actions={d.flags.review ? (r) => (r.status === "ENVIADA" ? <RecordingReviewActions clientId={sel.id} recordingId={r.id} /> : null) : undefined}
+              actions={d.flags.review ? (r) => (r.status === "ENVIADA" || r.status === "RECEBIDA" ? <RecordingReviewActions clientId={sel.id} recordingId={r.id} received={r.status === "RECEBIDA"} /> : null) : undefined}
             />
             {status === "AGUARDANDO_GRAVACAO" ? (
               <details className="rounded-lg border p-3">
