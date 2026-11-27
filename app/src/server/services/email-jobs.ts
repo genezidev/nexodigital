@@ -196,7 +196,8 @@ export async function runDaily(db: Db, now: Date = new Date(), send: SendFn = se
     out.errors.push(`resumo:${errorName(error)}`);
   }
   try {
-    out.drain = await drainOutbox(db, now, send);
+    // Os e-mails recem-enfileirados valem a partir de AGORA (a data do banco), nao do instante em que a tarefa comecou.
+    out.drain = await drainOutbox(db, new Date(Math.max(now.getTime(), Date.now())), send);
   } catch (error) {
     out.errors.push(`envio:${errorName(error)}`);
   }
