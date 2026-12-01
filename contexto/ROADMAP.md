@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 65% feito · 35% falta** (35 de 54 itens)
+**Andamento do projeto: 67% feito · 33% falta** (36 de 54 itens)
 
-`███████████████████░░░░░░░░░░░` 65%
+`████████████████████░░░░░░░░░░` 67%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -14,7 +14,7 @@
 | Publicação e infraestrutura | 4/8 | `█████░░░░░` 50% |
 | Fase 2.5: ajustes depois do teste do dono (2026-11-26) | 2/2 | `██████████` 100% |
 | Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27) | 5/5 | `██████████` 100% |
-| Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 7/10 | `███████░░░` 70% |
+| Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 8/10 | `████████░░` 80% |
 | Fase 5: segurança final, testes críticos, backups e acesso piloto | 0/7 | `░░░░░░░░░░` 0% |
 | Fase 6: integrações futuras (só depois de validadas) | 0/5 | `░░░░░░░░░░` 0% |
 
@@ -55,7 +55,7 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 - [x] VPS: imagem Docker, compose, Nginx, segredos fora do Git, runbook
 - [x] HTTPS no ar em `nexo.genezi.com.br` e primeiro acesso do dono (2026-11-25)
 - [x] Backup diário do banco com restauração testada (2026-11-26)
-- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0 e 0.6.0
+- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0 e 0.7.0
 - [ ] Cópia do backup fora da VPS (decisão do dono: Cloudflare R2)
 - [ ] Cloudflare na frente (proxy) com HTTPS ponta a ponta
 - [ ] CSP com nonce (hoje a política é mais frouxa, anotada como B-3)
@@ -78,12 +78,12 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 
 - [x] Avisos por e-mail, resumo diário, lembretes de cobrança e agendador (0.6.0 em produção)
 - [x] Indicadores com fonte, importação de CSV, revisão, publicação e comparação válida (0.6.0 em produção)
-- [x] Central de links (construída e provada, vai na 0.7.0)
-- [x] Melhorias com benefício esperado e observado separados (vai na 0.7.0)
-- [x] Reuniões com ata, decisões e tarefas por lado (vai na 0.7.0)
-- [x] Painéis do cliente e da agência (vão na 0.7.0)
+- [x] Central de links (em produção na 0.7.0)
+- [x] Melhorias com benefício esperado e observado separados (em produção na 0.7.0)
+- [x] Reuniões com ata, decisões e tarefas por lado (em produção na 0.7.0)
+- [x] Painéis do cliente e da agência (em produção na 0.7.0)
 - [x] Versão 0.7.0 preparada: imagem sem achados, teste de subida em banco descartável, nota da versão
-- [ ] Publicar a 0.7.0 em produção (em andamento: autorizado, aguardando o bloco 1 na VPS)
+- [x] Publicar a 0.7.0 em produção (2026-12-01; falta só o dono conferir as telas no navegador)
 - [ ] Lembretes restantes do agendador: aprovação parada, gravação pendente, reunião amanhã, ciclo perto do fim
 - [ ] Importar o CSV real do Instagram como linha de base do primeiro cliente (quando o arquivo existir)
 

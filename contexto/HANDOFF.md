@@ -370,3 +370,11 @@ A revisao independente da fase 2 (somente leitura, nada foi executado pelo revis
 - **Achado de processo:** a primeira imagem reaproveitou a camada em cache do `apt-get upgrade` da 0.6.0 e levou `libzstd1` e `zlib1g` HIGH sem a correcao; reconstruida com `docker build --no-cache --pull`. Em toda publicacao futura, construir a imagem de producao com `--no-cache --pull` (ou o Trivy da imagem pode acusar correcoes que o cache escondeu).
 - **Pendente de commit:** `app/package-lock.json` (`cross-spawn`), `releases/0.7.0.md` e esta nota.
 - **Ainda de pe (decisoes do dono):** revisao independente de seguranca e backup fora da VPS (por ultimo); remover imagens antigas da VPS (0.2.0 a 0.4.0); MFA do admin, CSP com nonce, proxy Cloudflare e retencao LGPD (fase 5); importar o CSV real do Instagram quando existir; lembretes restantes do agendador (aprovacao parada, gravacao pendente, reuniao amanha, ciclo perto do fim).
+
+## Versao 0.7.0 PUBLICADA na VPS (2026-12-01)
+
+- **Publicada** a partir de `releases/0.7.0.md`: pacote `nexo-app-0.7.0.tar.gz` (sha256 `112e1643...3acd` igual no computador e na VPS), imagem `nexo-app:0.7.0` (`79d38fbf207c`) carregada, backup antes (`nexo-20261201-171258.dump`, 316 KB), migrations `20261130100000_fase4_links`, `20261201100000_fase4_melhorias` e `20261202100000_fase4_reunioes` aplicadas em producao, `NEXO_VERSION=0.7.0` em `/opt/nexo/.env`, app `healthy`, `/login` 200 (local e publico), `rodar-tarefa-nexo.sh daily` 200 com `errors: []` (1 resumo enviado, 0 falhas), logs sem erro nos primeiros 10 minutos. O dono operou a VPS bloco a bloco; nenhum erro.
+- **Em producao agora:** tudo da fase 4 (e-mail, indicadores, links, melhorias, reunioes, paineis) e a correcao do envio da fila.
+- **Falta:** o dono conferir as telas no navegador (menu com Melhorias, Reunioes e Central de links; "Pendencias por cliente" no inicio da agencia; "Proxima reuniao" no inicio do cliente) e acompanhar os logs nas primeiras horas.
+- **Volta atras (so se precisar):** `NEXO_VERSION=0.6.0` em `/opt/nexo/.env` e `docker compose -f compose.prod.yaml up -d app`; a 0.6.0 convive com o banco novo. Imagens 0.2.0 a 0.6.0 seguem na VPS (a limpeza esta no roadmap).
+- **Roadmap:** `contexto/ROADMAP.md` (barra recalculada por `python scripts/atualizar-roadmap.py`).
