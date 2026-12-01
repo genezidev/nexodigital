@@ -391,5 +391,14 @@ export const api = {
   setImprovementStatus: (clientId: string, id: string, input: { to: string; observedBenefit?: string | null }) => call("POST", `/api/admin/clients/${enc(clientId)}/improvements/${enc(id)}/status`, z.object({ status: z.string() }), input),
   addImprovementEvidence: (clientId: string, id: string, input: { url: string; label?: string | null }) => call("POST", `/api/admin/clients/${enc(clientId)}/improvements/${enc(id)}/evidence`, z.object({ id: z.string() }), input),
   setImprovementVisibility: (clientId: string, id: string, visibility: "INTERNO" | "COMPARTILHADO") => call("POST", `/api/admin/clients/${enc(clientId)}/improvements/${enc(id)}/visibility`, z.object({ visibility: z.string() }), { visibility }),
+  // reunioes (fase 4): a agencia escreve; o cliente so le o compartilhado (paginas do servidor)
+  createMeeting: (clientId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/meetings`, z.object({ id: z.string() }), input),
+  editMeeting: (clientId: string, id: string, input: Record<string, unknown>) => call("PATCH", `/api/admin/clients/${enc(clientId)}/meetings/${enc(id)}`, z.object({ ok: z.literal(true) }), input),
+  setMeetingStatus: (clientId: string, id: string, input: { to: string; minutes?: string | null }) => call("POST", `/api/admin/clients/${enc(clientId)}/meetings/${enc(id)}/status`, z.object({ status: z.string() }), input),
+  setMeetingVisibility: (clientId: string, id: string, visibility: "INTERNO" | "COMPARTILHADO") => call("POST", `/api/admin/clients/${enc(clientId)}/meetings/${enc(id)}/visibility`, z.object({ visibility: z.string() }), { visibility }),
+  saveMeetingMinutes: (clientId: string, id: string, minutes: string | null) => call("POST", `/api/admin/clients/${enc(clientId)}/meetings/${enc(id)}/minutes`, z.object({ ok: z.literal(true) }), { minutes }),
+  addMeetingDecision: (clientId: string, id: string, text: string) => call("POST", `/api/admin/clients/${enc(clientId)}/meetings/${enc(id)}/decisions`, z.object({ id: z.string() }), { text }),
+  addMeetingTask: (clientId: string, id: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/meetings/${enc(id)}/tasks`, z.object({ id: z.string() }), input),
+  updateMeetingTask: (clientId: string, id: string, taskId: string, input: Record<string, unknown>) => call("PATCH", `/api/admin/clients/${enc(clientId)}/meetings/${enc(id)}/tasks/${enc(taskId)}`, z.object({ ok: z.literal(true) }), input),
   setTheme: (theme: "SYSTEM" | "LIGHT" | "DARK") => call("PUT", "/api/me/theme", z.object({ theme: z.enum(["SYSTEM", "LIGHT", "DARK"]) }), { theme }),
 };

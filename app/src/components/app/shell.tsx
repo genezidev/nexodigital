@@ -3,6 +3,7 @@
 import { Sparkles, Link2, BarChart3,
   BadgeCheck,
   Building2,
+  CalendarClock,
   CalendarDays,
   Clapperboard,
   ClipboardCheck,
@@ -64,6 +65,7 @@ const ICONS = {
   metrics: BarChart3,
   links: Link2,
   improvements: Sparkles,
+  meetings: CalendarClock,
   settings: Settings,
 } satisfies Record<string, LucideIcon>;
 

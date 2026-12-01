@@ -18,13 +18,13 @@ import { CATEGORY_LABEL, nextStatuses, STATUS_LABEL, type ImprovementCategory, t
 
 const nz = (v: string) => (v.trim() === "" ? null : v.trim());
 
-function describe(err: unknown, fallback: string): string {
+export function describe(err: unknown, fallback: string): string {
   if (!(err instanceof ApiError)) return fallback;
   const fields = Object.values(err.fields);
   return fields.length > 0 ? fields.join(" ") : err.message;
 }
 
-function useDialogAction(success: string, onClosed?: () => void) {
+export function useDialogAction(success: string, onClosed?: () => void) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);

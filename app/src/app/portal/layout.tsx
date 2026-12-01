@@ -13,6 +13,7 @@ const NAV: NavItem[] = [
   { href: "/portal/scripts", label: "Roteiros", icon: "scripts" },
   { href: "/portal/metrics", label: "Indicadores", icon: "metrics" },
   { href: "/portal/improvements", label: "Melhorias", icon: "improvements" },
+  { href: "/portal/meetings", label: "Reuniões", icon: "meetings" },
   { href: "/portal/links", label: "Central de links", icon: "links" },
   { href: "/portal/reports", label: "Relatórios", icon: "reports" },
   { href: "/portal/profile", label: "Perfil", icon: "profile" },

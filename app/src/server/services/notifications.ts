@@ -27,7 +27,8 @@ export type NotificationType =
   | "PAYMENT_RECORDED"
   | "REPORT_PUBLISHED"
   | "CONTRACT_SHARED"
-  | "IMPROVEMENT_SHARED";
+  | "IMPROVEMENT_SHARED"
+  | "MEETING_SHARED";
 
 const TITLE: Record<NotificationType, string> = {
   CONTENT_SENT_FOR_APPROVAL: "Peça aguardando a sua aprovação",
@@ -44,9 +45,10 @@ const TITLE: Record<NotificationType, string> = {
   REPORT_PUBLISHED: "Novo relatório publicado",
   CONTRACT_SHARED: "Contrato disponível para você",
   IMPROVEMENT_SHARED: "Nova melhoria concluída para você",
+  MEETING_SHARED: "Reunião compartilhada com você",
 };
 
-export type NotificationTarget = { kind: "content" | "script" | "invoice" | "report" | "contract" | "improvement"; id: string } | { kind: "client" };
+export type NotificationTarget = { kind: "content" | "script" | "invoice" | "report" | "contract" | "improvement" | "meeting"; id: string } | { kind: "client" };
 
 /** Caminho interno de destino, por quem recebe (agencia ou cliente). Nunca vem de texto livre. */
 export function notificationHref(audience: NotificationAudience, clientId: string, target: NotificationTarget): string {
@@ -55,6 +57,7 @@ export function notificationHref(audience: NotificationAudience, clientId: strin
   // Financeiro e contrato: o dono abre a lista/detalhe do portal; a agencia, a tela do cliente escolhido.
   if (target.kind === "invoice") return agency ? `/admin/finance/${target.id}?client=${clientId}` : `/portal/finance/${target.id}`;
   if (target.kind === "improvement") return agency ? `/admin/improvements?client=${clientId}` : `/portal/improvements`;
+  if (target.kind === "meeting") return agency ? `/admin/meetings?client=${clientId}` : `/portal/meetings`;
   if (target.kind === "contract") return agency ? `/admin/contracts?client=${clientId}` : `/portal/contracts`;
   if (target.kind === "report") return agency ? `/admin/reports/${target.id}?client=${clientId}` : `/portal/reports/${target.id}`;
   const area = target.kind === "content" ? "contents" : "scripts";

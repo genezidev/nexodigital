@@ -1,0 +1,73 @@
+import { CalendarClock } from "lucide-react";
+import type { Metadata } from "next";
+import { ClientScopeBar, NoClientSelected } from "@/components/app/client-scope-bar";
+import { guarded } from "@/components/app/page-error";
+import { PageHeader } from "@/components/app/page-header";
+import { EmptyState } from "@/components/app/states";
+import { MeetingCard } from "@/components/fase4/meeting-card";
+import { AddDecisionDialog, AddTaskDialog, ChangeMeetingStatusDialog, EditMeetingDialog, MeetingShareButton, MinutesDialog, NewMeetingDialog } from "@/components/fase4/meeting-forms";
+import { todayIsoIn } from "@/lib/labels";
+import { can } from "@/server/authorization/permissions";
+import { getDb } from "@/server/db/client";
+import { isMeetingFrozen } from "@/server/domain/meeting-state";
+import { loadAdminScope, type SearchParams } from "@/server/page-data";
+import { loadMeetings } from "@/server/services/meetings";
+
+export const metadata: Metadata = { title: "Reuniões" };
+
+export default async function AdminMeetingsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const loaded = await guarded("/admin", async () => {
+    const scope = await loadAdminScope(await searchParams);
+    if (!scope.selected) return { scope, items: null, canWrite: false, canShare: false };
+    const ctx = scope.selected.ctx;
+    return { scope, items: await loadMeetings(getDb(), ctx), canWrite: can(ctx, "meeting:write"), canShare: can(ctx, "meeting:share") };
+  });
+  if (!loaded.ok) return loaded.view;
+  const { scope, items, canWrite, canShare } = loaded.data;
+  const sel = scope.selected;
+  const crumbs = [{ label: "Painel", href: "/admin" }, { label: "Reuniões" }];
+  if (!sel || !items) {
+    return (
+      <>
+        <PageHeader crumbs={crumbs} title="Reuniões" description="Agenda, ata, decisões e tarefas combinadas com o cliente." />
+        <ClientScopeBar action="/admin/meetings" clients={scope.clients} />
+        <NoClientSelected />
+      </>
+    );
+  }
+  const today = todayIsoIn(sel.timezone, new Date());
+  return (
+    <>
+      <PageHeader crumbs={crumbs} title="Reuniões" description={sel.name} actions={canWrite ? <NewMeetingDialog clientId={sel.id} timezone={sel.timezone} /> : undefined} />
+      <ClientScopeBar action="/admin/meetings" clients={scope.clients} selectedId={sel.id} />
+      {items.length === 0 ? (
+        <EmptyState icon={CalendarClock} title="Nenhuma reunião registrada" description="Agende a reunião, registre a ata, as decisões e as tarefas. O cliente só vê o que o administrador compartilhar." />
+      ) : (
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+          {items.map((m) => (
+            <MeetingCard
+              key={m.id}
+              m={m}
+              agency
+              clientId={sel.id}
+              canWrite={canWrite}
+              today={today}
+              actions={
+                canWrite ? (
+                  <>
+                    {isMeetingFrozen(m) ? null : <EditMeetingDialog clientId={sel.id} m={m} />}
+                    <ChangeMeetingStatusDialog clientId={sel.id} id={m.id} title={m.title} status={m.status} />
+                    {m.status === "REALIZADA" && !isMeetingFrozen(m) ? <MinutesDialog clientId={sel.id} id={m.id} title={m.title} minutes={m.minutes} /> : null}
+                    {m.status === "REALIZADA" && !isMeetingFrozen(m) ? <AddDecisionDialog clientId={sel.id} id={m.id} title={m.title} /> : null}
+                    {m.status !== "CANCELADA" ? <AddTaskDialog clientId={sel.id} id={m.id} title={m.title} /> : null}
+                    {canShare && m.status !== "CANCELADA" ? <MeetingShareButton clientId={sel.id} id={m.id} title={m.title} visibility={m.visibility} /> : null}
+                  </>
+                ) : null
+              }
+            />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}

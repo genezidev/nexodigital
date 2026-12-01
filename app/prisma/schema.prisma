@@ -71,6 +71,11 @@ model User {
   improvementsCreated        Improvement[]           @relation("ImprovementCreator")
   improvementsUpdated        Improvement[]           @relation("ImprovementUpdater")
   improvementEvidenceCreated ImprovementEvidence[]   @relation("ImprovementEvidenceCreator")
+  meetingsCreated            Meeting[]               @relation("MeetingCreator")
+  meetingsUpdated            Meeting[]               @relation("MeetingUpdater")
+  meetingDecisionsCreated    MeetingDecision[]       @relation("MeetingDecisionCreator")
+  meetingTasksCreated        MeetingTask[]           @relation("MeetingTaskCreator")
+  meetingTasksUpdated        MeetingTask[]           @relation("MeetingTaskUpdater")
   linkPagesCreated           LinkPage[]              @relation("LinkPageCreator")
   linkButtonsCreated         LinkButton[]            @relation("LinkButtonCreator")
   linkMetricsCreated         LinkMetric[]            @relation("LinkMetricCreator")
@@ -199,6 +204,7 @@ model Client {
   // Fase 2 (todas com client_id obrigatorio e RLS forcada).
   subscriptions    Subscription[]
   improvements     Improvement[]
+  meetings         Meeting[]
   linkPages        LinkPage[]
   socialAccounts   SocialAccount[]
   cycles           EditorialCycle[]
@@ -1313,4 +1319,79 @@ model ImprovementEvidence {
 
   @@unique([clientId, improvementId, url])
   @@map("improvement_evidence")
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Fase 4, reunioes (migration 20261202100000, spec 0005 P4). O cliente so ve a reuniao COMPARTILHADA e nao cancelada, as decisoes
+// dela e as tarefas do lado CLIENTE (RLS); so o ADMIN compartilha; decisao so se acrescenta; sem DELETE.
+// ---------------------------------------------------------------------------------------------------------------
+
+model Meeting {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId        String    @map("client_id") @db.Uuid
+  title           String
+  startsAt        DateTime  @map("starts_at") @db.Timestamptz(3)
+  timezone        String
+  durationMinutes Int?      @map("duration_minutes")
+  link            String?
+  agenda          String?
+  minutes         String?
+  participants    String[]  @default([])
+  status          String    @default("AGENDADA")
+  visibility      String    @default("INTERNO")
+  heldAt          DateTime? @map("held_at") @db.Timestamptz(3)
+  createdById     String    @map("created_by_id") @db.Uuid
+  updatedById     String    @map("updated_by_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  client    Client            @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  createdBy User              @relation("MeetingCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy User              @relation("MeetingUpdater", fields: [updatedById], references: [id], onDelete: Restrict)
+  decisions MeetingDecision[]
+  tasks     MeetingTask[]
+
+  @@unique([clientId, id])
+  @@index([clientId, startsAt(sort: Desc)])
+  @@map("meetings")
+}
+
+model MeetingDecision {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId    String   @map("client_id") @db.Uuid
+  meetingId   String   @map("meeting_id") @db.Uuid
+  text        String
+  createdById String   @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  meeting   Meeting @relation(fields: [clientId, meetingId], references: [clientId, id], onDelete: Restrict)
+  createdBy User    @relation("MeetingDecisionCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([clientId, meetingId])
+  @@map("meeting_decisions")
+}
+
+model MeetingTask {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId    String    @map("client_id") @db.Uuid
+  meetingId   String    @map("meeting_id") @db.Uuid
+  title       String
+  ownerSide   String    @map("owner_side")
+  ownerName   String?   @map("owner_name")
+  dueOn       DateTime? @map("due_on") @db.Date
+  status      String    @default("ABERTA")
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+  createdById String    @map("created_by_id") @db.Uuid
+  updatedById String    @map("updated_by_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  meeting   Meeting @relation(fields: [clientId, meetingId], references: [clientId, id], onDelete: Restrict)
+  createdBy User    @relation("MeetingTaskCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy User    @relation("MeetingTaskUpdater", fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@unique([clientId, id])
+  @@index([clientId, meetingId])
+  @@index([clientId, status, dueOn])
+  @@map("meeting_tasks")
 }
