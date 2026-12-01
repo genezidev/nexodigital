@@ -14,6 +14,9 @@ export async function loginViaUi(page: Page, email: string, password: string) {
   await page.getByLabel("Senha", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/login"));
+  // Espera a tela inicial aparecer: sair de /login passa por um redirecionamento (/ para /admin) que interrompia um goto logo em seguida.
+  await expect(page.getByRole("button", { name: /Menu da conta de/ })).toBeVisible();
+  await page.waitForLoadState("load");
 }
 
 export async function logoutViaUi(page: Page, name: string) {

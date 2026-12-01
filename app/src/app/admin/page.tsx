@@ -4,6 +4,7 @@ import Link from "next/link";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
 import { CreateClientDialog } from "@/components/app/create-client-dialog";
+import { AgencyPendingCard } from "@/components/fase4/dashboard-blocks";
 import { EmptyState } from "@/components/app/states";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,6 +13,7 @@ import { formatDateTime } from "@/lib/formatting/date";
 import { getDb } from "@/server/db/client";
 import { requireStaffPageActor } from "@/server/page-session";
 import { getAdminOverview } from "@/server/services/clients";
+import { loadAgencyDashboard } from "@/server/services/dashboard";
 
 export const metadata: Metadata = { title: "Painel" };
 
@@ -32,10 +34,11 @@ function Stat({ icon: Icon, label, value, hint }: { icon: typeof Building2; labe
 export default async function AdminHome() {
   const loaded = await guarded("/", async () => {
     const actor = await requireStaffPageActor();
-    return getAdminOverview(getDb(), actor);
+    const db = getDb();
+    return { overview: await getAdminOverview(db, actor), pending: await loadAgencyDashboard(db, actor) };
   });
   if (!loaded.ok) return loaded.view;
-  const overview = loaded.data;
+  const { overview, pending } = loaded.data;
   {
 
     if (overview.kind === "STAFF") {
@@ -63,6 +66,7 @@ export default async function AdminHome() {
               </CardContent>
             </Card>
           )}
+          {overview.clients.length > 0 ? <div className="mt-6"><AgencyPendingCard d={pending} /></div> : null}
         </>
       );
     }
@@ -86,6 +90,7 @@ export default async function AdminHome() {
               <Stat icon={Mail} label="Convites pendentes" value={overview.pendingInvitations} hint="Ainda não usados e dentro da validade" />
               <Stat icon={ShieldAlert} label="Contas bloqueadas" value={overview.blockedAccounts} hint="Sem acesso até serem desbloqueadas" />
             </div>
+            <AgencyPendingCard d={pending} />
             <Card>
               <CardHeader>
                 <CardTitle>Atividade recente</CardTitle>
