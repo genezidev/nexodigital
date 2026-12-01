@@ -4,6 +4,7 @@
   {"nome":"lint","args":["node","node_modules/eslint/bin/eslint.js"],"diretorio":"app","timeout":600},
   {"nome":"typecheck","args":["node","node_modules/typescript/bin/tsc","--noEmit"],"diretorio":"app","timeout":600},
   {"nome":"testes-unitarios","args":["node","node_modules/vitest/vitest.mjs","run"],"diretorio":"app","timeout":600},
+  {"nome":"limpar-banco-integracao","args":["node","scripts/limpar-banco-teste.mjs"],"diretorio":"app","timeout":120},
   {"nome":"testes-integracao","args":["node","node_modules/vitest/vitest.mjs","run","--config","vitest.integration.config.ts"],"diretorio":"app","timeout":900},
   {"nome":"build","args":["node","node_modules/next/dist/bin/next","build"],"diretorio":"app","timeout":900},
   {"nome":"testes-http","args":["node","node_modules/vitest/vitest.mjs","run","--config","vitest.http.config.ts"],"diretorio":"app","timeout":900},

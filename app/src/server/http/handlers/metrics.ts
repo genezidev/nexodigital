@@ -7,6 +7,7 @@ import { limitMutation, parseQuery, uuid } from "@/server/http/api";
 import { parseBody } from "@/server/http/handler";
 import { json } from "@/server/http/respond";
 import { z } from "zod";
+import { isRealIsoDate } from "@/lib/iso-date";
 import { confirmImport, createAccount, exportMetricsCsv, previewImport, publishMetrics, recordMetric, setAccountActive } from "@/server/services/metrics";
 
 // Indicadores (spec 0005, P1). Duas portas: a agencia escreve por cliente; o portal so exporta o publicado. O servico confere
@@ -38,7 +39,7 @@ export async function postPublish(a: Authorized, req: NextRequest, requestId: st
   return json(await publishMetrics(getDb(), a.ctx, await parseBody(req, publishBody)), 200, requestId);
 }
 
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((v) => new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v);
+const day = z.string().refine(isRealIsoDate);
 const exportQuery = z.object({ from: day.optional(), to: day.optional() });
 
 /** CSV para baixar: a agencia leva tudo que e atual; o cliente, so o publicado (a RLS decide). */

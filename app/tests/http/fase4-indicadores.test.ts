@@ -34,7 +34,7 @@ describe("registro e papeis", () => {
     expect((await staff.post(`${A()}/metrics`, metric())).status).toBe(201);
     expect((await owner.post(`${A()}/metrics`, metric({ value: 1 }))).status).toBe(403);
     expect((await http(`${A()}/metrics`, { method: "POST", body: metric() })).status).toBe(401);
-    for (const extra of [{ clientId: x.w.clientB }, { publishedAt: "2026-10-31" }, { value: -1 }, { value: "10" }, { periodStart: "2026-02-31" }, { source: "" }, { evidenceUrl: "http://x.example" }]) {
+    for (const extra of [{ clientId: x.w.clientB }, { publishedAt: "2026-10-31" }, { value: -1 }, { value: "10" }, { periodStart: "2026-02-31" }, { periodStart: "" }, { periodEnd: "nao e data" }, { source: "" }, { evidenceUrl: "http://x.example" }]) {
       const r = await admin.post(`${A()}/metrics`, metric(extra));
       expect([422, 400], JSON.stringify(extra)).toContain(r.status);
     }

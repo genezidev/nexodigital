@@ -30,6 +30,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     { href: "/admin/scripts", label: "Roteiros", icon: "scripts" },
     ...(actor.role === "ADMIN" ? [{ href: "/admin/finance", label: "Financeiro", icon: "finance" } satisfies NavItem, { href: "/admin/contracts", label: "Contratos", icon: "contracts" } satisfies NavItem] : []),
     { href: "/admin/metrics", label: "Indicadores", icon: "metrics" },
+    { href: "/admin/improvements", label: "Melhorias", icon: "improvements" },
     { href: "/admin/links", label: "Central de links", icon: "links" },
     { href: "/admin/reports", label: "Relatórios", icon: "reports" },
     ...(actor.role === "ADMIN" ? [{ href: "/admin/audit", label: "Auditoria", icon: "audit" } satisfies NavItem] : []),

@@ -1,6 +1,6 @@
 "use client";
 
-import { Link2, BarChart3,
+import { Sparkles, Link2, BarChart3,
   BadgeCheck,
   Building2,
   CalendarDays,
@@ -63,6 +63,7 @@ const ICONS = {
   reports: FileBarChart,
   metrics: BarChart3,
   links: Link2,
+  improvements: Sparkles,
   settings: Settings,
 } satisfies Record<string, LucideIcon>;
 

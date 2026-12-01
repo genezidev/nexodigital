@@ -60,22 +60,25 @@ model User {
   createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  sessions               Session[]
-  accounts               Account[]
-  memberships            ClientMember[]
-  invitationsSent        Invitation[]            @relation("InvitationInviter")
-  invitationsAccepted    Invitation[]            @relation("InvitationAccepter")
-  auditLogs              AuditLog[]
-  notificationPreference NotificationPreference?
-  emailOutbox            EmailOutbox[]
-  linkPagesCreated       LinkPage[]              @relation("LinkPageCreator")
-  linkButtonsCreated     LinkButton[]            @relation("LinkButtonCreator")
-  linkMetricsCreated     LinkMetric[]            @relation("LinkMetricCreator")
-  linkMetricsPublished   LinkMetric[]            @relation("LinkMetricPublisher")
-  socialAccountsCreated  SocialAccount[]         @relation("SocialAccountCreator")
-  metricImportsCreated   MetricImport[]          @relation("MetricImportCreator")
-  metricsCreated         MetricSnapshot[]        @relation("MetricSnapshotCreator")
-  metricsPublished       MetricSnapshot[]        @relation("MetricSnapshotPublisher")
+  sessions                   Session[]
+  accounts                   Account[]
+  memberships                ClientMember[]
+  invitationsSent            Invitation[]            @relation("InvitationInviter")
+  invitationsAccepted        Invitation[]            @relation("InvitationAccepter")
+  auditLogs                  AuditLog[]
+  notificationPreference     NotificationPreference?
+  emailOutbox                EmailOutbox[]
+  improvementsCreated        Improvement[]           @relation("ImprovementCreator")
+  improvementsUpdated        Improvement[]           @relation("ImprovementUpdater")
+  improvementEvidenceCreated ImprovementEvidence[]   @relation("ImprovementEvidenceCreator")
+  linkPagesCreated           LinkPage[]              @relation("LinkPageCreator")
+  linkButtonsCreated         LinkButton[]            @relation("LinkButtonCreator")
+  linkMetricsCreated         LinkMetric[]            @relation("LinkMetricCreator")
+  linkMetricsPublished       LinkMetric[]            @relation("LinkMetricPublisher")
+  socialAccountsCreated      SocialAccount[]         @relation("SocialAccountCreator")
+  metricImportsCreated       MetricImport[]          @relation("MetricImportCreator")
+  metricsCreated             MetricSnapshot[]        @relation("MetricSnapshotCreator")
+  metricsPublished           MetricSnapshot[]        @relation("MetricSnapshotPublisher")
 
   // Fase 2: autoria preservada (usuario nunca e apagado; ver D-0007).
   contentsAssigned        Content[]         @relation("ContentAssignee")
@@ -195,6 +198,7 @@ model Client {
 
   // Fase 2 (todas com client_id obrigatorio e RLS forcada).
   subscriptions    Subscription[]
+  improvements     Improvement[]
   linkPages        LinkPage[]
   socialAccounts   SocialAccount[]
   cycles           EditorialCycle[]
@@ -1261,4 +1265,52 @@ model LinkMetric {
   @@unique([clientId, id])
   @@index([clientId, periodEnd(sort: Desc)])
   @@map("link_metrics")
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Fase 4, melhorias (migration 20261201100000, spec 0005 P3). Beneficio esperado e observado em campos separados; o cliente so
+// ve a melhoria COMPARTILHADA e CONCLUIDA (RLS); so o ADMIN compartilha; sem DELETE (cancelar e um status).
+// ---------------------------------------------------------------------------------------------------------------
+
+model Improvement {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId        String    @map("client_id") @db.Uuid
+  category        String
+  title           String
+  description     String
+  expectedBenefit String?   @map("expected_benefit")
+  observedBenefit String?   @map("observed_benefit")
+  occurredOn      DateTime  @map("occurred_on") @db.Date
+  status          String    @default("PLANEJADA")
+  visibility      String    @default("INTERNO")
+  completedAt     DateTime? @map("completed_at") @db.Timestamptz(3)
+  createdById     String    @map("created_by_id") @db.Uuid
+  updatedById     String    @map("updated_by_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  client    Client                @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  createdBy User                  @relation("ImprovementCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy User                  @relation("ImprovementUpdater", fields: [updatedById], references: [id], onDelete: Restrict)
+  evidence  ImprovementEvidence[]
+
+  @@unique([clientId, id])
+  @@index([clientId, occurredOn(sort: Desc)])
+  @@map("improvements")
+}
+
+model ImprovementEvidence {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId      String   @map("client_id") @db.Uuid
+  improvementId String   @map("improvement_id") @db.Uuid
+  url           String
+  label         String?
+  createdById   String   @map("created_by_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  improvement Improvement @relation(fields: [clientId, improvementId], references: [clientId, id], onDelete: Restrict)
+  createdBy   User        @relation("ImprovementEvidenceCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@unique([clientId, improvementId, url])
+  @@map("improvement_evidence")
 }

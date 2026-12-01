@@ -57,6 +57,9 @@ describe("matriz de permissoes da fase 2", () => {
     ["link:read", true, true, true, true],
     ["link:write", true, true, false, false],
     ["link:publish", true, false, false, false],
+    ["improvement:read", true, true, true, true],
+    ["improvement:write", true, true, false, false],
+    ["improvement:share", true, false, false, false],
   ];
   it.each(rows)("%s", (action, admin, staff, owner, collab) => {
     expect(can(ADMIN, action), "ADMIN").toBe(admin);

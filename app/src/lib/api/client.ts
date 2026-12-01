@@ -385,5 +385,11 @@ export const api = {
   setLinkActive: (clientId: string, input: { kind: "page" | "button"; id: string; active: boolean }) => call("PATCH", `/api/admin/clients/${enc(clientId)}/links/active`, z.object({ ok: z.literal(true) }), input),
   recordLinkMetric: (clientId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/links/metrics`, z.object({ outcome: z.enum(["CRIADO", "REVISADO", "IGUAL"]) }), input),
   publishLinkMetrics: (clientId: string, input: { from: string; to: string }) => call("POST", `/api/admin/clients/${enc(clientId)}/links/publish`, z.object({ published: z.number() }), input),
+  // melhorias (fase 4): a agencia escreve; o cliente so le a compartilhada e concluida (paginas do servidor)
+  createImprovement: (clientId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/improvements`, z.object({ id: z.string() }), input),
+  editImprovement: (clientId: string, id: string, input: Record<string, unknown>) => call("PATCH", `/api/admin/clients/${enc(clientId)}/improvements/${enc(id)}`, z.object({ ok: z.literal(true) }), input),
+  setImprovementStatus: (clientId: string, id: string, input: { to: string; observedBenefit?: string | null }) => call("POST", `/api/admin/clients/${enc(clientId)}/improvements/${enc(id)}/status`, z.object({ status: z.string() }), input),
+  addImprovementEvidence: (clientId: string, id: string, input: { url: string; label?: string | null }) => call("POST", `/api/admin/clients/${enc(clientId)}/improvements/${enc(id)}/evidence`, z.object({ id: z.string() }), input),
+  setImprovementVisibility: (clientId: string, id: string, visibility: "INTERNO" | "COMPARTILHADO") => call("POST", `/api/admin/clients/${enc(clientId)}/improvements/${enc(id)}/visibility`, z.object({ visibility: z.string() }), { visibility }),
   setTheme: (theme: "SYSTEM" | "LIGHT" | "DARK") => call("PUT", "/api/me/theme", z.object({ theme: z.enum(["SYSTEM", "LIGHT", "DARK"]) }), { theme }),
 };

@@ -61,7 +61,11 @@ export type Action =
   // Fase 4 (D-0030): central de links. Mesmas regras dos indicadores: a agencia escreve rascunho; so o ADMIN publica; o cliente le o publicado.
   | "link:read"
   | "link:write"
-  | "link:publish";
+  | "link:publish"
+  // Fase 4 (D-0030): melhorias. A agencia registra (ADMIN e STAFF atribuido); so o ADMIN compartilha; o cliente le a compartilhada e concluida.
+  | "improvement:read"
+  | "improvement:write"
+  | "improvement:share";
 
 const CLIENT_SIDE_COMMON: readonly Action[] = [
   "client:read",
@@ -80,6 +84,7 @@ const CLIENT_SIDE_COMMON: readonly Action[] = [
   "report:read",
   "metric:read",
   "link:read",
+  "improvement:read",
 ];
 
 const BY_MEMBER_ROLE: Record<string, readonly Action[]> = {
@@ -115,6 +120,8 @@ const BY_MEMBER_ROLE: Record<string, readonly Action[]> = {
     "metric:write",
     "link:read",
     "link:write",
+    "improvement:read",
+    "improvement:write",
   ],
   CLIENT_OWNER: [...CLIENT_SIDE_COMMON, "member:read", "content:approve", "team:manage", "finance:read", "contract:read"],
   // So aprova com a concessao explicita "content:approve" em client_members.permissions.

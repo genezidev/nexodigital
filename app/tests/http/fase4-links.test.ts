@@ -41,6 +41,8 @@ describe("cadastro e papeis", () => {
       ["metrics", metric({ value: -1 })],
       ["metrics", metric({ value: 1.5 })],
       ["metrics", metric({ periodStart: "2026-02-31" })],
+      ["metrics", metric({ periodStart: "" })],
+      ["metrics", metric({ periodEnd: "nao e data" })],
       ["metrics", metric({ metricKey: "LEADS" })],
       ["metrics", metric({ publishedAt: "2026-10-31" })],
       ["metrics", metric({ source: "" })],

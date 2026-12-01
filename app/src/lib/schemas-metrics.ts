@@ -1,11 +1,9 @@
 import { z } from "zod";
+import { isoDateSchema } from "@/lib/iso-date";
 
 // Corpos da API de indicadores (spec 0005, P1). strictObject: campo desconhecido e recusado.
 // Data de calendario real: "2026-02-31" tem o formato certo mas nao existe (o JS a empurraria para marco), entao e recusada.
-const iso = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a data no formato AAAA-MM-DD.")
-  .refine((v) => new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v, "Essa data não existe no calendário.");
+const iso = isoDateSchema;
 const origin = z.enum(["ORGANICO", "PAGO", "TOTAL", "NAO_INFORMADO"]);
 const metricKey = z.string().min(1).max(40);
 

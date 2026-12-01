@@ -1,10 +1,8 @@
 import { z } from "zod";
+import { isoDateSchema } from "@/lib/iso-date";
 
 // Corpos da API da central de links (spec 0005, P2). strictObject: campo desconhecido e recusado. Datas so se existirem no calendario.
-const iso = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a data no formato AAAA-MM-DD.")
-  .refine((v) => new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v, "Essa data não existe no calendário.");
+const iso = isoDateSchema;
 
 export const pageBody = z.strictObject({
   title: z.string().trim().min(1, "Informe o nome da página.").max(120),
