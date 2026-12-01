@@ -1,0 +1,114 @@
+# Roadmap do Nexo Digital
+
+<!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
+
+**Andamento do projeto: 65% feito · 35% falta** (35 de 54 itens)
+
+`███████████████████░░░░░░░░░░░` 65%
+
+| Etapa | Feito | Andamento |
+|---|---|---|
+| Fase 0: inspeção, arquitetura, setup e documentação | 5/5 | `██████████` 100% |
+| Fase 1: login, empresas, layout, clientes e convites (2026-11-24) | 5/5 | `██████████` 100% |
+| Fase 2: planos, ciclos, conteúdos, aprovação, roteiros e arquivos (2026-11-24 e 25) | 7/7 | `██████████` 100% |
+| Publicação e infraestrutura | 4/8 | `█████░░░░░` 50% |
+| Fase 2.5: ajustes depois do teste do dono (2026-11-26) | 2/2 | `██████████` 100% |
+| Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27) | 5/5 | `██████████` 100% |
+| Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 7/10 | `███████░░░` 70% |
+| Fase 5: segurança final, testes críticos, backups e acesso piloto | 0/7 | `░░░░░░░░░░` 0% |
+| Fase 6: integrações futuras (só depois de validadas) | 0/5 | `░░░░░░░░░░` 0% |
+
+<!-- BARRA:FIM -->
+
+Como ler: cada item marcado `[x]` tem prova no handoff (`contexto/HANDOFF.md`) ou na nota da versão (`releases/`). O percentual conta só os itens das fases e da infraestrutura (o backlog no fim não entra na conta). Peso igual para cada item: é uma medida de andamento, não de esforço. Para atualizar: marque o item e rode `python scripts/atualizar-roadmap.py`.
+
+Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
+
+## Fase 0: inspeção, arquitetura, setup e documentação
+
+- [x] Especificação mestre e decisões registradas (`contexto/DECISOES.md`, de D-0001 em diante)
+- [x] Ambiente local reproduzível (Next.js, React, Prisma, Postgres em Docker, versões fixas e lockfile)
+- [x] Arquitetura: banco com isolamento por cliente (RLS), Better Auth, papel de banco sem privilégio
+- [x] Design system e tokens (`design/DESIGN.md`)
+- [x] Verificação automática única (`python scripts/verificar.py --executar`): lint, tipos, unitários, integração, HTTP, build e e2e
+
+## Fase 1: login, empresas, layout, clientes e convites (2026-11-24)
+
+- [x] Login só por convite (sem cadastro público), recuperação de senha, bloqueio e sessão
+- [x] Isolamento entre clientes provado (admin cria dois clientes; cada pessoa só vê o próprio)
+- [x] Telas de agência (admin) e de cliente (portal), clientes, convites e equipe
+- [x] Auditoria imutável das ações
+- [x] Revisão independente de segurança da fase 1 e duas rodadas de correção
+
+## Fase 2: planos, ciclos, conteúdos, aprovação, roteiros e arquivos (2026-11-24 e 25)
+
+- [x] Planos com versões, assinaturas e ciclos mensais com cota e progresso
+- [x] Conteúdos com versões e aprovação por versão (sem aprovação tácita)
+- [x] Roteiros e gravações do cliente (envio, revisão, pedido de regravação)
+- [x] Mídia por link externo (D-0025) e dono do cliente convida a própria equipe (D-0026)
+- [x] Armazenamento privado de arquivos (desligado em produção por decisão, mídia por link)
+- [x] Revisão independente de segurança da fase 2 e correções
+- [x] Varreduras de segurança (Gitleaks, Trivy, Semgrep) e e-mail transacional pelo Resend
+
+## Publicação e infraestrutura
+
+- [x] VPS: imagem Docker, compose, Nginx, segredos fora do Git, runbook
+- [x] HTTPS no ar em `nexo.genezi.com.br` e primeiro acesso do dono (2026-11-25)
+- [x] Backup diário do banco com restauração testada (2026-11-26)
+- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0 e 0.6.0
+- [ ] Cópia do backup fora da VPS (decisão do dono: Cloudflare R2)
+- [ ] Cloudflare na frente (proxy) com HTTPS ponta a ponta
+- [ ] CSP com nonce (hoje a política é mais frouxa, anotada como B-3)
+- [ ] Monitoramento de espaço, erros e disponibilidade
+
+## Fase 2.5: ajustes depois do teste do dono (2026-11-26)
+
+- [x] Lote 1: valor do plano oculto do colaborador, nome editável, ações do cliente e marca (0.3.0)
+- [x] Lote 2: sino de notificações (0.4.0)
+
+## Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27)
+
+- [x] Cobranças e pagamentos (parcial e total, estorno, histórico imutável), PIX e recibo
+- [x] Contratos com versões e compartilhamento com o dono do cliente
+- [x] Relatórios mensais com rascunho e publicação
+- [x] Painel financeiro da agência e concessão de leitura ao STAFF
+- [x] Publicada em produção (0.5.0)
+
+## Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01)
+
+- [x] Avisos por e-mail, resumo diário, lembretes de cobrança e agendador (0.6.0 em produção)
+- [x] Indicadores com fonte, importação de CSV, revisão, publicação e comparação válida (0.6.0 em produção)
+- [x] Central de links (construída e provada, vai na 0.7.0)
+- [x] Melhorias com benefício esperado e observado separados (vai na 0.7.0)
+- [x] Reuniões com ata, decisões e tarefas por lado (vai na 0.7.0)
+- [x] Painéis do cliente e da agência (vão na 0.7.0)
+- [x] Versão 0.7.0 preparada: imagem sem achados, teste de subida em banco descartável, nota da versão
+- [ ] Publicar a 0.7.0 em produção (em andamento: autorizado, aguardando o bloco 1 na VPS)
+- [ ] Lembretes restantes do agendador: aprovação parada, gravação pendente, reunião amanhã, ciclo perto do fim
+- [ ] Importar o CSV real do Instagram como linha de base do primeiro cliente (quando o arquivo existir)
+
+## Fase 5: segurança final, testes críticos, backups e acesso piloto
+
+- [ ] Revisão independente de segurança final (adiada para o fim, por decisão do dono)
+- [ ] MFA para o administrador
+- [ ] LGPD: retenção, exportação e exclusão de dados
+- [ ] Limpeza da VPS: remover imagens antigas (0.2.0 a 0.4.0) e conferir espaço
+- [ ] Cadastro do primeiro cliente real (logo, plano, contrato anexado manualmente pelo gestor)
+- [ ] Acesso piloto autorizado com o primeiro cliente
+- [ ] Revisão visual das telas por uma pessoa em celular e computador (hoje só há checagem automática de acessibilidade)
+
+## Fase 6: integrações futuras (só depois de validadas)
+
+- [ ] Conexão direta com o Instagram (depende de app Meta com App Review)
+- [ ] Postiz como serviço separado (licença AGPL, nunca embutido)
+- [ ] Central de links própria
+- [ ] Relatórios em PDF automáticos
+- [ ] Conciliação bancária opcional
+
+## Backlog (fora da conta do percentual)
+
+- O cliente concluir as próprias tarefas das reuniões (hoje só a agência conclui)
+- Convite de reunião por e-mail e calendário externo
+- Cobrança "a vencer" no painel da agência
+- Painel da agência por consulta agregada se passar de 50 clientes
+- Participantes de reunião como contas, não só nomes
