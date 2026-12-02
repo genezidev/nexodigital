@@ -4,7 +4,8 @@ import type { NextRequest } from "next/server";
 import type { z } from "zod";
 import { getServerEnv } from "@/server/config/env";
 import { getDb } from "@/server/db/client";
-import { BadRequestError, ForbiddenError, PayloadTooLargeError, TooManyRequestsError, ValidationError } from "@/server/errors";
+import { BadRequestError, ForbiddenError, PayloadTooLargeError, SupportReadOnlyError, TooManyRequestsError, ValidationError } from "@/server/errors";
+import { getActor } from "@/server/http/actor";
 import { resolveClientIp } from "@/server/http/client-ip";
 import { consumeRateLimit } from "@/server/http/rate-limit";
 import { errorResponse, isNextControlFlow, newRequestId } from "@/server/http/respond";
@@ -107,12 +108,26 @@ export async function limitRequests(
 
 type Handler<P> = (req: NextRequest, ctx: { params: P; requestId: string }) => Promise<Response>;
 
-/** Envolve um handler: origem (CSRF), id da requisicao, erros padronizados e sem cache. */
-export function route<P = Record<string, never>>(handler: Handler<P>) {
+/**
+ * Modo suporte e somente leitura: com sessao aberta por um ADMIN como outra pessoa, nenhuma requisicao que muda estado passa.
+ * A decisao vem da sessao no banco, nunca de cookie ou campo que o navegador controle.
+ */
+export async function assertNotSupportWrite(req: Request): Promise<void> {
+  if (SAFE_METHODS.has(req.method.toUpperCase())) return;
+  if (!req.headers.get("cookie")?.includes("session_token")) return;
+  if ((await getActor(req.headers))?.support) throw new SupportReadOnlyError();
+}
+
+/**
+ * Envolve um handler: origem (CSRF), id da requisicao, somente leitura no suporte, erros padronizados e sem cache.
+ * `allowInSupport` e so para a rota que encerra o suporte.
+ */
+export function route<P = Record<string, never>>(handler: Handler<P>, options: { allowInSupport?: boolean } = {}) {
   return async (req: NextRequest, ctx: { params: Promise<P> }): Promise<Response> => {
     const requestId = newRequestId();
     try {
       assertSameOrigin(req);
+      if (!options.allowInSupport) await assertNotSupportWrite(req);
       const params = await ctx.params;
       const response = await handler(req, { params, requestId });
       response.headers.set("X-Request-Id", requestId);

@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { getServerEnv } from "@/server/config/env";
 import { getDb } from "@/server/db/client";
-import { AppError, BadRequestError, TooManyRequestsError } from "@/server/errors";
+import { AppError, BadRequestError, DomainRuleError, TooManyRequestsError } from "@/server/errors";
 import { INTERNAL_IP_HEADER } from "@/server/http/client-ip";
 import { clientIpFromRequest } from "@/server/http/handler";
 import { consumeRateLimit, isKnownGood, markKnownGood, pruneRateLimits, refundRateLimit, resetRateLimit } from "@/server/http/rate-limit";
@@ -133,6 +133,10 @@ export async function guardAuthRequest(req: Request, path: string): Promise<Guar
     if (!isJsonContentType(req.headers.get("content-type"))) throw new UnsupportedMediaTypeError();
     const body = parseJsonObject(await readBodyLimited(req));
     canonicalBody = JSON.stringify(body);
+    if (normalized === "/change-password" && typeof body.newPassword === "string" && body.newPassword === body.currentPassword) {
+      // Trocar pela mesma senha encerraria a exigencia sem trocar nada.
+      throw new DomainRuleError("SAME_PASSWORD", "A nova senha precisa ser diferente da atual.");
+    }
     if (normalized === "/sign-in/email" || normalized === "/request-password-reset") {
       email = nonEmptyString(body.email, 320)?.trim().toLowerCase();
       if (!email) throw new BadRequestError("Informe o e-mail.");

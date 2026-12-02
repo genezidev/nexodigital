@@ -35,6 +35,16 @@ for (const nome of Object.keys(ambiente)) {
 ambiente.RESEND_API_KEY = "";
 ambiente.EMAIL_FROM = "";
 ambiente.RESEND_API_URL = "";
+// Uma instancia de teste pode apontar para um provedor de e-mail FALSO em loopback (a chave e inventada).
+if (process.env.NEXO_TEST_EMAIL_URL) {
+  if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.NEXO_TEST_EMAIL_URL)) {
+    console.error("NEXO_TEST_EMAIL_URL so aceita http em 127.0.0.1.");
+    process.exit(2);
+  }
+  ambiente.RESEND_API_KEY = "re_chave_falsa_de_teste";
+  ambiente.EMAIL_FROM = "Nexo Teste <no-reply@teste.test>";
+  ambiente.RESEND_API_URL = process.env.NEXO_TEST_EMAIL_URL;
+}
 // Segredo so de teste da rota de tarefas agendadas (o mesmo valor esta em tests/http/fase4-email-agendador.test.ts).
 ambiente.JOB_SECRET = "segredo-de-teste-das-tarefas-agendadas-0001";
 

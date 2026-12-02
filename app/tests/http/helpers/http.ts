@@ -12,6 +12,8 @@ export const BASE_LOW = "http://127.0.0.1:3103";
 export const BASE_MUT = "http://127.0.0.1:3104";
 /** Variante com UPLOADS_ENABLED=false (o padrao do app real): sem rotas de pedido, envio e download de arquivo. */
 export const BASE_NO_UPLOADS = "http://127.0.0.1:3105";
+/** Variante com envio de e-mail para um provedor falso (porta 3190, subido pelo proprio teste). */
+export const BASE_EMAIL = "http://127.0.0.1:3106";
 export { TEST_PASSWORD };
 
 /** IP unico por chamada: o app de teste confia em x-real-ip (TRUST_PROXY=true, como atras do proxy) e isola o limite por IP. */

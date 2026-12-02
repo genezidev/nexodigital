@@ -89,6 +89,8 @@ export type NavEntry = NavItem | NavGroup;
 const isGroup = (e: NavEntry): e is NavGroup => "items" in e;
 
 export interface ShellProps {
+  /** Faixa acima do topo (modo suporte). */
+  banner?: ReactNode;
   area: "admin" | "portal";
   user: { name: string; email: string; roleLabel: string };
   themePreference: ThemeChoice;
@@ -283,7 +285,7 @@ function ClientSwitcher({ switcher }: { switcher: NonNullable<ShellProps["switch
   );
 }
 
-export function AppShell({ area, user, themePreference, nav, contextLabel, profileHref, switcher, notifications, children }: ShellProps) {
+export function AppShell({ area, user, themePreference, nav, contextLabel, profileHref, switcher, notifications, banner, children }: ShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   return (
     <div className="min-h-dvh">
@@ -304,7 +306,9 @@ export function AppShell({ area, user, themePreference, nav, contextLabel, profi
       </aside>
 
       <div className="md:pl-60">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b bg-background px-3 md:px-8">
+        <div className="sticky top-0 z-20">
+        {banner}
+        <header className="flex h-16 items-center gap-2 border-b bg-background px-3 md:px-8">
           <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden" aria-label="Abrir menu de navegação">
@@ -333,6 +337,7 @@ export function AppShell({ area, user, themePreference, nav, contextLabel, profi
           <ThemeToggle preference={themePreference} />
           <UserMenu user={user} profileHref={profileHref} />
         </header>
+        </div>
 
         <main id="conteudo" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-6 outline-none md:px-8 md:py-8">
           {/* A chave remonta o conteudo ao trocar de cliente: nenhum estado do cliente anterior sobrevive. */}

@@ -23,6 +23,7 @@ export function homeFor(role: GlobalRole): string {
 export async function requirePageActor(): Promise<SessionActor> {
   const actor = await getPageActor();
   if (!actor) redirect("/login");
+  if (actor.mustChangePassword) redirect("/change-password");
   return actor;
 }
 

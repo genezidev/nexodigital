@@ -42,6 +42,18 @@ const KNOWN: Record<string, string> = {
   NOT_FOUND: "Não encontramos o que você procura.",
   CONFIRM_MISMATCH: "O nome digitado não confere. Escreva exatamente como aparece.",
   INTERNAL: "Algo deu errado do nosso lado. Tente novamente em instantes.",
+  // Suporte ao cliente (fase 4.5, lote D)
+  SAME_PASSWORD: "A nova senha precisa ser diferente da atual.",
+  TEMP_PASSWORD_EXPIRED: "A senha temporária venceu. Peça outra à agência.",
+  PASSWORD_CHANGE_REQUIRED: "Crie a sua senha para continuar.",
+  SUPPORT_READ_ONLY: "No modo suporte nada pode ser alterado.",
+  SUPPORT_NOT_CLIENT_PERSON: "O suporte vale só para pessoas do cliente.",
+  MEMBER_REVOKED: "Esta pessoa não tem mais acesso a este cliente.",
+  MEMBER_BLOCKED: "A conta está bloqueada. Desbloqueie antes.",
+  CLIENT_NOT_ACTIVE: "O cliente precisa estar ativo.",
+  EMAIL_NOT_SENT: "O e-mail não foi enviado. Tente de novo ou use a senha temporária.",
+  SUPPORT_REFUSED: "Não foi possível abrir o acesso de suporte.",
+  NOT_IN_SUPPORT: "Não há acesso de suporte aberto.",
   // Fase 2: regras de negocio recusadas pelo servidor (a mensagem do servidor nao tem acentos; esta e a oficial).
   ALREADY_DECIDED: "Esta versão já foi decidida por outra pessoa. Atualize a página para ver o resultado.",
   // Financeiro, contratos e relatorios (fase 3): a pessoa precisa saber POR QUE foi recusada.
@@ -346,6 +358,19 @@ export const api = {
       z.object({ blocked: z.boolean(), sessionsRevoked: z.number() }),
       { blocked },
     ),
+  // suporte ao cliente (so ADMIN)
+  createTempPassword: (clientId: string, memberId: string) =>
+    call(
+      "POST",
+      `/api/admin/clients/${encodeURIComponent(clientId)}/members/${encodeURIComponent(memberId)}/temp-password`,
+      z.object({ password: z.string(), expiresAt: z.string(), email: z.string(), name: z.string(), loginUrl: z.string() }),
+      {},
+    ),
+  sendResetLink: (clientId: string, memberId: string) =>
+    call("POST", `/api/admin/clients/${encodeURIComponent(clientId)}/members/${encodeURIComponent(memberId)}/reset-link`, z.object({ ok: z.boolean(), email: z.string() }), {}),
+  startSupport: (clientId: string, memberId: string) =>
+    call("POST", `/api/admin/clients/${encodeURIComponent(clientId)}/members/${encodeURIComponent(memberId)}/support`, z.object({ ok: z.boolean() }), {}),
+  stopSupport: () => call("POST", "/api/support/stop", z.object({ ok: z.boolean(), returnTo: z.string() }), {}),
   revokeMemberSessions: (clientId: string, memberId: string) =>
     call(
       "DELETE",

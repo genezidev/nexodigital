@@ -1,11 +1,23 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin } from "better-auth/plugins";
+import { createAccessControl } from "better-auth/plugins/access";
+import { defaultStatements } from "better-auth/plugins/admin/access";
+import { SUPPORT_SESSION_SECONDS } from "@/server/auth/support-policy";
 import { INTERNAL_IP_HEADER } from "@/server/http/client-ip";
 import { systemContextForSession } from "@/server/authorization/context";
 import type { Db } from "@/server/db/client";
 import { withSystem } from "@/server/db/scope";
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/server/services/invitations";
+
+// Permissoes do plugin admin: o ADMIN so pode abrir o acesso de suporte a uma pessoa (nunca outro ADMIN). Nenhuma outra acao
+// do plugin e liberada, e as rotas /api/auth/admin/* continuam fora da lista de permissao da porta de entrada.
+const accessControl = createAccessControl(defaultStatements);
+const ROLES = {
+  ADMIN: accessControl.newRole({ user: ["impersonate"] }),
+  STAFF: accessControl.newRole({}),
+  USER: accessControl.newRole({}),
+};
 
 export interface AuthOptions {
   secret: string;
@@ -78,12 +90,16 @@ export function createAuth(db: Db, options: AuthOptions) {
             return { data: { ...session, activeClientId: memberships.length === 1 ? memberships[0].clientId : null } };
           },
           after: async (session) => {
+            // Acesso de suporte nao conta como "ultimo acesso" da pessoa.
+            if ((session as { impersonatedBy?: string | null }).impersonatedBy) return;
             await db.user.update({ where: { id: session.userId }, data: { lastLoginAt: new Date() } });
           },
         },
       },
     },
-    plugins: [admin({ defaultRole: "USER", adminRoles: ["ADMIN"] })],
+    plugins: [
+      admin({ defaultRole: "USER", adminRoles: ["ADMIN"], ac: accessControl, roles: ROLES, impersonationSessionDuration: SUPPORT_SESSION_SECONDS }),
+    ],
   });
 }
 

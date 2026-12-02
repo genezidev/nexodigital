@@ -52,6 +52,8 @@ export default async function setup() {
     },
     // D-0025: UPLOADS_ENABLED=false (o padrao real). Nenhuma rota de pedido, envio ou download de arquivo existe.
     { port: HTTP_PORT + 5, env: { NEXO_TEST_UPLOADS: "false" } },
+    // Fase 4.5, lote D: com envio de e-mail apontado para um provedor falso, que o proprio teste sobe na porta 3190.
+    { port: HTTP_PORT + 6, env: { NEXO_TEST_EMAIL_URL: "http://127.0.0.1:3190" } },
   ];
   const children: ChildProcess[] = [];
   let exited = false;

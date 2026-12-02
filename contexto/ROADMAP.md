@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 67% feito · 33% falta** (49 de 73 itens)
+**Andamento do projeto: 68% feito · 32% falta** (50 de 73 itens)
 
-`████████████████████░░░░░░░░░░` 67%
+`█████████████████████░░░░░░░░░` 68%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -15,7 +15,7 @@
 | Fase 2.5: ajustes depois do teste do dono (2026-11-26) | 2/2 | `██████████` 100% |
 | Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27) | 5/5 | `██████████` 100% |
 | Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 8/10 | `████████░░` 80% |
-| Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 13/19 | `███████░░░` 68% |
+| Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 14/19 | `███████░░░` 74% |
 | Fase 5: segurança final, testes críticos, backups e acesso piloto | 0/7 | `░░░░░░░░░░` 0% |
 | Fase 6: integrações futuras (só depois de validadas) | 0/5 | `░░░░░░░░░░` 0% |
 
@@ -111,7 +111,7 @@ Lote C, exclusão e edição (mexe em dados; backup antes e confirmação forte)
 - [x] Publicar a 0.8.0 com o lote C (2026-12-02; falta o dono testar a exclusão com dados de teste)
 
 Lote D, suporte ao cliente:
-- [ ] Suporte ao acesso do cliente e da equipe dele: redefinir senha, enviar link por e-mail e entrar na área do cliente para ver o que ele vê (a senha atual não pode ser exibida: fica guardada embaralhada)
+- [x] Suporte ao acesso do cliente e da equipe dele: redefinir senha, enviar link por e-mail e entrar na área do cliente para ver o que ele vê (a senha atual não pode ser exibida: fica guardada embaralhada) (pronto, vai na próxima versão)
 - [ ] Cliente real em produção: limpar os dados de teste do cliente e liberar o acesso dele
 
 Lote E, recursos novos:

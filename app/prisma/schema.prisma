@@ -46,19 +46,22 @@ enum MemberStatus {
 // ---------- Better Auth (gerado) ----------
 
 model User {
-  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name            String
-  email           String
-  emailVerified   Boolean         @default(false) @map("email_verified")
-  image           String?
-  role            GlobalRole      @default(USER)
-  banned          Boolean         @default(false)
-  banReason       String?         @map("ban_reason")
-  banExpires      DateTime?       @map("ban_expires") @db.Timestamptz(3)
-  lastLoginAt     DateTime?       @map("last_login_at") @db.Timestamptz(3)
-  themePreference ThemePreference @default(SYSTEM) @map("theme_preference")
-  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                    String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                  String
+  email                 String
+  emailVerified         Boolean         @default(false) @map("email_verified")
+  image                 String?
+  role                  GlobalRole      @default(USER)
+  banned                Boolean         @default(false)
+  banReason             String?         @map("ban_reason")
+  banExpires            DateTime?       @map("ban_expires") @db.Timestamptz(3)
+  lastLoginAt           DateTime?       @map("last_login_at") @db.Timestamptz(3)
+  // Fase 4.5, lote D: senha criada pelo administrador. Enquanto verdadeiro, a pessoa so pode troca-la.
+  mustChangePassword    Boolean         @default(false) @map("must_change_password")
+  tempPasswordExpiresAt DateTime?       @map("temp_password_expires_at") @db.Timestamptz(3)
+  themePreference       ThemePreference @default(SYSTEM) @map("theme_preference")
+  createdAt             DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   sessions                   Session[]
   accounts                   Account[]

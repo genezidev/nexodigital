@@ -29,6 +29,26 @@ export class ForbiddenError extends AppError {
   }
 }
 
+// Fase 4.5, lote D: senha criada pelo administrador so serve para criar a senha definitiva.
+export class PasswordChangeRequiredError extends AppError {
+  constructor() {
+    super("PASSWORD_CHANGE_REQUIRED", 403, "Crie a sua senha para continuar.");
+  }
+}
+
+export class TempPasswordExpiredError extends AppError {
+  constructor() {
+    super("TEMP_PASSWORD_EXPIRED", 403, "A senha temporaria venceu. Peca outra a agencia.");
+  }
+}
+
+// Acesso de suporte ("entrar como") e somente leitura: nada e feito em nome da pessoa.
+export class SupportReadOnlyError extends AppError {
+  constructor() {
+    super("SUPPORT_READ_ONLY", 403, "No modo suporte nada pode ser alterado.");
+  }
+}
+
 // Convite invalido, usado, revogado ou expirado: mesma mensagem para todos os casos.
 export class InvalidInvitationError extends AppError {
   constructor() {

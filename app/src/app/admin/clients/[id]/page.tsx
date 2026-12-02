@@ -18,6 +18,7 @@ import { auditLabel } from "@/lib/audit-labels";
 import { formatDate, formatDateTime } from "@/lib/formatting/date";
 import { ROLE_LABEL } from "@/lib/schemas";
 import { TIMEZONES } from "@/lib/timezones";
+import { isEmailDeliveryAvailable } from "@/server/config/email";
 import { getDb } from "@/server/db/client";
 import { requireStaffPageActor } from "@/server/page-session";
 import { getClientDetail } from "@/server/services/clients";
@@ -35,10 +36,10 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
     const now = new Date();
     const tz = TIMEZONES.find((t) => t.value === client.timezone)?.label ?? client.timezone;
 
-    return { client, members, staff, invitations, audit, permissions, now, tz, isAdmin: actor.role === "ADMIN" };
+    return { client, members, staff, invitations, audit, permissions, now, tz, isAdmin: actor.role === "ADMIN", emailAvailable: isEmailDeliveryAvailable() };
   });
   if (!loaded.ok) return loaded.view;
-  const { client, members, staff, invitations, audit, permissions, now, tz, isAdmin } = loaded.data;
+  const { client, members, staff, invitations, audit, permissions, now, tz, isAdmin, emailAvailable } = loaded.data;
 
   return (
     <>
@@ -166,7 +167,13 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
                         <TableCell className="hidden lg:table-cell">{m.user.lastLoginAt ? formatDateTime(m.user.lastLoginAt, client.timezone) : "Nunca entrou"}</TableCell>
                         {permissions.canManageMembers ? (
                           <TableCell>
-                            <MemberActions clientId={client.id} memberId={m.id} name={m.user.name} blocked={m.user.banned} />
+                            <MemberActions
+                              clientId={client.id}
+                              memberId={m.id}
+                              name={m.user.name}
+                              blocked={m.user.banned}
+                              support={isAdmin && m.status === "ACTIVE" && !m.user.banned ? { emailAvailable, canEnter: client.status === "ACTIVE" } : null}
+                            />
                           </TableCell>
                         ) : null}
                       </TableRow>

@@ -1,6 +1,8 @@
 import { getAuth } from "@/server/auth/instance";
 import { isEmailDeliveryAvailable } from "@/server/config/email";
+import { getActor } from "@/server/http/actor";
 import { guardAuthRequest } from "@/server/http/auth-guard";
+import { SupportReadOnlyError, TempPasswordExpiredError } from "@/server/errors";
 import { errorResponse, isNextControlFlow, json, newRequestId } from "@/server/http/respond";
 
 // Porta de entrada do Better Auth. Lista de permissao: so as rotas que a interface usa chegam ao
@@ -28,6 +30,11 @@ async function handle(req: Request): Promise<Response> {
     );
   }
   try {
+    if (path === "/change-password") {
+      const actor = await getActor(req.headers);
+      if (actor?.support) throw new SupportReadOnlyError();
+      if (actor?.tempPasswordExpired) throw new TempPasswordExpiredError();
+    }
     // Limite de tentativas (IP validado e e-mail) e saneamento do cabecalho de IP antes do Better Auth.
     const guarded = await guardAuthRequest(req, path);
     const response = await getAuth().handler(guarded.request);
