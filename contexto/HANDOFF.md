@@ -420,3 +420,14 @@ A revisao independente da fase 2 (somente leitura, nada foi executado pelo revis
 - **Prova:** verificacao completa: lint, tipos, unitarios, integracao 398, build, HTTP 242, dados ficticios OK; e2e 104 passaram e 4 falharam (axe: nome acessivel do botao "Excluir cliente" nao continha o texto visivel). Corrigido, rebuild, e a11y + lote C repetidos: 14 de 14. A rodada inteira de e2e nao foi repetida depois dessa correcao (mudou so o rotulo).
 - **Sem prova:** o dono ainda nao viu as telas; revisao independente de seguranca continua adiada e esta mudanca (exclusao) deve entrar nela; restauracao a partir da copia nunca foi ensaiada.
 - **Proximo:** commit (com OK), publicar com backup obrigatorio antes da migration, depois lote D (suporte ao cliente).
+
+## Versao 0.8.0 preparada; publicacao autorizada (2026-12-02)
+
+- Lote C da fase 4.5 (ae5fc60). Pacote `.deploy-tmp/nexo-app-0.8.0.tar.gz`, sha256 `38e1aa380efcf04e7414b65b4487330c0354e07bbeac0d5c46f7b891381af92f`, imagem `eb73c65f8a5a`, nota `releases/0.8.0.md`. Varreduras limpas, imagem sem achados, teste de subida OK. Guia em blocos em andamento; backup obrigatorio antes da migration. Volta: `NEXO_VERSION=0.7.1`.
+- **Depois:** lote D (suporte ao cliente).
+
+## 0.8.0 publicada em producao (2026-12-02)
+
+- O dono rodou os blocos: backup `nexo-20261202-163519.dump` (384K, 59G livres); `migrate deploy` aplicou `20261204100000_fase45_exclusao`; `NEXO_VERSION=0.8.0`: healthy, `/login` 200; tarefa diaria 200 com `errors: []`; logs de 10 minutos sem erro; endereco publico 200. Volta (nao usada): `NEXO_VERSION=0.7.1`.
+- **Sem prova:** o dono ainda nao usou as telas de editar, duplicar e excluir em producao (testar so com dados de teste).
+- **Em andamento:** lote D (suporte ao cliente).
