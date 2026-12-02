@@ -201,5 +201,11 @@ export async function runDaily(db: Db, now: Date = new Date(), send: SendFn = se
   } catch (error) {
     out.errors.push(`envio:${errorName(error)}`);
   }
+  try {
+    // Copias de seguranca de exclusoes definitivas com mais de 14 dias saem de vez.
+    await withSystem(db, systemContextForMaintenance(), (tx) => tx.$queryRaw`SELECT nexo_purge_expire(${now}::timestamptz) AS n`);
+  } catch (error) {
+    out.errors.push(`copias:${errorName(error)}`);
+  }
   return out;
 }

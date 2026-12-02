@@ -42,13 +42,22 @@ const FIELD_MAP = {
   exclusions: "exclusions",
 } as const;
 
-/** Cria um plano novo (catalogo) ou uma NOVA VERSAO de um plano: plano publicado nunca e editado no lugar. */
-export function PlanFormDialog({ mode, planId, defaults }: { mode: "create" | "version"; planId?: string; defaults?: PlanDefaults }) {
+const TEXT = {
+  create: { title: "Novo plano", description: "Plano do catálogo da agência. Você pode editar depois; as assinaturas já criadas guardam as condições da contratação.", submit: "Criar plano", button: "Novo plano" },
+  duplicate: { title: "Duplicar plano", description: "Cria um plano separado a partir deste. Ajuste o nome, o código e o que precisar antes de criar.", submit: "Criar cópia", button: "Duplicar" },
+  edit: { title: "Editar plano", description: "Muda este plano no catálogo. As assinaturas já criadas continuam com o valor, a cota e o escopo contratados.", submit: "Salvar alterações", button: "Editar" },
+  version: { title: "Nova versão do plano", description: "A versão anterior continua valendo para as assinaturas que já a contrataram.", submit: "Criar nova versão", button: "Nova versão" },
+} as const;
+
+/** Cria, duplica, edita ou versiona um plano do catalogo. Assinaturas guardam o proprio retrato e nunca mudam por aqui. */
+export function PlanFormDialog({ mode, planId, defaults }: { mode: keyof typeof TEXT; planId?: string; defaults?: PlanDefaults }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const d = defaults ?? EMPTY;
-  const schema = mode === "create" ? planForm : planVersionForm;
+  const creating = mode === "create" || mode === "duplicate";
+  const text = TEXT[mode];
+  const schema = creating ? planForm : planVersionForm;
   const {
     register,
     handleSubmit,
@@ -81,9 +90,10 @@ export function PlanFormDialog({ mode, planId, defaults }: { mode: "create" | "v
       exclusions: v.exclusions,
     };
     try {
-      if (mode === "create") await api.createPlan({ code: v.code, ...body });
+      if (creating) await api.createPlan({ code: v.code, ...body });
+      else if (mode === "edit") await api.editPlan(planId!, body);
       else await api.createPlanVersion(planId!, body);
-      toast.success(mode === "create" ? `Plano "${v.name}" criado.` : "Nova versão do plano criada. Assinaturas existentes continuam com a versão contratada.");
+      toast.success(creating ? `Plano "${v.name}" criado.` : mode === "edit" ? "Plano atualizado. Assinaturas existentes não mudam." : "Nova versão do plano criada. Assinaturas existentes continuam com a versão contratada.");
       setOpen(false);
       reset();
       router.refresh();
@@ -109,24 +119,20 @@ export function PlanFormDialog({ mode, planId, defaults }: { mode: "create" | "v
           </Button>
         ) : (
           <Button variant="outline" size="sm">
-            Nova versão
+            {text.button}
           </Button>
         )
       }
-      title={mode === "create" ? "Novo plano" : "Nova versão do plano"}
-      description={
-        mode === "create"
-          ? "Plano do catálogo da agência. Depois de publicado, ele não é editado: mudanças viram uma nova versão."
-          : "A versão anterior continua valendo para as assinaturas que já a contrataram."
-      }
-      submitLabel={mode === "create" ? "Criar plano" : "Criar nova versão"}
+      title={text.title}
+      description={text.description}
+      submitLabel={text.submit}
       busyLabel="Salvando…"
       submitting={isSubmitting}
       formError={formError}
       onSubmit={handleSubmit(onSubmit)}
       wide
     >
-      {mode === "create" ? (
+      {creating ? (
         <Field id="plan-code" label="Código do plano" error={errors.code?.message} hint="Letras minúsculas, números e hífen. Não muda depois.">
           <Input id="plan-code" autoComplete="off" aria-invalid={errors.code ? true : undefined} aria-describedby={describedBy("plan-code", errors.code?.message, "x")} {...register("code")} />
         </Field>

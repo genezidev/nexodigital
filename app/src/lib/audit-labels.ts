@@ -1,6 +1,10 @@
 // Rotulos em portugues para as acoes registradas na auditoria. Acao desconhecida mostra o codigo (nunca esconde).
 const LABELS: Record<string, string> = {
   "client.created": "Cliente criado",
+  "client.purged": "Cliente excluído definitivamente",
+  "plan.purged": "Plano excluído definitivamente",
+  "plan.updated": "Plano editado",
+  "subscription.purged": "Assinatura excluída definitivamente",
   "invitation.created": "Convite criado",
   "invitation.accepted": "Convite aceito",
   "invitation.revoked": "Convite revogado",

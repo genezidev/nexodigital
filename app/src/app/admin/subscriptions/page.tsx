@@ -1,5 +1,6 @@
 import { Repeat } from "lucide-react";
 import type { Metadata } from "next";
+import { PurgeDialog } from "@/components/app/purge-dialog";
 import { ClientScopeBar, NoClientSelected } from "@/components/app/client-scope-bar";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
@@ -118,7 +119,10 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
                         </TableCell>
                         {canManage ? (
                           <TableCell>
-                            <SubscriptionStatusActions clientId={sel.id} id={s.id} status={s.status} name={`${s.planName} v${s.planVersion}`} />
+                            <div className="flex flex-wrap gap-2">
+                              <SubscriptionStatusActions clientId={sel.id} id={s.id} status={s.status} name={`${s.planName} v${s.planVersion}`} />
+                              {scope.actor.role === "ADMIN" ? <PurgeDialog target={{ kind: "subscription", clientId: sel.id, id: s.id }} label={`Excluir a assinatura ${s.planName} v${s.planVersion}`} /> : null}
+                            </div>
                           </TableCell>
                         ) : null}
                       </TableRow>

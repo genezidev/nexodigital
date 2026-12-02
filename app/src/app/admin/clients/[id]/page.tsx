@@ -7,6 +7,7 @@ import { ClientStatusActions } from "@/components/app/client-status-actions";
 import { StaffFinanceToggle } from "@/components/fase3/staff-finance-toggle";
 import { InviteDialog } from "@/components/app/invite-dialog";
 import { MemberActions, RevokeInvitationButton } from "@/components/app/member-actions";
+import { PurgeDialog } from "@/components/app/purge-dialog";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
 import { EmptyState } from "@/components/app/states";
@@ -49,6 +50,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
           <>
             {permissions.canInvite && client.status === "ACTIVE" ? <InviteDialog clientId={client.id} clientName={client.name} /> : null}
             {isAdmin ? <ClientStatusActions clientId={client.id} name={client.name} status={client.status} /> : null}
+            {isAdmin ? <PurgeDialog target={{ kind: "client", id: client.id }} label={`Excluir cliente ${client.name} de forma definitiva`} redirectTo="/admin/clients" /> : null}
           </>
         }
       />

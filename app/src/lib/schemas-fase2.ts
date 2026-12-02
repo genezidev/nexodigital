@@ -41,6 +41,8 @@ const planFields = {
 };
 export const planBody = z.strictObject({ code: z.string().regex(/^[a-z0-9][a-z0-9-]{1,39}$/, "Use de 2 a 40 letras minusculas, numeros e hifen."), ...planFields });
 export const planVersionBody = z.strictObject(planFields);
+/** Exclusao definitiva (lote C da fase 4.5): so o nome digitado para confirmar. */
+export const purgeBody = z.strictObject({ confirm: z.string().min(1, "Digite o nome para confirmar.").max(200) });
 
 export const subscriptionBody = z.strictObject({
   planId: uuid,

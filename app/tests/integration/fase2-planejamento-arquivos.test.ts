@@ -44,9 +44,9 @@ describe("fase 2, plano, assinatura e ciclo", () => {
     expect(log[0]).toMatchObject({ clientId: null, actorId: w.admin.id });
   });
 
-  it("plano publicado nao e editado nem apagado (gatilho, ate para o dono do banco); mudar cria versao nova e desativa a anterior", async () => {
+  it("codigo e versao do plano nao mudam e o plano nao se apaga fora da exclusao definitiva (gatilho, ate para o dono do banco); nova versao desativa a anterior", async () => {
     const plan = await ownerDb.servicePlan.findUniqueOrThrow({ where: { id: planId } });
-    await expect(sys((tx) => tx.$executeRawUnsafe(`UPDATE service_plans SET monthly_amount_cents = 1 WHERE id = '${planId}'`))).rejects.toThrow(/nao e editado/i);
+    await expect(sys((tx) => tx.$executeRawUnsafe(`UPDATE service_plans SET version = 99 WHERE id = '${planId}'`))).rejects.toThrow(/nao mudam/i);
     await expect(sys((tx) => tx.$executeRawUnsafe(`DELETE FROM service_plans WHERE id = '${planId}'`))).rejects.toThrow(/nao e apagado/i);
     const v2 = await createPlanVersion(appDb, actor(w.admin, "ADMIN"), plan.code, { ...planInput(plan.code), monthlyAmountCents: 180000 });
     expect(v2.version).toBe(2);

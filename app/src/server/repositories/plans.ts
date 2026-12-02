@@ -54,3 +54,9 @@ export async function getPlanInTenant(s: Scoped, id: string) {
   assertCan(s.ctx, "plan:read");
   return s.tx.servicePlan.findUnique({ where: { id } });
 }
+
+/** Edicao no lugar: codigo e versao nao mudam (o banco recusa); a assinatura guarda o proprio retrato. */
+export async function updatePlan(s: SystemScoped, id: string, data: Omit<PlanInput, "code">) {
+  assertCatalogWrite(s);
+  return s.tx.servicePlan.update({ where: { id }, data });
+}

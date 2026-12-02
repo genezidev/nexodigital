@@ -1,5 +1,6 @@
 import { Package } from "lucide-react";
 import type { Metadata } from "next";
+import { PurgeDialog } from "@/components/app/purge-dialog";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
 import { EmptyState } from "@/components/app/states";
@@ -33,7 +34,7 @@ export default async function PlansPage() {
       <PageHeader
         crumbs={[{ label: "Painel", href: "/admin" }, { label: "Planos" }]}
         title="Planos"
-        description="Catálogo de serviços da agência. Plano publicado não é editado: mudanças criam uma nova versão e as assinaturas existentes continuam com a versão que contrataram."
+        description="Catálogo de serviços da agência. Editar ou criar nova versão não muda as assinaturas existentes: elas continuam com as condições que contrataram."
         actions={isAdmin ? <PlanFormDialog mode="create" /> : undefined}
       />
       {plans.length === 0 ? (
@@ -70,6 +71,15 @@ export default async function PlansPage() {
             <TableBody>
               {plans.map((p) => {
                 const isLatest = latest.get(p.code) === p.version;
+                const defaults = {
+                  name: p.name,
+                  amountText: ((p.monthlyAmountCents ?? 0) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                  quota: p.monthlyQuota,
+                  revisions: p.revisionsPerPiece,
+                  deadline: p.approvalDeadlineBusinessDays,
+                  scope: p.scope,
+                  exclusions: p.exclusions,
+                };
                 return (
                   <TableRow key={p.id}>
                     <TableCell className="min-w-[12rem] whitespace-normal">
@@ -92,23 +102,16 @@ export default async function PlansPage() {
                     </TableCell>
                     {isAdmin ? (
                       <TableCell>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
+                          <PlanFormDialog mode="edit" planId={p.id} defaults={defaults} />
                           {isLatest ? (
-                            <PlanFormDialog
-                              mode="version"
-                              planId={p.id}
-                              defaults={{
-                                name: p.name,
-                                amountText: ((p.monthlyAmountCents ?? 0) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-                                quota: p.monthlyQuota,
-                                revisions: p.revisionsPerPiece,
-                                deadline: p.approvalDeadlineBusinessDays,
-                                scope: p.scope,
-                                exclusions: p.exclusions,
-                              }}
-                            />
+                            <>
+                              <PlanFormDialog mode="duplicate" defaults={{ ...defaults, name: `${p.name} (cópia)`.slice(0, 120), code: `${p.code.slice(0, 34)}-copia` }} />
+                              <PlanFormDialog mode="version" planId={p.id} defaults={defaults} />
+                            </>
                           ) : null}
                           {p.active ? <DeactivatePlanButton planId={p.id} name={`${p.name} v${p.version}`} /> : null}
+                          {isLatest ? <PurgeDialog target={{ kind: "plan", id: p.id }} label={`Excluir o plano ${p.name}`} /> : null}
                         </div>
                       </TableCell>
                     ) : null}

@@ -16,6 +16,7 @@ import {
   createPlanVersionFromPlan,
   createSubscription,
   deactivatePlan,
+  editPlan,
   listCatalog,
   openCycle,
   reopenCycle,
@@ -41,6 +42,12 @@ export async function postPlanVersion(req: NextRequest, planId: string, requestI
   const actor = await requireAdmin(req.headers);
   const b = await parseBody(req, planVersionBody);
   return json(planOut.parse(await createPlanVersionFromPlan(getDb(), actor, uuid(planId), b)), 201, requestId);
+}
+
+export async function patchPlan(req: NextRequest, planId: string, requestId: string) {
+  const actor = await requireAdmin(req.headers);
+  const b = await parseBody(req, planVersionBody);
+  return json(planOut.parse(await editPlan(getDb(), actor, uuid(planId), b)), 200, requestId);
 }
 
 export async function postPlanDeactivate(req: NextRequest, planId: string, requestId: string) {

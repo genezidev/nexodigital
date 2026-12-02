@@ -40,6 +40,7 @@ const KNOWN: Record<string, string> = {
   FORBIDDEN: "Você não tem permissão para fazer isto.",
   UNAUTHORIZED: "Sua sessão expirou. Entre novamente.",
   NOT_FOUND: "Não encontramos o que você procura.",
+  CONFIRM_MISMATCH: "O nome digitado não confere. Escreva exatamente como aparece.",
   INTERNAL: "Algo deu errado do nosso lado. Tente novamente em instantes.",
   // Fase 2: regras de negocio recusadas pelo servidor (a mensagem do servidor nao tem acentos; esta e a oficial).
   ALREADY_DECIDED: "Esta versão já foi decidida por outra pessoa. Atualize a página para ver o resultado.",
@@ -207,6 +208,13 @@ const uploadTarget = z.object({
 });
 const downloadLink = z.object({ path: z.string().startsWith("/api/files/download/"), expiresAt: z.string() });
 const versionResult = z.object({ versionId: z.string() });
+const purgePreview = z.object({
+  name: z.string(),
+  items: z.array(z.object({ label: z.string(), count: z.number() })),
+  clients: z.array(z.object({ name: z.string(), subscriptions: z.number() })),
+});
+export type PurgePreviewDto = z.output<typeof purgePreview>;
+const purgeDone = z.object({ ok: z.literal(true), filesPending: z.number() });
 
 export type PlanInput = z.input<typeof planBody>;
 export type PlanVersionInput = z.input<typeof planVersionBody>;
@@ -224,6 +232,14 @@ const apiFase2 = {
   createPlan: (input: PlanInput) => call("POST", "/api/admin/plans", idBody, input),
   createPlanVersion: (planId: string, input: PlanVersionInput) => call("POST", `/api/admin/plans/${enc(planId)}/versions`, idBody, input),
   deactivatePlan: (planId: string) => call("POST", `/api/admin/plans/${enc(planId)}/deactivate`, okBody, {}),
+  editPlan: (planId: string, input: PlanVersionInput) => call("PATCH", `/api/admin/plans/${enc(planId)}`, idBody, input),
+  // exclusao definitiva (so ADMIN): primeiro o que sairia, depois a exclusao com o nome digitado
+  previewPlanPurge: (planId: string) => call("GET", `/api/admin/plans/${enc(planId)}/purge`, purgePreview),
+  purgePlan: (planId: string, confirm: string) => call("POST", `/api/admin/plans/${enc(planId)}/purge`, purgeDone, { confirm }),
+  previewClientPurge: (clientId: string) => call("GET", `/api/admin/clients/${enc(clientId)}/purge`, purgePreview),
+  purgeClient: (clientId: string, confirm: string) => call("POST", `/api/admin/clients/${enc(clientId)}/purge`, purgeDone, { confirm }),
+  previewSubscriptionPurge: (clientId: string, id: string) => call("GET", `/api/admin/clients/${enc(clientId)}/subscriptions/${enc(id)}/purge`, purgePreview),
+  purgeSubscription: (clientId: string, id: string, confirm: string) => call("POST", `/api/admin/clients/${enc(clientId)}/subscriptions/${enc(id)}/purge`, purgeDone, { confirm }),
   // assinatura e ciclo
   createSubscription: (clientId: string, input: SubscriptionInput) => call("POST", `/api/admin/clients/${enc(clientId)}/subscriptions`, idBody, input),
   patchSubscription: (clientId: string, id: string, input: { status?: "ATIVA" | "PAUSADA" | "ENCERRADA"; endsOn?: string | null; billingDay?: number }) =>

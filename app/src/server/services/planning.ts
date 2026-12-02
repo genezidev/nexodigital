@@ -9,7 +9,7 @@ import { MIN_REASON_LENGTH } from "@/server/domain/content-state";
 import { ConflictError, DomainRuleError, NotFoundError } from "@/server/errors";
 import { recordAudit, recordSystemAudit } from "@/server/repositories/audit";
 import { cycleProgressItems, getCycle, insertCycle, updateCycle } from "@/server/repositories/cycles";
-import { getPlan, getPlanInTenant, insertPlan, latestPlanVersion, listPlans, setPlanActive, type PlanInput } from "@/server/repositories/plans";
+import { getPlan, getPlanInTenant, insertPlan, latestPlanVersion, listPlans, setPlanActive, updatePlan, type PlanInput } from "@/server/repositories/plans";
 import { getSubscription, insertSubscription, updateSubscription } from "@/server/repositories/subscriptions";
 import type { Actor } from "@/server/services/access";
 
@@ -64,6 +64,23 @@ export async function createPlanVersionFromPlan(db: Db, actor: Actor, planId: st
   const base = await withSystemScoped(db, sys, (s) => getPlan(s, planId));
   if (!base) throw new NotFoundError();
   return createPlanVersion(db, actor, base.code, input);
+}
+
+/** Edita o plano publicado. Assinaturas ja criadas NAO mudam: valor, cota e escopo ficaram congelados nelas. */
+export async function editPlan(db: Db, actor: Actor, planId: string, input: Omit<PlanInput, "code">) {
+  const sys = await systemContextForAdmin(db, actor.userId);
+  return withSystemScoped(db, sys, async (s) => {
+    const before = await getPlan(s, planId);
+    if (!before) throw new NotFoundError();
+    const plan = await updatePlan(s, planId, input);
+    await recordSystemAudit(s, {
+      action: "plan.updated",
+      entityType: "service_plan",
+      entityId: planId,
+      diff: { code: plan.code, version: plan.version, from: { name: before.name, monthlyAmountCents: before.monthlyAmountCents, monthlyQuota: before.monthlyQuota }, to: { name: plan.name, monthlyAmountCents: plan.monthlyAmountCents, monthlyQuota: plan.monthlyQuota } },
+    });
+    return plan;
+  });
 }
 
 export async function deactivatePlan(db: Db, actor: Actor, planId: string) {

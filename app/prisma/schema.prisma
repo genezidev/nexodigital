@@ -1396,3 +1396,30 @@ model MeetingTask {
   @@index([clientId, status, dueOn])
   @@map("meeting_tasks")
 }
+
+// Fase 4.5, lote C (migration 20261204100000): exclusao definitiva. O app NAO tem GRANT nestas tabelas: so as funcoes do banco.
+model PurgeMark {
+  txid BigInt @id
+
+  @@map("purge_marks")
+}
+
+model PurgeSnapshot {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind      String
+  entityId  String   @map("entity_id") @db.Uuid
+  actorId   String   @map("actor_id") @db.Uuid
+  data      Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("purge_snapshots")
+}
+
+model ReceiptCounter {
+  year    Int @id
+  lastSeq Int @map("last_seq")
+
+  @@map("receipt_counters")
+}
