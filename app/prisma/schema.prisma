@@ -615,6 +615,7 @@ model Script {
   contentId              String?      @map("content_id") @db.Uuid
   title                  String
   objective              String?
+  documentUrl            String?      @map("document_url")
   plannedDurationSeconds Int?         @map("planned_duration_seconds")
   assigneeId             String?      @map("assignee_id") @db.Uuid
   deadlineOn             DateTime?    @map("deadline_on") @db.Date

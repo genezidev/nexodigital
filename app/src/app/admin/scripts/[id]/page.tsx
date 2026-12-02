@@ -67,22 +67,7 @@ export default async function AdminScriptDetail({ params, searchParams }: { para
       mediaLinks: d.mediaLinks.filter((m) => m.recordingId === r.id).map((m) => ({ id: m.id, label: m.label, url: m.url, host: m.host, kind: m.kind, removable: d.flags.review })),
     };
   });
-  const defaults: ScriptDefaults = {
-    title: script.title,
-    objective: script.objective ?? "",
-    plannedDurationSeconds: script.plannedDurationSeconds === null ? "" : String(script.plannedDurationSeconds),
-    deadlineOn: script.deadlineOn ?? "",
-    location: script.location ?? "",
-    equipment: script.equipment ?? "",
-    audioNotes: script.audioNotes ?? "",
-    lightNotes: script.lightNotes ?? "",
-    framingNotes: script.framingNotes ?? "",
-    referenceLinks: Array.isArray(script.referenceLinks) ? (script.referenceLinks as string[]).join("\n") : "",
-    assigneeId: script.assigneeId ?? "",
-    contentId: script.contentId ?? "",
-    scenes: (script.scenes ?? []).map((s) => ({ dialogue: s.dialogue ?? "", action: s.action ?? "", durationSeconds: s.durationSeconds === null ? "" : String(s.durationSeconds) })),
-  };
-  if (defaults.scenes.length === 0) defaults.scenes.push({ dialogue: "", action: "", durationSeconds: "" });
+  const defaults: ScriptDefaults = { title: script.title, documentUrl: script.documentUrl ?? "" };
 
   return (
     <>
@@ -95,7 +80,7 @@ export default async function AdminScriptDetail({ params, searchParams }: { para
             <span>Cliente: {sel.name}</span>
           </span>
         }
-        actions={d.flags.write && editable ? <ScriptFormDialog key={script.updatedAt} clientId={sel.id} scriptId={script.id} defaults={defaults} assignees={d.assignees} contents={d.contents} /> : undefined}
+        actions={d.flags.write && editable ? <ScriptFormDialog key={script.updatedAt} clientId={sel.id} scriptId={script.id} defaults={defaults} /> : undefined}
       />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <Card>

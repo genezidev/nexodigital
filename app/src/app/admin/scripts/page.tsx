@@ -58,9 +58,9 @@ export default async function AdminScriptsPage({ searchParams }: { searchParams:
       </>
     );
   }
-  const { q, items, total, assignees, contents, canWrite } = data;
+  const { q, items, total, canWrite } = data;
   const filtered = !!(q.q || q.status);
-  const dialog = canWrite ? <ScriptFormDialog clientId={sel.id} assignees={assignees} contents={contents} /> : undefined;
+  const dialog = canWrite ? <ScriptFormDialog clientId={sel.id} /> : undefined;
   return (
     <>
       <PageHeader crumbs={crumbs} title="Roteiros" description={`Cliente: ${sel.name}`} actions={dialog} />

@@ -226,7 +226,8 @@ export function AppShell({ area, user, themePreference, nav, contextLabel, profi
 
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col gap-6 border-r border-sidebar-border bg-sidebar p-4 md:flex" aria-label="Navegação principal">
         <Brand />
-        <nav aria-label={area === "admin" ? "Administração" : "Portal"}>
+        {/* A lista rola sozinha quando nao cabe na altura da tela (antes os ultimos itens ficavam cortados). */}
+        <nav aria-label={area === "admin" ? "Administração" : "Portal"} className="-mr-2 min-h-0 flex-1 overflow-y-auto pr-2">
           <NavLinks items={nav} />
         </nav>
       </aside>
@@ -243,7 +244,7 @@ export function AppShell({ area, user, themePreference, nav, contextLabel, profi
               <SheetTitle className="sr-only">Menu de navegação</SheetTitle>
               <SheetDescription className="sr-only">Escolha uma página do sistema.</SheetDescription>
               <Brand />
-              <nav aria-label={area === "admin" ? "Administração" : "Portal"}>
+              <nav aria-label={area === "admin" ? "Administração" : "Portal"} className="min-h-0 flex-1 overflow-y-auto">
                 <NavLinks items={nav} onNavigate={() => setDrawerOpen(false)} />
               </nav>
             </SheetContent>

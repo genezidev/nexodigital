@@ -7,7 +7,9 @@ import { loginAdmin, loginAs, makePerson, PASSWORD } from "./helpers/fase2";
 // o dono ve esperado e observado em blocos separados; antes de compartilhar ele nao ve nada; acessibilidade.
 
 async function axe(page: Page, label: string) {
-  // Selos e botoes animam a cor por ~150 ms ao mudar; medir contraste no meio da animacao deu um falso alerta uma vez.
+  // Selos e botoes animam a cor por ~150 ms; medir o contraste no meio da animacao deu falso alerta (de novo com a maquina ocupada).
+  // Espera todas as animacoes e transicoes terminarem, em vez de um tempo fixo.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
   await page.waitForTimeout(400);
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`), label).toEqual([]);

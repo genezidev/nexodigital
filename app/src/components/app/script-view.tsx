@@ -9,6 +9,8 @@ import type { ReactNode } from "react";
 
 export interface ScriptData {
   title: string;
+  /** Link do documento do roteiro (Google Drive ou outro), escrito em outro lugar. */
+  documentUrl?: string | null;
   objective: string | null;
   plannedDurationSeconds: number | null;
   deadlineOn: string | null;
@@ -48,8 +50,25 @@ function Item({ label, children }: { label: string; children: ReactNode }) {
 /** Instrucoes e cenas do roteiro (mesma leitura para agencia e cliente: so campos do DTO de cada lado). */
 export function ScriptInstructions({ script, assigneeName }: { script: ScriptData; assigneeName?: string }) {
   const links = Array.isArray(script.referenceLinks) ? (script.referenceLinks as unknown[]).filter((l): l is string => typeof l === "string") : [];
+  // Roteiro simples (titulo + link): sem instrucoes nem cenas, so o link. Roteiros antigos, com detalhes, continuam mostrando tudo.
+  const hasDetails = Boolean(script.objective || script.deadlineOn || script.plannedDurationSeconds || script.location || script.equipment || script.audioNotes || script.lightNotes || script.framingNotes || links.length > 0 || (script.scenes?.length ?? 0) > 0);
+  const docBlock = script.documentUrl ? (
+    <div>
+      <h3 className="mb-2 text-base font-semibold">Roteiro</h3>
+      <ExternalLink href={script.documentUrl} label="Abrir o roteiro" />
+    </div>
+  ) : null;
+  if (!hasDetails) {
+    return (
+      <div className="flex flex-col gap-4">
+        {docBlock ?? <p className="text-sm text-muted-foreground">O link do roteiro ainda não foi informado.</p>}
+        {assigneeName ? <Item label="Responsável na equipe">{assigneeName}</Item> : null}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-6">
+      {docBlock}
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Item label="Objetivo">{script.objective ?? "N/D"}</Item>
         <Item label="Prazo da gravação">{formatDay(script.deadlineOn)}</Item>

@@ -138,18 +138,7 @@ export const commentForm = z.object({ body: reqText("o comentário", 2000), visi
 export const sceneForm = z.object({ dialogue: optText(4000), action: optText(4000), durationSeconds: optionalIntText("a duração", 0, 36000) });
 export const scriptForm = z.object({
   title: reqText("o título", 200),
-  objective: optText(2000),
-  plannedDurationSeconds: optionalIntText("a duração prevista", 0, 36000),
-  deadlineOn: optionalDay,
-  location: optText(300),
-  equipment: optText(1000),
-  audioNotes: optText(2000),
-  lightNotes: optText(2000),
-  framingNotes: optText(2000),
-  referenceLinks: z.string().max(6000),
-  assigneeId: z.string(),
-  contentId: z.string(),
-  scenes: z.array(sceneForm).max(100, "No máximo 100 cenas."),
+  documentUrl: z.string().trim().max(2048, "Link longo demais."),
 });
 
 export const recordingLinkForm = z.object({

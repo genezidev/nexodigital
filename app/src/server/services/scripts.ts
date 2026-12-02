@@ -8,6 +8,7 @@ import { checkScriptTransition, isScriptEditable } from "@/server/domain/script-
 import { ConflictError, DomainRuleError, NotFoundError } from "@/server/errors";
 import { getAsset, insertLink } from "@/server/repositories/assets";
 import { recordAudit } from "@/server/repositories/audit";
+import { requireHttpsLink } from "@/server/services/contracts";
 import { notify } from "@/server/services/notifications";
 import { getContent } from "@/server/repositories/contents";
 import { assertAssignable } from "@/server/services/contents";
@@ -28,8 +29,15 @@ import {
 
 // Roteiros, cenas e gravacoes. Cliente so ve a partir de ENVIADO; so a agencia escreve no roteiro.
 
-export async function createScript(db: Db, ctx: TenantContext, input: ScriptFields & { title: string }) {
+/** Link do documento do roteiro (Google Drive ou outro): so https; texto vazio vira "sem link". */
+function normalizeDocumentUrl<T extends { documentUrl?: string | null }>(data: T): T {
+  if (data.documentUrl === undefined || data.documentUrl === null) return data;
+  return { ...data, documentUrl: requireHttpsLink(data.documentUrl, "O link do roteiro") };
+}
+
+export async function createScript(db: Db, ctx: TenantContext, rawInput: ScriptFields & { title: string }) {
   assertCan(ctx, "script:write");
+  const input = normalizeDocumentUrl(rawInput);
   validateReferences(input.referenceLinks);
   return withTenant(db, ctx, async (s) => {
     if (input.contentId && !(await getContent(s, input.contentId))) throw new NotFoundError();
@@ -44,8 +52,9 @@ function validateReferences(links?: string[]) {
   for (const l of links ?? []) if (!validateHttpsLink(l).ok) throw new DomainRuleError("INVALID_LINK", "Referencia precisa ser um link HTTPS valido.");
 }
 
-export async function editScript(db: Db, ctx: TenantContext, scriptId: string, patch: ScriptFields, scenes?: { dialogue?: string; action?: string; durationSeconds?: number }[]) {
+export async function editScript(db: Db, ctx: TenantContext, scriptId: string, rawPatch: ScriptFields, scenes?: { dialogue?: string; action?: string; durationSeconds?: number }[]) {
   assertCan(ctx, "script:write");
+  const patch = normalizeDocumentUrl(rawPatch);
   validateReferences(patch.referenceLinks);
   return withTenant(db, ctx, async (s) => {
     const script = await getScript(s, scriptId);

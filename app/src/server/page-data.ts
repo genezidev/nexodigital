@@ -1,4 +1,5 @@
 import "server-only";
+import { cookies } from "next/headers";
 import { z } from "zod";
 import { resolveTenantContext, type TenantContext } from "@/server/authorization/context";
 import { can, isAgency } from "@/server/authorization/permissions";
@@ -11,7 +12,8 @@ import { getClientById } from "@/server/repositories/clients";
 import { getMyClients, requireClientPageActor, requireStaffPageActor } from "@/server/page-session";
 import { getCycleProgress } from "@/server/services/planning";
 import { isUuid, resolveAdminClientContext } from "@/server/services/access";
-import { listClientsForActor, loadClientDetail } from "@/server/services/clients";
+import { listClientsForActor } from "@/server/services/clients";
+import { listAssignableUsers } from "@/server/services/contents";
 import { pageCyclesFor, pageSubscriptionsFor } from "@/server/services/queries";
 
 // Escopo das telas da fase 2. DUAS portas, como nas rotas de API:
@@ -46,10 +48,20 @@ export async function loadAdminScope(params: SearchParams): Promise<AdminScope> 
   const db = getDb();
   const list = await listClientsForActor(db, actor, { page: 1, pageSize: 50 });
   const clients = list.items.map((c) => ({ id: c.id, name: c.name }));
-  const target = one(params, "client");
+  const explicit = one(params, "client");
+  // Sem ?client= na URL, vale o ultimo cliente escolhido (cookie de preferencia). O cookie so aponta um ALVO: se nao for mais valido
+  // (cliente apagado, acesso retirado), e ignorado em silencio e a tela pede a escolha; so o ?client= invalido da 404.
+  const remembered = explicit ? undefined : (await cookies()).get("nexo_client")?.value;
+  const target = explicit ?? (remembered && isUuid(remembered) ? remembered : undefined);
   if (!target) return { actor, isAdmin: actor.role === "ADMIN", clients, selected: null };
   if (!isUuid(target)) throw new NotFoundError();
-  const ctx = await resolveAdminClientContext(db, actor, target);
+  let ctx;
+  try {
+    ctx = await resolveAdminClientContext(db, actor, target);
+  } catch (error) {
+    if (!explicit && error instanceof NotFoundError) return { actor, isAdmin: actor.role === "ADMIN", clients, selected: null };
+    throw error;
+  }
   const client = await withTenant(db, ctx, (s) => getClientById(s, ctx.clientId));
   if (!client) throw new NotFoundError();
   const known = clients.some((c) => c.id === client.id);
@@ -94,8 +106,8 @@ export async function loadPortalScope(): Promise<PortalScope> {
 /** Equipe da agencia que pode ser responsavel pelas pecas deste cliente (ADMIN e STAFF atribuido). */
 export async function loadAssignees(ctx: TenantContext): Promise<{ id: string; name: string }[]> {
   if (!isAgency(ctx) || !can(ctx, "member:read")) return [];
-  const detail = await loadClientDetail(getDb(), ctx);
-  return detail.staff.filter((m) => m.status === "ACTIVE").map((m) => ({ id: m.userId, name: m.user.name }));
+  const users = await listAssignableUsers(getDb(), ctx);
+  return users.map((u) => ({ id: u.id, name: u.kind === "ADMIN" ? `${u.name} (administrador)` : u.name }));
 }
 
 /** Ciclos e assinaturas do cliente (agencia), com progresso de cada ciclo. */

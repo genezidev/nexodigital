@@ -11,7 +11,7 @@ import {
   classifyContentEdit,
   statusAfterVersionSent,
 } from "@/server/domain/content-state";
-import { ConflictError, DomainRuleError, NotFoundError } from "@/server/errors";
+import { ConflictError, DomainRuleError, ForbiddenError, NotFoundError } from "@/server/errors";
 import { recordAudit } from "@/server/repositories/audit";
 import { notify } from "@/server/services/notifications";
 import { countEvidence } from "@/server/repositories/assets";
@@ -80,7 +80,26 @@ export async function assertAssignable(s: Scoped, userId: string | null | undefi
     where: { id: userId, banned: false, OR: [{ role: "ADMIN" }, { role: "STAFF", memberships: { some: { clientId: s.ctx.clientId, role: "STAFF", status: "ACTIVE" } } }] },
     select: { id: true },
   });
-  if (!ok) throw new DomainRuleError("INVALID_ASSIGNEE", "O responsavel precisa ser alguem da equipe atribuida a este cliente.");
+  if (!ok) throw new DomainRuleError("INVALID_ASSIGNEE", "O responsavel precisa ser o administrador ou alguem da equipe atribuida a este cliente.");
+}
+
+/**
+ * Quem pode ser "responsavel" por peca ou roteiro deste cliente: o administrador (agencia de uma pessoa so) e o STAFF ATRIBUIDO ao
+ * cliente, ativos. E a mesma regra de `assertAssignable`, que continua sendo a barreira no servidor. A lista tem de bater com ela:
+ * antes so listava o STAFF, entao sem equipe atribuida o campo ficava vazio e ninguem conseguia ser responsavel.
+ */
+export async function listAssignableUsers(db: Db, ctx: TenantContext): Promise<{ id: string; name: string; kind: "ADMIN" | "STAFF" }[]> {
+  assertCan(ctx, "member:read");
+  // O dono do cliente tambem le a equipe DELE, mas esta lista e de nomes da agencia: so a agencia a recebe.
+  if (!isAgency(ctx)) throw new ForbiddenError();
+  return withTenant(db, ctx, async (s) => {
+    const users = await s.tx.user.findMany({
+      where: { banned: false, OR: [{ role: "ADMIN" }, { role: "STAFF", memberships: { some: { clientId: ctx.clientId, role: "STAFF", status: "ACTIVE" } } }] },
+      select: { id: true, name: true, role: true },
+      orderBy: { name: "asc" },
+    });
+    return users.map((u) => ({ id: u.id, name: u.name, kind: u.role === "ADMIN" ? ("ADMIN" as const) : ("STAFF" as const) }));
+  });
 }
 
 export async function createContent(db: Db, ctx: TenantContext, input: NewContentInput) {

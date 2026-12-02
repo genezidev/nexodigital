@@ -57,6 +57,11 @@ export default async function AdminMetricsPage({ searchParams }: { searchParams:
           </a>
         ) : null}
       </div>
+      {data.pendingPublish > 0 ? (
+        <p role="note" className="mb-6 rounded-xl border bg-card p-4 text-sm" data-testid="pending-publish-note">
+          <strong>{data.pendingPublish} número(s) ainda estão como rascunho:</strong> só você vê. O cliente só enxerga os números depois que você usar <em>Publicar para o cliente</em>.
+        </p>
+      ) : null}
       {accounts.length === 0 ? (
         <EmptyState icon={BarChart3} title="Nenhum canal cadastrado" description="Cadastre o canal do cliente (por exemplo, o Instagram) para registrar ou importar números." />
       ) : data.rows.length === 0 ? (

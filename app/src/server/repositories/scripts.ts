@@ -13,6 +13,7 @@ export interface ScriptFields {
   contentId?: string | null;
   title?: string;
   objective?: string | null;
+  documentUrl?: string | null;
   plannedDurationSeconds?: number | null;
   assigneeId?: string | null;
   deadlineOn?: Date | null;

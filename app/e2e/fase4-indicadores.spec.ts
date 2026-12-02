@@ -60,6 +60,7 @@ test.describe.serial("fase 4: indicadores", () => {
     await expect(page.getByText(/Importado: 2 novos/)).toBeVisible();
 
     await expect(page.getByRole("table").getByText("Rascunho").first()).toBeVisible();
+    await expect(page.getByTestId("pending-publish-note")).toContainText("ainda estão como rascunho"); // explica por que o cliente ainda nao ve
     await page.getByRole("button", { name: /Publicar para o cliente/ }).click();
     const pub = page.getByRole("dialog", { name: "Publicar indicadores" });
     await pub.getByLabel("Períodos que terminam a partir de").fill("2026-09-01");

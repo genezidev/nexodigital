@@ -254,6 +254,7 @@ const scriptShared = {
   id: z.string(),
   title: z.string(),
   objective: z.string().nullable(),
+  documentUrl: z.string().nullable(),
   plannedDurationSeconds: z.number().nullable(),
   deadlineOn: dayN,
   location: z.string().nullable(),

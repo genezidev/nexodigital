@@ -121,6 +121,7 @@ const scene = z.strictObject({ dialogue: optText(4000), action: optText(4000), d
 const checklistItem = z.strictObject({ text: reqText(300), done: z.boolean() });
 const scriptFields = {
   contentId: uuid.nullable().optional(),
+  documentUrl: z.string().trim().max(2048).nullable().optional(),
   objective: nullableText(2000),
   plannedDurationSeconds: z.number().int().min(0).max(36000).nullable().optional(),
   assigneeId: uuid.nullable().optional(),

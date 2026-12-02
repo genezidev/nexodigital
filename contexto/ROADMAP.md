@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 67% feito · 33% falta** (36 de 54 itens)
+**Andamento do projeto: 56% feito · 44% falta** (40 de 71 itens)
 
-`████████████████████░░░░░░░░░░` 67%
+`█████████████████░░░░░░░░░░░░░` 56%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -15,6 +15,7 @@
 | Fase 2.5: ajustes depois do teste do dono (2026-11-26) | 2/2 | `██████████` 100% |
 | Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27) | 5/5 | `██████████` 100% |
 | Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 8/10 | `████████░░` 80% |
+| Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 4/17 | `██░░░░░░░░` 24% |
 | Fase 5: segurança final, testes críticos, backups e acesso piloto | 0/7 | `░░░░░░░░░░` 0% |
 | Fase 6: integrações futuras (só depois de validadas) | 0/5 | `░░░░░░░░░░` 0% |
 
@@ -87,6 +88,35 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 - [ ] Lembretes restantes do agendador: aprovação parada, gravação pendente, reunião amanhã, ciclo perto do fim
 - [ ] Importar o CSV real do Instagram como linha de base do primeiro cliente (quando o arquivo existir)
 
+## Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento)
+
+Lote A, correções de uso (sem decisão pendente):
+- [x] Menu lateral com rolagem no admin e no portal (pronto, vai na próxima versão)
+- [x] Seletor de cliente com busca por nome, que abre o cliente ao escolher (sem botão "Abrir") e lembra o cliente ao trocar de aba e ao recarregar (pronto, vai na próxima versão)
+- [ ] Indicadores: confirmar com o dono se o problema acabou (o seletor sem "Abrir" e um aviso de "números em rascunho" já foram entregues; falta ele testar)
+- [x] Responsável do conteúdo funcionando: o administrador e a equipe atribuída aparecem na lista, com explicação na tela (pronto, vai na próxima versão)
+- [x] Roteiro simplificado: título e link do Google Drive (pronto, vai na próxima versão; 1 migration pequena)
+
+Lote B, menus:
+- [ ] Menu da agência reorganizado em grupos com submenus
+- [ ] Menu do portal do cliente reorganizado em grupos com submenus
+
+Lote C, exclusão e edição (mexe em dados; backup antes e confirmação forte):
+- [ ] Excluir cliente definitivamente, com tudo que está ligado a ele (confirmação digitando o nome)
+- [ ] Excluir plano definitivamente, com tudo que está ligado a ele
+- [ ] Editar plano
+- [ ] Duplicar plano
+- [ ] Excluir assinatura (além de pausar e encerrar)
+
+Lote D, suporte ao cliente:
+- [ ] Suporte ao acesso do cliente e da equipe dele: redefinir senha, enviar link por e-mail e entrar na área do cliente para ver o que ele vê (a senha atual não pode ser exibida: fica guardada embaralhada)
+- [ ] Cliente real em produção: limpar os dados de teste do cliente e liberar o acesso dele
+
+Lote E, recursos novos:
+- [ ] Aba "Meus posts" do cliente com prévia de cada postagem e link para o Instagram
+- [ ] Notificações agendadas pela agência para lembrar o cliente de tarefas
+- [ ] PWA: cartão para instalar o aplicativo, com o passo a passo para iPhone
+
 ## Fase 5: segurança final, testes críticos, backups e acesso piloto
 
 - [ ] Revisão independente de segurança final (adiada para o fim, por decisão do dono)
@@ -112,3 +142,4 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 - Cobrança "a vencer" no painel da agência
 - Painel da agência por consulta agregada se passar de 50 clientes
 - Participantes de reunião como contas, não só nomes
+- Pedido 14 da lista de 2026-12-01 chegou em branco: aguardando o dono

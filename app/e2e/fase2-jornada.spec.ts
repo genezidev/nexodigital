@@ -263,21 +263,20 @@ test.describe.serial("fase 2: jornada completa", () => {
     await expect(owner.getByRole("button", { name: "Aprovar versão 2" })).toBeVisible();
   });
 
-  test("P5: roteiro com cenas e PDF, gravação por upload, confirmação e regravação", async () => {
+  test("P5: roteiro com link do documento e PDF, gravação por upload, confirmação e regravação", async () => {
     await admin.goto(`/admin/scripts?client=${st.clientId}`);
     await expect(admin.getByText("Nenhum roteiro criado")).toBeVisible();
     await admin.getByRole("button", { name: "Novo roteiro" }).first().click();
     const d = admin.getByRole("dialog", { name: "Novo roteiro" });
     await d.getByLabel("Título").fill(scriptTitle);
-    await d.getByLabel("Prazo da gravação").fill(t.dayIso(28));
-    await d.getByLabel("Fala da cena 1").fill("Olá! Somos a Padaria Pão Quente.");
-    await d.getByLabel("Ação da cena 1", { exact: true }).fill("Plano médio sorrindo");
-    await d.getByRole("button", { name: "Adicionar cena" }).click();
-    await d.getByLabel("Fala da cena 2").fill("O pão sai quentinho toda manhã.");
+    await d.getByLabel(/Link do roteiro/).fill("http://inseguro.example/roteiro");
+    await d.getByRole("button", { name: "Criar roteiro" }).click();
+    await expect(d.getByText(/Link recusado.*https/)).toBeVisible(); // so https
+    await d.getByLabel(/Link do roteiro/).fill("https://drive.google.com/file/d/exemplo-roteiro/view");
     await d.getByRole("button", { name: "Criar roteiro" }).click();
     await expect(admin.getByRole("heading", { level: 1, name: scriptTitle })).toBeVisible();
     st.scriptId = admin.url().split("/admin/scripts/")[1].split("?")[0];
-    await expect(admin.getByText("Cena 2").first()).toBeVisible();
+    await expect(admin.getByRole("link", { name: /Abrir o roteiro/ })).toHaveAttribute("href", "https://drive.google.com/file/d/exemplo-roteiro/view");
 
     // Rascunho: o cliente nao ve (lista vazia).
     await owner.goto("/portal/scripts");
@@ -295,7 +294,7 @@ test.describe.serial("fase 2: jornada completa", () => {
     // Cliente: le as instrucoes, baixa o PDF (so como anexo) e envia a gravacao.
     await owner.goto("/portal/scripts");
     await owner.getByRole("link", { name: scriptTitle }).click();
-    await expect(owner.getByText("Plano médio sorrindo")).toBeVisible();
+    await expect(owner.getByRole("link", { name: /Abrir o roteiro/ })).toHaveAttribute("href", "https://drive.google.com/file/d/exemplo-roteiro/view");
     let name = "";
     // Repete o toque no botao ate a tela hidratar (antes disso o handler nao existe).
     await expect(async () => {

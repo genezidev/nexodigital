@@ -151,7 +151,7 @@ export function NewContentDialog({ clientId, cycles, assignees, defaultCycleId }
           Conta na cota mensal (Stories não contam por padrão)
         </label>
       </div>
-      <Field id="content-assignee" label="Responsável (opcional)">
+      <Field id="content-assignee" label="Responsável (opcional)" hint="Quem da agência cuida desta peça: você (administrador) e a equipe atribuída ao cliente. Quem for escolhido aparece como responsável nas listas.">
         <NativeSelect id="content-assignee" {...register("assigneeId")}>
           <option value="">Sem responsável</option>
           {assignees.map((a) => (
@@ -227,7 +227,7 @@ export function PlanningForm({
         <Field id="plan-pillar" label="Pilar" error={errors.pillar?.message}>
           <Input id="plan-pillar" autoComplete="off" {...register("pillar")} />
         </Field>
-        <Field id="plan-assignee" label="Responsável">
+        <Field id="plan-assignee" label="Responsável" hint="Você (administrador) ou a equipe atribuída ao cliente.">
           <NativeSelect id="plan-assignee" {...register("assigneeId")}>
             <option value="">Sem responsável</option>
             {assignees.map((a) => (
