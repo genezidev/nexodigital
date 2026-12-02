@@ -400,3 +400,13 @@ A revisao independente da fase 2 (somente leitura, nada foi executado pelo revis
 - **Prova:** verificacao completa (751 unitarios, 390 integracao, 236 HTTP, lint, tipos, build) e e2e: 101 passaram e 1 falhou por corrida do proprio teste (o PDF do roteiro era "visto" antes de terminar de anexar, e o envio ao cliente passava na frente); corrigido o teste e a jornada da fase 2 rodou duas vezes (20 de 20, incluindo os 4 que nao tinham rodado). E2E novos do lote B (3): grupos, teclado, memoria, papeis (dono x colaborador), gaveta no celular, axe claro e escuro. O Docker Desktop estava fechado no meio do trabalho e foi reaberto (caminho em `AppData\Local\Programs\DockerDesktop`).
 - **Sem prova:** o dono ainda nao viu os menus novos.
 - **Proximo:** lote C (excluir cliente, plano e assinatura; editar e duplicar plano), com backup e confirmacao digitando o nome.
+
+## Versao 0.7.1 preparada; publicacao autorizada (2026-12-02)
+
+- Lotes A e B da fase 4.5. Pacote `.deploy-tmp/nexo-app-0.7.1.tar.gz`, sha256 `4007a678cf9baade903627df91e40644966addcd5383fb79315381b394c9c1eb`, imagem `920530d17136`, nota `releases/0.7.1.md`. Varreduras limpas, imagem sem achados, teste de subida OK. Dono autorizou ("Publicar A e B"); guia em blocos separados em andamento. Volta: `NEXO_VERSION=0.7.0`.
+
+## 0.7.1 publicada em producao (2026-12-02)
+
+- O dono rodou os blocos na VPS: `sha256sum -c` OK; imagem `920530d17136`; backup `nexo-20261202-124159.dump` (380K, 61G livres); `migrate deploy` aplicou `20261203100000_fase45_roteiro_link`; `NEXO_VERSION=0.7.1` e `up -d app`: healthy, `/login` 200; `rodar-tarefa-nexo.sh daily` 200 com `errors: []`; logs de 10 minutos sem erro; https://nexo.genezi.com.br/login 200. Volta (nao usada): `NEXO_VERSION=0.7.0`.
+- **Sem prova:** o dono ainda nao conferiu no navegador os menus, o seletor de cliente, o responsavel, o roteiro com link e os indicadores (pedido 7).
+- **Proximo:** lote C (excluir cliente, plano e assinatura; editar e duplicar plano).

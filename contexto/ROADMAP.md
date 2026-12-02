@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 59% feito · 41% falta** (42 de 71 itens)
+**Andamento do projeto: 60% feito · 40% falta** (43 de 72 itens)
 
-`██████████████████░░░░░░░░░░░░` 59%
+`██████████████████░░░░░░░░░░░░` 60%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -15,7 +15,7 @@
 | Fase 2.5: ajustes depois do teste do dono (2026-11-26) | 2/2 | `██████████` 100% |
 | Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27) | 5/5 | `██████████` 100% |
 | Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 8/10 | `████████░░` 80% |
-| Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 6/17 | `████░░░░░░` 35% |
+| Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 7/18 | `████░░░░░░` 39% |
 | Fase 5: segurança final, testes críticos, backups e acesso piloto | 0/7 | `░░░░░░░░░░` 0% |
 | Fase 6: integrações futuras (só depois de validadas) | 0/5 | `░░░░░░░░░░` 0% |
 
@@ -56,7 +56,7 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 - [x] VPS: imagem Docker, compose, Nginx, segredos fora do Git, runbook
 - [x] HTTPS no ar em `nexo.genezi.com.br` e primeiro acesso do dono (2026-11-25)
 - [x] Backup diário do banco com restauração testada (2026-11-26)
-- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0 e 0.7.0
+- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0 e 0.7.1
 - [ ] Cópia do backup fora da VPS (decisão do dono: Cloudflare R2)
 - [ ] Cloudflare na frente (proxy) com HTTPS ponta a ponta
 - [ ] CSP com nonce (hoje a política é mais frouxa, anotada como B-3)
@@ -91,15 +91,16 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 ## Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento)
 
 Lote A, correções de uso (sem decisão pendente):
-- [x] Menu lateral com rolagem no admin e no portal (pronto, vai na próxima versão)
-- [x] Seletor de cliente com busca por nome, que abre o cliente ao escolher (sem botão "Abrir") e lembra o cliente ao trocar de aba e ao recarregar (pronto, vai na próxima versão)
+- [x] Menu lateral com rolagem no admin e no portal (em produção na 0.7.1)
+- [x] Seletor de cliente com busca por nome, que abre o cliente ao escolher (sem botão "Abrir") e lembra o cliente ao trocar de aba e ao recarregar (em produção na 0.7.1)
 - [ ] Indicadores: confirmar com o dono se o problema acabou (o seletor sem "Abrir" e um aviso de "números em rascunho" já foram entregues; falta ele testar)
-- [x] Responsável do conteúdo funcionando: o administrador e a equipe atribuída aparecem na lista, com explicação na tela (pronto, vai na próxima versão)
-- [x] Roteiro simplificado: título e link do Google Drive (pronto, vai na próxima versão; 1 migration pequena)
+- [x] Responsável do conteúdo funcionando: o administrador e a equipe atribuída aparecem na lista, com explicação na tela (em produção na 0.7.1)
+- [x] Roteiro simplificado: título e link do Google Drive (em produção na 0.7.1; 1 migration pequena)
 
 Lote B, menus:
-- [x] Menu da agência reorganizado em grupos com submenus (pronto, vai na próxima versão)
-- [x] Menu do portal do cliente reorganizado em grupos com submenus (pronto, vai na próxima versão)
+- [x] Menu da agência reorganizado em grupos com submenus (em produção na 0.7.1)
+- [x] Menu do portal do cliente reorganizado em grupos com submenus (em produção na 0.7.1)
+- [x] Publicar a 0.7.1 com os lotes A e B (2026-12-02; falta só o dono conferir as telas no navegador)
 
 Lote C, exclusão e edição (mexe em dados; backup antes e confirmação forte):
 - [ ] Excluir cliente definitivamente, com tudo que está ligado a ele (confirmação digitando o nome)
