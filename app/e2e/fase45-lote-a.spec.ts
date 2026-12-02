@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { addMemberRow, createClientRow, tag } from "./helpers/db";
 import { loginAdmin, loginAs, makePerson, PASSWORD } from "./helpers/fase2";
-
+import { openNavGroup } from "./helpers/ui";
 // Fase 4.5, lote A (ajustes pedidos pelo dono depois de testar a 0.7.0): menu lateral que rola, seletor de cliente com busca que abre
 // ao escolher e lembra o cliente ao trocar de aba e ao recarregar.
 
@@ -33,7 +33,7 @@ test.describe.serial("fase 4.5 lote A", () => {
 
   test("menu lateral da agencia e do cliente rola quando a tela e baixa: o ultimo item fica alcancavel", async ({ browser }) => {
     for (const who of ["admin", "owner"] as const) {
-      const { page, context } = who === "admin" ? await loginAdmin(browser, { width: 1280, height: 420 }) : await loginAs(browser, ownerEmail, PASSWORD, { width: 1280, height: 420 });
+      const { page, context } = who === "admin" ? await loginAdmin(browser, { width: 1280, height: 320 }) : await loginAs(browser, ownerEmail, PASSWORD, { width: 1280, height: 320 });
       const nav = page.getByRole("navigation", { name: who === "admin" ? "Administração" : "Portal" }).first();
       const info = await nav.evaluate((el) => ({ scrolls: el.scrollHeight > el.clientHeight, overflowY: getComputedStyle(el).overflowY }));
       expect(info, who).toEqual({ scrolls: true, overflowY: "auto" });
@@ -64,6 +64,7 @@ test.describe.serial("fase 4.5 lote A", () => {
     await expect(page.getByText(clientName).first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Nova reunião" })).toBeVisible();
     // trocar de aba pelo menu: o cliente continua escolhido
+    await openNavGroup(page, "Resultados");
     await page.getByRole("link", { name: "Melhorias", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Melhorias" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Nova melhoria" })).toBeVisible();

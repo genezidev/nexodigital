@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { addMemberRow, createClientRow, createUserRow, E2E_PASSWORD, tag } from "./helpers/db";
 import { apiCall, loginAs, newPage } from "./helpers/fase2";
-
+import { openNavGroup } from "./helpers/ui";
 // D-0026 / R-24 pela interface real: o dono convida um colaborador, a pessoa aceita o convite e entra, nao ve "Equipe",
 // e o dono ajusta a permissao de aprovar e desativa/reativa. O colaborador nunca alcanca a tela nem a API.
 
@@ -52,6 +52,7 @@ async function activate(browser: Browser, link: string): Promise<Page> {
 test.describe.serial("o dono convida a equipe", () => {
   test("o dono ve o menu Equipe e a tela com ele mesmo; estados e acessibilidade", async () => {
     await owner.goto("/portal");
+    await openNavGroup(owner, "Minha conta");
     await expect(owner.getByRole("link", { name: "Equipe" }).first()).toBeVisible();
     await owner.getByRole("link", { name: "Equipe" }).first().click();
     await expect(owner.getByRole("heading", { level: 1, name: "Equipe" })).toBeVisible();

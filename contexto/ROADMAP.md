@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 56% feito · 44% falta** (40 de 71 itens)
+**Andamento do projeto: 59% feito · 41% falta** (42 de 71 itens)
 
-`█████████████████░░░░░░░░░░░░░` 56%
+`██████████████████░░░░░░░░░░░░` 59%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -15,7 +15,7 @@
 | Fase 2.5: ajustes depois do teste do dono (2026-11-26) | 2/2 | `██████████` 100% |
 | Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27) | 5/5 | `██████████` 100% |
 | Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 8/10 | `████████░░` 80% |
-| Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 4/17 | `██░░░░░░░░` 24% |
+| Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 6/17 | `████░░░░░░` 35% |
 | Fase 5: segurança final, testes críticos, backups e acesso piloto | 0/7 | `░░░░░░░░░░` 0% |
 | Fase 6: integrações futuras (só depois de validadas) | 0/5 | `░░░░░░░░░░` 0% |
 
@@ -98,8 +98,8 @@ Lote A, correções de uso (sem decisão pendente):
 - [x] Roteiro simplificado: título e link do Google Drive (pronto, vai na próxima versão; 1 migration pequena)
 
 Lote B, menus:
-- [ ] Menu da agência reorganizado em grupos com submenus
-- [ ] Menu do portal do cliente reorganizado em grupos com submenus
+- [x] Menu da agência reorganizado em grupos com submenus (pronto, vai na próxima versão)
+- [x] Menu do portal do cliente reorganizado em grupos com submenus (pronto, vai na próxima versão)
 
 Lote C, exclusão e edição (mexe em dados; backup antes e confirmação forte):
 - [ ] Excluir cliente definitivamente, com tudo que está ligado a ele (confirmação digitando o nome)

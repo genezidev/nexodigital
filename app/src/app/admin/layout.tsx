@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
-import { AppShell, type NavItem } from "@/components/app/shell";
+import { AppShell, type NavEntry, type NavItem } from "@/components/app/shell";
 import { loadInitialNotifications } from "@/server/page-notifications";
 import { AccessDenied } from "@/components/app/states";
 import { ROLE_LABEL } from "@/lib/schemas";
@@ -20,22 +20,56 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       </main>
     );
   }
-  const nav: NavItem[] = [
+  const isAdmin = actor.role === "ADMIN";
+  const adminOnly = (items: NavItem[]): NavItem[] => (isAdmin ? items : []);
+  // Menu em grupos (fase 4.5, lote B). Grupo vazio some sozinho (ex.: Financeiro e Sistema para a equipe).
+  const nav: NavEntry[] = [
     { href: "/admin", label: "Painel", icon: "dashboard", exact: true },
-    { href: "/admin/clients", label: "Clientes", icon: "clients" },
-    { href: "/admin/plans", label: "Planos", icon: "plans" },
-    { href: "/admin/subscriptions", label: "Assinaturas e ciclos", icon: "subscriptions" },
-    { href: "/admin/calendar", label: "Calendário", icon: "calendar" },
-    { href: "/admin/contents", label: "Conteúdos", icon: "contents" },
-    { href: "/admin/scripts", label: "Roteiros", icon: "scripts" },
-    ...(actor.role === "ADMIN" ? [{ href: "/admin/finance", label: "Financeiro", icon: "finance" } satisfies NavItem, { href: "/admin/contracts", label: "Contratos", icon: "contracts" } satisfies NavItem] : []),
-    { href: "/admin/metrics", label: "Indicadores", icon: "metrics" },
-    { href: "/admin/improvements", label: "Melhorias", icon: "improvements" },
+    {
+      label: "Clientes e planos",
+      icon: "clients",
+      items: [
+        { href: "/admin/clients", label: "Clientes", icon: "clients" },
+        { href: "/admin/plans", label: "Planos", icon: "plans" },
+        { href: "/admin/subscriptions", label: "Assinaturas e ciclos", icon: "subscriptions" },
+      ],
+    },
+    {
+      label: "Produção",
+      icon: "contents",
+      items: [
+        { href: "/admin/calendar", label: "Calendário", icon: "calendar" },
+        { href: "/admin/contents", label: "Conteúdos", icon: "contents" },
+        { href: "/admin/scripts", label: "Roteiros", icon: "scripts" },
+      ],
+    },
+    {
+      label: "Resultados",
+      icon: "metrics",
+      items: [
+        { href: "/admin/metrics", label: "Indicadores", icon: "metrics" },
+        { href: "/admin/reports", label: "Relatórios", icon: "reports" },
+        { href: "/admin/links", label: "Central de links", icon: "links" },
+        { href: "/admin/improvements", label: "Melhorias", icon: "improvements" },
+      ],
+    },
     { href: "/admin/meetings", label: "Reuniões", icon: "meetings" },
-    { href: "/admin/links", label: "Central de links", icon: "links" },
-    { href: "/admin/reports", label: "Relatórios", icon: "reports" },
-    ...(actor.role === "ADMIN" ? [{ href: "/admin/audit", label: "Auditoria", icon: "audit" } satisfies NavItem] : []),
-    ...(actor.role === "ADMIN" ? [{ href: "/admin/settings", label: "Configurações", icon: "settings" } satisfies NavItem] : []),
+    {
+      label: "Financeiro",
+      icon: "finance",
+      items: adminOnly([
+        { href: "/admin/finance", label: "Cobranças", icon: "finance" },
+        { href: "/admin/contracts", label: "Contratos", icon: "contracts" },
+      ]),
+    },
+    {
+      label: "Sistema",
+      icon: "settings",
+      items: adminOnly([
+        { href: "/admin/audit", label: "Auditoria", icon: "audit" },
+        { href: "/admin/settings", label: "Configurações", icon: "settings" },
+      ]),
+    },
     { href: "/admin/profile", label: "Perfil", icon: "profile" },
   ];
   return (

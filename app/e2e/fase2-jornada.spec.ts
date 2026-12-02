@@ -284,7 +284,10 @@ test.describe.serial("fase 2: jornada completa", () => {
 
     await chooseFile(admin, "PDF do roteiro", { name: "roteiro.pdf", mimeType: "application/pdf", buffer: pdf() });
     await admin.getByRole("button", { name: "Enviar e anexar o PDF" }).click();
-    await expect(admin.getByText("roteiro.pdf").first()).toBeVisible();
+    // Espera o fim do envio E do anexo (o aviso so aparece depois de `attachAsset`): o nome do arquivo aparece ja na escolha, e enviar o
+    // roteiro antes de o anexo existir deixava o cliente sem o PDF (corrida vista em rodada completa).
+    await expect(admin.getByText("Arquivo enviado.").last()).toBeVisible();
+    await expect(admin.getByRole("button", { name: "Baixar roteiro.pdf" })).toBeVisible();
     await admin.getByRole("button", { name: "Enviar ao cliente" }).click();
     await confirmDialog(admin, "Enviar o roteiro ao cliente?", "Enviar ao cliente");
     await expect(admin.getByText("Roteiro enviado ao cliente.")).toBeVisible();

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { addMemberRow, createClientRow, tag } from "./helpers/db";
 import { apiOk, loginAdmin, loginAs, makePerson, newPage, PASSWORD, today } from "./helpers/fase2";
-
+import { openNavGroup } from "./helpers/ui";
 // Financeiro, contratos e relatorios no navegador (spec 0004): jornada da agencia (cobranca, pagamento pela tela,
 // estorno), o dono ve saldo, boleto, PIX e recibo, o colaborador nao ve dinheiro, acesso negado para quem nao pode e
 // acessibilidade (axe) das telas novas em claro, escuro e celular.
@@ -92,6 +92,7 @@ test.describe.serial("fase 3: financeiro, contratos e relatorios", () => {
   test("dono: ve saldo, boleto, PIX com QR e recibo; colaborador nao ve o menu nem a pagina", async ({ browser }) => {
     const owner = await loginAs(browser, ownerEmail, PASSWORD);
     const p = owner.page;
+    await openNavGroup(p, "Minha conta");
     await expect(p.getByRole("link", { name: "Financeiro" })).toBeVisible();
     await p.goto("/portal/finance");
     await expect(p.getByText("Mensalidade de teste e2e")).toBeVisible();

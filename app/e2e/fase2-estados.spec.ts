@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { addMemberRow, createClientRow, tag } from "./helpers/db";
 import { loginAdmin, loginAs, makePerson, PASSWORD } from "./helpers/fase2";
-
+import { openNavGroup } from "./helpers/ui";
 // Estados obrigatorios das telas da fase 2: vazio, erro, acesso negado, nao encontrado, carregando (esqueleto),
 // confirmacao de acao destrutiva, teclado e troca de cliente sem estado antigo.
 
@@ -116,6 +116,8 @@ test.describe("fase 2: estados", () => {
       return r.url().includes("/portal/plan") && Boolean(h["next-router-prefetch"] || h["next-router-segment-prefetch"]) && r.ok();
     });
     await page.goto("/portal");
+    // "Meu plano" fica dentro do grupo "Minha conta": o Next so pre-carrega o link quando ele aparece.
+    await openNavGroup(page, "Minha conta");
     await prefetched;
     await page.route("**/portal/plan*", async (route) => {
       const h = route.request().headers();

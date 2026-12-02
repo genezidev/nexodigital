@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { E2E_PASSWORD, addMemberRow, createClientRow, createUserRow, tag, withDb } from "./helpers/db";
-import { ADMIN_EMAIL, expectNoHorizontalScroll, loginViaUi, seedPassword } from "./helpers/ui";
+import { ADMIN_EMAIL, expectNoHorizontalScroll, loginViaUi, seedPassword, openNavGroup } from "./helpers/ui";
 
 // Estados da interface (vazio, erro, carregando, acesso negado, nao encontrado), confirmacao de acoes
 // destrutivas, teclado e troca de contexto para quem participa de mais de um cliente (P4 e P5).
@@ -74,6 +74,7 @@ test.describe("estados e acoes do admin", () => {
       if (h["rsc"] === "1" && !h["next-router-prefetch"]) await new Promise((r) => setTimeout(r, 2500));
       await route.continue();
     });
+    await openNavGroup(page, "Sistema");
     await page.getByRole("link", { name: "Auditoria" }).first().click();
     await expect(page.getByRole("status").filter({ hasText: "Carregando" }).first()).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: "Auditoria" })).toBeVisible();
@@ -216,12 +217,14 @@ test.describe("acesso negado e teclado", () => {
     await expect(page.getByRole("navigation", { name: "Administração" })).toHaveCount(0); // sidebar fixa so no desktop
     await page.getByRole("button", { name: "Abrir menu de navegação" }).click();
     const nav = page.getByRole("dialog", { name: "Menu de navegação" });
-    await expect(nav.getByRole("link", { name: "Clientes" })).toBeVisible();
+    await openNavGroup(nav, "Clientes e planos");
+    await expect(nav.getByRole("link", { name: "Clientes", exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(nav).toBeHidden();
     await page.goto("/admin/clients");
     await expectNoHorizontalScroll(page);
     await page.getByRole("button", { name: "Abrir menu de navegação" }).click();
+    await openNavGroup(page.getByRole("dialog", { name: "Menu de navegação" }), "Sistema");
     await page.getByRole("dialog", { name: "Menu de navegação" }).getByRole("link", { name: "Auditoria" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Auditoria" })).toBeVisible();
     await expectNoHorizontalScroll(page);

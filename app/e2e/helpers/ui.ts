@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 export const ADMIN_EMAIL = "admin@nexo-demo.test"; // usuario ficticio do seed
 export const seedPassword = (): string => {
@@ -29,4 +29,12 @@ export async function logoutViaUi(page: Page, name: string) {
 export async function expectNoHorizontalScroll(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow, "a pagina rolou na horizontal").toBeLessThanOrEqual(0);
+}
+
+/** Abre um grupo do menu lateral (ou da gaveta) se estiver fechado. */
+export async function openNavGroup(scope: Page | Locator, name: string) {
+  const group = scope.getByRole("button", { name, exact: true }).first();
+  await expect(group).toBeVisible();
+  if ((await group.getAttribute("aria-expanded")) === "false") await group.click();
+  await expect(group).toHaveAttribute("aria-expanded", "true");
 }

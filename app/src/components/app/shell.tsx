@@ -6,6 +6,7 @@ import { Sparkles, Link2, BarChart3,
   CalendarClock,
   CalendarDays,
   Clapperboard,
+  ChevronDown,
   ClipboardCheck,
   FileText,
   FileBarChart,
@@ -25,7 +26,7 @@ import { Sparkles, Link2, BarChart3,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, useEffect, useId } from "react";
 import { toast } from "sonner";
 import { BrandMark } from "@/components/app/brand";
 import { NotificationBell } from "@/components/app/notification-bell";
@@ -77,11 +78,21 @@ export interface NavItem {
   exact?: boolean;
 }
 
+/** Grupo que abre e fecha com os submenus dentro. Grupo com um item so aparece como item comum; vazio nao aparece. */
+export interface NavGroup {
+  label: string;
+  icon: keyof typeof ICONS;
+  items: NavItem[];
+}
+
+export type NavEntry = NavItem | NavGroup;
+const isGroup = (e: NavEntry): e is NavGroup => "items" in e;
+
 export interface ShellProps {
   area: "admin" | "portal";
   user: { name: string; email: string; roleLabel: string };
   themePreference: ThemeChoice;
-  nav: NavItem[];
+  nav: NavEntry[];
   contextLabel: string;
   profileHref: string;
   /** Portal: clientes que a pessoa pode escolher. O servidor reconfere a escolha. */
@@ -100,31 +111,91 @@ function Brand() {
   );
 }
 
-function NavLinks({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
+const isActiveItem = (pathname: string, item: NavItem) => (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`));
+
+const rowClass = (active: boolean) =>
+  cn(
+    "flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-primary",
+    active ? "bg-sidebar-accent text-sidebar-foreground" : "text-sidebar-muted hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+  );
+
+function NavLink({ item, nested, onNavigate }: { item: NavItem; nested?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
+  const Icon = ICONS[item.icon];
+  const active = isActiveItem(pathname, item);
+  return (
+    <Link href={item.href} aria-current={active ? "page" : undefined} onClick={onNavigate} className={cn(rowClass(active), nested && "pl-10")}>
+      <Icon className={cn(nested ? "size-4" : "size-5", active && "text-sidebar-primary")} aria-hidden="true" />
+      {item.label}
+    </Link>
+  );
+}
+
+const NAV_STORE = "nexo.menu";
+const readOpenGroups = (): Record<string, boolean> => {
+  try {
+    return JSON.parse(window.localStorage.getItem(NAV_STORE) ?? "{}") as Record<string, boolean>;
+  } catch {
+    return {};
+  }
+};
+
+function NavGroupEntry({ group, onNavigate }: { group: NavGroup; onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const panelId = useId();
+  const Icon = ICONS[group.icon];
+  const containsActive = group.items.some((i) => isActiveItem(pathname, i));
+  // `null` = a pessoa ainda nao mexeu: o grupo da tela atual fica aberto. A escolha dela e lembrada neste navegador.
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  useEffect(() => {
+    const saved = readOpenGroups()[group.label];
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- le a preferencia do navegador so depois de montar (no servidor ela nao existe)
+    if (typeof saved === "boolean") setChosen(saved);
+  }, [group.label]);
+  // Entrar numa tela de um grupo fechado reabre o grupo, para a pessoa ver onde esta.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    if (containsActive) setChosen(true);
+  }
+  const open = chosen ?? containsActive;
+  function toggle() {
+    setChosen(!open);
+    try {
+      window.localStorage.setItem(NAV_STORE, JSON.stringify({ ...readOpenGroups(), [group.label]: !open }));
+    } catch {
+      // sem armazenamento o menu continua funcionando, so nao lembra
+    }
+  }
+  return (
+    <>
+      <button type="button" aria-expanded={open} aria-controls={panelId} onClick={toggle} className={cn(rowClass(false), containsActive && "text-sidebar-foreground")}>
+        <Icon className={cn("size-5", containsActive && "text-sidebar-primary")} aria-hidden="true" />
+        <span className="flex-1 text-left">{group.label}</span>
+        <ChevronDown aria-hidden="true" className={cn("size-4 transition-transform", open && "rotate-180")} />
+      </button>
+      <ul id={panelId} hidden={!open} className="mt-1 flex flex-col gap-1">
+        {group.items.map((item) => (
+          <li key={item.href}>
+            <NavLink item={item} nested onNavigate={onNavigate} />
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function NavLinks({ items, onNavigate }: { items: NavEntry[]; onNavigate?: () => void }) {
+  // Grupo vazio some; grupo com um item so vira item comum (ex.: "Minha conta" do colaborador, so com "Meu plano").
+  const entries = items.flatMap((e): NavEntry[] => (!isGroup(e) ? [e] : e.items.length === 0 ? [] : e.items.length === 1 ? [e.items[0]] : [e]));
   return (
     <ul className="flex flex-col gap-1">
-      {items.map((item) => {
-        const Icon = ICONS[item.icon];
-        const active = item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
-        return (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              onClick={onNavigate}
-              className={cn(
-                "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-primary",
-                active ? "bg-sidebar-accent text-sidebar-foreground" : "text-sidebar-muted hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
-              )}
-            >
-              <Icon className={cn("size-5", active && "text-sidebar-primary")} aria-hidden="true" />
-              {item.label}
-            </Link>
-          </li>
-        );
-      })}
+      {entries.map((entry) => (
+        <li key={isGroup(entry) ? entry.label : entry.href}>
+          {isGroup(entry) ? <NavGroupEntry group={entry} onNavigate={onNavigate} /> : <NavLink item={entry} onNavigate={onNavigate} />}
+        </li>
+      ))}
     </ul>
   );
 }
