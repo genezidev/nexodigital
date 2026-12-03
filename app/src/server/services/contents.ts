@@ -11,6 +11,7 @@ import {
   classifyContentEdit,
   statusAfterVersionSent,
 } from "@/server/domain/content-state";
+import { INSTAGRAM_DOMAINS, validateHttpsLink } from "@/server/domain/external-link";
 import { ConflictError, DomainRuleError, ForbiddenError, NotFoundError } from "@/server/errors";
 import { recordAudit } from "@/server/repositories/audit";
 import { notify } from "@/server/services/notifications";
@@ -24,6 +25,8 @@ import {
   insertApproval,
   insertComment,
   insertContent,
+  insertRegisteredPost,
+  hasPublicationUrl,
   insertVersion,
   lastVersionNumber,
   listApprovals,
@@ -117,6 +120,32 @@ export async function createContent(db: Db, ctx: TenantContext, input: NewConten
     const row = await insertContent(s, { ...input, channel: input.channel ?? "INSTAGRAM", countsTowardQuota: counts });
     await recordAudit(s, { action: "content.created", entityType: "content", entityId: row.id, diff: { format: row.format, countsTowardQuota: counts, plannedOn: iso(row.plannedOn) } });
     return row;
+  });
+}
+
+/**
+ * Registra o que ja estava publicado (posts anteriores ao portal, spec 0007). Nao imita o fluxo: nasce publicada, marcada como
+ * registro, sem versao, sem aprovacao, fora da cota e sem aviso ao cliente.
+ */
+export async function registerPublishedPost(db: Db, ctx: TenantContext, input: { cycleId: string; title: string; publicationUrl: string; publishedOn: string; format: ContentFormat; channel: Channel }, now: Date = new Date()) {
+  assertCan(ctx, "content:write");
+  const link = validateHttpsLink(input.publicationUrl, input.channel === "INSTAGRAM" ? { allowedDomains: INSTAGRAM_DOMAINS } : {});
+  if (!link.ok) throw new DomainRuleError("PUBLICATION_URL_INVALID", "O link precisa ser https válido (Instagram: instagram.com).");
+  // Meio-dia UTC: o dia informado nao muda em nenhum fuso do Brasil. Um dia de folga cobre fusos a frente do UTC.
+  const day = new Date(`${input.publishedOn}T00:00:00Z`);
+  const publishedAt = new Date(`${input.publishedOn}T12:00:00Z`);
+  if (day.getTime() > now.getTime() + 86_400_000) throw new DomainRuleError("FUTURE_PUBLICATION", "A data da publicação não pode ser no futuro.");
+  if (day.getUTCFullYear() < 2015) throw new DomainRuleError("PUBLICATION_TOO_OLD", "Use uma data a partir de 2015.");
+  return withTenant(db, ctx, async (s) => {
+    const cycle = await getCycle(s, input.cycleId);
+    if (!cycle) throw new NotFoundError();
+    if (cycle.status !== "ABERTO") throw new DomainRuleError("CYCLE_CLOSED", "Ciclo encerrado nao recebe conteudo novo.");
+    // trava por cliente: dois cliques nao registram o mesmo link duas vezes
+    await s.tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`post:${ctx.clientId}`}, 0))`;
+    if (await hasPublicationUrl(s, link.href)) throw new DomainRuleError("POST_ALREADY_REGISTERED", "Este link já está registrado neste cliente.");
+    const row = await insertRegisteredPost(s, { cycleId: cycle.id, title: input.title.trim(), format: input.format, channel: input.channel, plannedOn: day, publishedAt, publicationUrl: link.href });
+    await recordAudit(s, { action: "content.post_registered", entityType: "content", entityId: row.id, diff: { format: row.format, publishedOn: input.publishedOn } });
+    return { id: row.id };
   });
 }
 

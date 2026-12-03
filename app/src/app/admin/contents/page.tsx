@@ -8,6 +8,7 @@ import { Pagination } from "@/components/app/pagination";
 import { EmptyState } from "@/components/app/states";
 import { ContentStatusBadge, OverdueBadge, VisibilityBadge } from "@/components/app/status-badges";
 import { NewContentDialog } from "@/components/fase2/content-forms";
+import { RegisterPostDialog } from "@/components/fase4/register-post-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -72,7 +73,14 @@ export default async function AdminContentsPage({ searchParams }: { searchParams
         crumbs={crumbs}
         title="Conteúdos"
         description={`Cliente: ${sel.name}`}
-        actions={canWrite ? <NewContentDialog clientId={sel.id} cycles={cycleOptions} assignees={assignees} /> : undefined}
+        actions={
+          canWrite ? (
+            <>
+              <RegisterPostDialog clientId={sel.id} cycles={cycleOptions} today={today} />
+              <NewContentDialog clientId={sel.id} cycles={cycleOptions} assignees={assignees} />
+            </>
+          ) : undefined
+        }
       />
       <ClientScopeBar action="/admin/contents" clients={scope.clients} selectedId={sel.id} />
       <FilterForm action="/admin/contents" clientId={sel.id}>

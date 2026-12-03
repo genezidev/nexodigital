@@ -517,6 +517,8 @@ model Content {
   visibility              Visibility    @default(INTERNO)
   countsTowardQuota       Boolean       @default(true) @map("counts_toward_quota")
   isBonus                 Boolean       @default(false) @map("is_bonus")
+  // Spec 0007: publicada fora do fluxo do portal, sem versao nem aprovacao (a marca nao muda).
+  registeredPublished     Boolean       @default(false) @map("registered_published")
   currentVersionId        String?       @map("current_version_id") @db.Uuid
   internalNotes           String?       @map("internal_notes")
   cancelReason            String?       @map("cancel_reason")

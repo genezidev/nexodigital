@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles, Link2, BarChart3, BellRing,
+import { Sparkles, Link2, BarChart3, Images, BellRing,
   BadgeCheck,
   Building2,
   CalendarClock,
@@ -69,6 +69,7 @@ const ICONS = {
   improvements: Sparkles,
   meetings: CalendarClock,
   reminders: BellRing,
+  posts: Images,
   settings: Settings,
 } satisfies Record<string, LucideIcon>;
 

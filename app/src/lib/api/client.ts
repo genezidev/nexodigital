@@ -55,6 +55,9 @@ const KNOWN: Record<string, string> = {
   SUPPORT_REFUSED: "Não foi possível abrir o acesso de suporte.",
   NOT_IN_SUPPORT: "Não há acesso de suporte aberto.",
   // Lembretes e notificacoes no aparelho (spec 0006)
+  FUTURE_PUBLICATION: "A data da publicação não pode ser no futuro.",
+  PUBLICATION_TOO_OLD: "Use uma data a partir de 2015.",
+  POST_ALREADY_REGISTERED: "Este link já está registrado neste cliente.",
   PAST_TIME: "Escolha uma data e hora no futuro.",
   TOO_FAR: "Agende para no máximo um ano à frente.",
   INVALID_TIME: "Informe uma data e uma hora válidas.",
@@ -449,6 +452,8 @@ export const api = {
   addMeetingDecision: (clientId: string, id: string, text: string) => call("POST", `/api/admin/clients/${enc(clientId)}/meetings/${enc(id)}/decisions`, z.object({ id: z.string() }), { text }),
   addMeetingTask: (clientId: string, id: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/meetings/${enc(id)}/tasks`, z.object({ id: z.string() }), input),
   updateMeetingTask: (clientId: string, id: string, taskId: string, input: Record<string, unknown>) => call("PATCH", `/api/admin/clients/${enc(clientId)}/meetings/${enc(id)}/tasks/${enc(taskId)}`, z.object({ ok: z.literal(true) }), input),
+  // publicacao anterior ao portal (spec 0007): so a agencia
+  registerPublishedPost: (clientId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/published-posts`, z.object({ id: z.string() }), input),
   // lembretes (spec 0006): so a agencia; push: o aparelho da propria pessoa
   createReminder: (clientId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/reminders`, z.object({ id: z.string() }), input),
   cancelReminder: (clientId: string, id: string) => call("POST", `/api/admin/clients/${enc(clientId)}/reminders/${enc(id)}/cancel`, z.object({ ok: z.literal(true) }), {}),

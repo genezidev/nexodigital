@@ -109,6 +109,7 @@ export default async function AdminContentDetail({ params, searchParams }: { par
             <VisibilityBadge visibility={content.visibility} />
             {!content.countsTowardQuota ? <Badge variant="outline">Fora da cota</Badge> : null}
             {content.isBonus ? <Badge variant="outline">Bônus</Badge> : null}
+            {content.registeredPublished ? <Badge variant="outline">Registrada sem aprovação no portal</Badge> : null}
             <span>Cliente: {sel.name}</span>
           </span>
         }

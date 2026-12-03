@@ -87,7 +87,7 @@ export default async function PortalContentDetail({ params, searchParams }: { pa
         <Card id="decisao">
           <CardHeader>
             <CardTitle>{shown ? `Prévia da versão ${shown.number}` : "Prévia"}</CardTitle>
-            <CardDescription>{shown?.sentAt ? `Enviada pela agência em ${formatDateTime(shown.sentAt, tz)}.` : "A agência ainda não enviou uma versão para você."}</CardDescription>
+            <CardDescription>{shown?.sentAt ? `Enviada pela agência em ${formatDateTime(shown.sentAt, tz)}.` : content.registeredPublished ? "Publicação registrada pela agência depois de feita: não passou por aprovação no portal." : "A agência ainda não enviou uma versão para você."}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-5">
             {outdated && current ? (

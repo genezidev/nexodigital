@@ -1,6 +1,6 @@
 # Notificações agendadas com push (fase 4.5, lote E, parte 2)
 
-Estado: implementada em 2026-12-02; ainda não publicada. Prova e limites em `contexto/HANDOFF.md`.
+Estado: implementada em 2026-12-02; em produção na 0.10.0 desde 2026-12-03. Prova e limites em `contexto/HANDOFF.md`.
 
 Origem: pedido do dono de 2026-12-01 ("notificações agendadas pela agência para lembrar o cliente de tarefas", "já com push no celular"). Início autorizado em 2026-12-02 ("Sim, começar").
 

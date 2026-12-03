@@ -477,3 +477,18 @@ A revisao independente da fase 2 (somente leitura, nada foi executado pelo revis
 - Sem prova: push real num celular; instalacao num iPhone e Android; revisao independente de seguranca (acrescentar push e endereco de destino).
 - Na publicacao: backup, migration, `gerar-vapid.sh nexo-app:<versao>` na VPS antes de recriar o app, cron do `drain` ja roda a cada 5 minutos.
 - Verificacao completa (`verificar.py`, 2026-12-02/03): dados ficticios, lint, tipos, unitarios 761, integracao 413, build, HTTP 252 de 252; e2e 114 passaram, 1 falhou (`fase4-reunioes`: axe mediu o selo "Compartilhada" no meio da transicao de cor) e 2 do mesmo arquivo nao rodaram. Teste corrigido (espera o selo antes do axe) e o arquivo passou 3 de 3, tres vezes. A rodada inteira de e2e nao foi repetida depois da correcao.
+
+## 0.10.0 publicada em producao (2026-12-03)
+
+- Commit e49e52f, imagem `1fe4346f2c4d`. O dono rodou os blocos: sha256 OK, backup `nexo-20261203-085103.dump`, migration `20261206100000_fase45_lembretes_push`, `deploy/gerar-vapid.sh` (2 variaveis), `NEXO_VERSION=0.10.0` healthy; `drain` 200 com `errors: []`; enderecos publicos 200; cron do drain a cada 5 minutos confirmado. Volta (nao usada): `NEXO_VERSION=0.9.0`. Nota: `releases/0.10.0.md`.
+- **Sem prova:** push recebido num celular de verdade; instalacao num iPhone e num Android; uso das telas pelo dono.
+- **Proximo:** o dono testa no celular (instalar, ativar notificacoes, criar um lembrete); depois lote E, parte 3 ("Meus posts"), que espera um link real de post.
+
+## Fase 4.5, lote E, parte 3: "Meus posts" (2026-12-03, nao commitado, nao publicado)
+
+- Spec `specs/0007/spec.md`. Aba no portal (menu Conteudo), so pecas publicadas/analisadas com link; "Ver previa" abre o quadro `/embed/captioned/` de www.instagram.com, montado a partir do codigo do post, sem script do Instagram dentro do Nexo. Sem migration e sem dependencia nova.
+- Prova: tipos, lint sem erro, unitarios `instagram.test.ts` 3, integracao `fase45-lote-e-posts` 3, build, e2e posts 2 (Instagram simulado) e, junto, menus e acessibilidade 17 de 17. Previa real conferida com um link do dono por teste temporario (apagado; o link nao fica no repositorio). Abaixo de 326 px o Instagram corta a imagem: no celular o quadro vai ate as bordas do cartao.
+- Limite: usar o quadro `/embed` direto nao e documentado pela Meta. O caminho oficial (oEmbed sem token desde 2026-06) exige rodar o `embed.js` do Instagram na pagina; ficou de fora.
+- Limite: post anterior ao portal so aparece se a peca passar pelo fluxo ate "Publicado".
+- Atalho "Registrar post ja publicado" (autorizado: "Sim, criar atalho"): migration `20261207100000_fase45_post_publicado` aplicada em dev e teste, volta ensaiada, diff do schema vazio. Prova: integracao dos arquivos ligados 47/47, HTTP 36/36, e2e posts 3/3. Substitui o limite acima sobre posts antigos. Verificacao completa: ver abaixo.
+- Verificacao completa (2026-12-03) verde de uma vez: dados ficticios, lint, tipos, unitarios 764, integracao 419, build, HTTP 253, e2e 120 de 120.

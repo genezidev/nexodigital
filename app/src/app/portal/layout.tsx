@@ -19,6 +19,7 @@ function portalNav(isOwner: boolean): NavEntry[] {
         { href: "/portal/calendar", label: "Calendário", icon: "calendar" },
         { href: "/portal/contents", label: "Conteúdos", icon: "contents" },
         { href: "/portal/scripts", label: "Roteiros", icon: "scripts" },
+        { href: "/portal/posts", label: "Meus posts", icon: "posts" },
       ],
     },
     {

@@ -18,6 +18,7 @@ const contentClientSelect = {
   plannedOn: true,
   publishedAt: true,
   publicationUrl: true,
+  registeredPublished: true,
   status: true,
   visibility: true,
   currentVersionId: true,
@@ -98,6 +99,15 @@ export async function pageContents(s: Scoped, q: ContentPageQuery) {
   return { items: (await s.tx.content.findMany({ where, ...page, select: contentClientSelect })).map(shapeForClient), total };
 }
 
+/** "Meus posts" (spec 0007): publicadas ou analisadas com link, da mais recente para a mais antiga. */
+export async function pagePublishedPosts(s: Scoped, q: { page: number; pageSize: number }) {
+  assertCan(s.ctx, "content:read");
+  const where: Prisma.ContentWhereInput = { ...visibleWhere(s), status: { in: ["PUBLICADO", "ANALISADO"] }, publicationUrl: { not: null } };
+  const total = await s.tx.content.count({ where });
+  const rows = await s.tx.content.findMany({ where, orderBy: [{ publishedAt: "desc" }, { id: "asc" }], skip: (q.page - 1) * q.pageSize, take: q.pageSize, select: contentClientSelect });
+  return { items: rows.map(shapeForClient), total };
+}
+
 export async function getContent(s: Scoped, id: string) {
   assertCan(s.ctx, "content:read");
   if (isAgency(s.ctx)) return s.tx.content.findFirst({ where: { id, ...visibleWhere(s) } });
@@ -121,6 +131,17 @@ export interface NewContent {
 export async function insertContent(s: Scoped, data: NewContent) {
   assertCan(s.ctx, "content:write");
   return s.tx.content.create({ data: { ...data, clientId: s.ctx.clientId } });
+}
+
+/** Peca que ja nasce publicada (spec 0007): fora da cota, compartilhada, sem versao e sem aprovacao. */
+export async function insertRegisteredPost(s: Scoped, data: { cycleId: string; title: string; format: ContentFormat; channel: Channel; plannedOn: Date; publishedAt: Date; publicationUrl: string }) {
+  assertCan(s.ctx, "content:write");
+  return s.tx.content.create({ data: { ...data, clientId: s.ctx.clientId, status: "PUBLICADO", visibility: "COMPARTILHADO", countsTowardQuota: false, registeredPublished: true } });
+}
+
+export async function hasPublicationUrl(s: Scoped, publicationUrl: string) {
+  assertCan(s.ctx, "content:write");
+  return (await s.tx.content.count({ where: { clientId: s.ctx.clientId, publicationUrl, status: { not: "CANCELADO" } } })) > 0;
 }
 
 /** Atualizacao so pela agencia; o filtro por cliente vale tambem aqui. Devolve quantas linhas mudaram. */

@@ -4,7 +4,7 @@ import type { Db } from "@/server/db/client";
 import { withTenant } from "@/server/db/scope";
 import { NotFoundError } from "@/server/errors";
 import { listLinkedAssets, pageAssets, type AssetPageQuery } from "@/server/repositories/assets";
-import { getContent, listApprovals, listComments, listVersions, pageContents, type ContentPageQuery } from "@/server/repositories/contents";
+import { getContent, listApprovals, listComments, listVersions, pageContents, pagePublishedPosts, type ContentPageQuery } from "@/server/repositories/contents";
 import { listMediaLinks } from "@/server/repositories/media-links";
 import { getClientById } from "@/server/repositories/clients";
 import { getCycle, pageCycles } from "@/server/repositories/cycles";
@@ -16,6 +16,7 @@ import { getCycleProgress } from "@/server/services/planning";
 // (cliente da sessao) e pelas listas explicitas de campos dos repositorios; a RLS repete a regra no banco.
 
 export const pageContentsFor = (db: Db, ctx: TenantContext, q: ContentPageQuery) => withTenant(db, ctx, (s) => pageContents(s, q));
+export const pagePublishedPostsFor = (db: Db, ctx: TenantContext, q: Parameters<typeof pagePublishedPosts>[1]) => withTenant(db, ctx, (s) => pagePublishedPosts(s, q));
 export const pageScriptsFor = (db: Db, ctx: TenantContext, q: ScriptPageQuery) => withTenant(db, ctx, (s) => pageScripts(s, q));
 export const pageAssetsFor = (db: Db, ctx: TenantContext, q: AssetPageQuery) => withTenant(db, ctx, (s) => pageAssets(s, q));
 export const pageCyclesFor = (db: Db, ctx: TenantContext, q: Parameters<typeof pageCycles>[1]) => withTenant(db, ctx, (s) => pageCycles(s, q));
