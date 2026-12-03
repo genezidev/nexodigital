@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Dispara uma tarefa agendada do Nexo de DENTRO do container do app (o segredo nunca aparece na linha de comando).
 # Uso: rodar-tarefa-nexo.sh daily   (08:00: lembretes, resumo e envio)
-#      rodar-tarefa-nexo.sh drain   (a cada 5 min: envia a fila de e-mail)
+#      rodar-tarefa-nexo.sh drain   (a cada 5 min: lembretes agendados vencidos, fila de e-mail e fila de push)
 set -euo pipefail
 task="${1:-}"
 case "$task" in daily|drain) ;; *) echo "uso: $0 daily|drain" >&2; exit 2 ;; esac

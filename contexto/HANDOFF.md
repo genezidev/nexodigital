@@ -456,7 +456,7 @@ A revisao independente da fase 2 (somente leitura, nada foi executado pelo revis
 
 - Depois da publicacao o dono testou o suporte com uma pessoa de teste e confirmou que funcionou (sem detalhar cada passo; a chegada do e-mail nao foi informada).
 
-## Fase 4.5, lote E, parte 1: aplicativo instalavel (2026-12-02, nao commitado, nao publicado)
+## Fase 4.5, lote E, parte 1: aplicativo instalavel (2026-12-02, commit 9f8c4a8, nao publicado)
 
 - Entregue: `app/src/app/manifest.ts`, icones em `app/public/pwa/` (gerados de `design/marca/Logo.png`), `lib/pwa.ts`, `components/app/install-app.tsx` (cartao no inicio do portal, dispensavel; secao fixa no perfil das duas areas; botao quando o navegador oferece; passo a passo do iPhone). Sem service worker nem cache offline; ele entra com o push. Sem migration e sem dependencia nova.
 - Prova: eslint sem erro, tipos, unitarios 754, dados ficticios, build; e2e `fase45-lote-e-pwa` 4 de 4 e, junto com a11y, jornada, paineis, avisos-email e lote D, 26 de 26. Captura de tela em largura de celular conferida. A verificacao completa (`verificar.py`) nao foi rodada.
@@ -468,3 +468,12 @@ A revisao independente da fase 2 (somente leitura, nada foi executado pelo revis
 - O dono decidiu que todos os dados do cliente real sao verdadeiros (nada dele foi apagado; contagem conferida antes por consulta somente leitura na VPS).
 - O dono confirmou na conversa que excluiu o cliente de teste pela exclusao definitiva e que o cliente real ja recebeu o acesso. O backup pedido antes da exclusao nao teve a saida colada na conversa; o ultimo conferido e `nexo-20261202-220417.dump`.
 - **Proximo:** lote E, parte 2 (notificacoes agendadas com push).
+
+## Fase 4.5, lote E, parte 2: lembretes agendados com push (2026-12-02, nao publicado)
+
+- Spec: `specs/0006/spec.md`. Entregue: tela "Lembretes" da agencia (uma vez, semanal, mensal; sino, e-mail e push), push por aparelho (inicio do portal e Perfil), `public/sw.js`, migration `20261206100000_fase45_lembretes_push` (volta ensaiada em nexo_test), tarefa `drain` passa a disparar lembretes e enviar a fila de push, `deploy/gerar-vapid.sh` (ensaiado localmente com a imagem 0.9.0 e arquivo descartavel). Dependencia nova: web-push 4.0.0.
+- Com o push ativo no aparelho chegam todos os avisos do sino, nao so os lembretes.
+- Prova parcial: tipos, unitarios 761, integracao dos arquivos ligados 64/64 (duas vezes), build, HTTP lembretes+agendador 9/9, e2e lembretes 3/3 (servico de push do navegador simulado). Verificacao completa: ver abaixo.
+- Sem prova: push real num celular; instalacao num iPhone e Android; revisao independente de seguranca (acrescentar push e endereco de destino).
+- Na publicacao: backup, migration, `gerar-vapid.sh nexo-app:<versao>` na VPS antes de recriar o app, cron do `drain` ja roda a cada 5 minutos.
+- Verificacao completa (`verificar.py`, 2026-12-02/03): dados ficticios, lint, tipos, unitarios 761, integracao 413, build, HTTP 252 de 252; e2e 114 passaram, 1 falhou (`fase4-reunioes`: axe mediu o selo "Compartilhada" no meio da transicao de cor) e 2 do mesmo arquivo nao rodaram. Teste corrigido (espera o selo antes do axe) e o arquivo passou 3 de 3, tres vezes. A rodada inteira de e2e nao foi repetida depois da correcao.

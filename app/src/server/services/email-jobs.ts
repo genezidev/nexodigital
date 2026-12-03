@@ -5,6 +5,8 @@ import { systemContextForMaintenance } from "@/server/authorization/context";
 import { localDate } from "@/server/domain/local-date";
 import { sendEmail, type OutgoingEmail } from "@/server/email/mailer";
 import { digestEmail, notificationEmail } from "@/server/email/templates";
+import { drainPush, type PushResult, type SendPushFn } from "@/server/services/push";
+import { runDueReminders, type ReminderRun } from "@/server/services/reminders";
 
 // Avisos por e-mail e tarefas diarias (spec 0005, P5). Quem entra na fila e decidido no banco (gatilho); aqui ficam
 // o envio, o resumo e os lembretes. Tudo e idempotente: repetir a tarefa no mesmo dia nao duplica aviso nem e-mail.
@@ -184,7 +186,12 @@ export async function drainOutbox(db: Db, now: Date = new Date(), send: SendFn =
 
 /** Tarefa das 08:00: lembretes, resumo do dia e envio da fila. Cada etapa e isolada: uma falha nao impede as outras. */
 export async function runDaily(db: Db, now: Date = new Date(), send: SendFn = sendEmail) {
-  const out = { reminders: 0, digests: 0, drain: null as DrainResult | null, errors: [] as string[] };
+  const out = { reminders: 0, digests: 0, drain: null as DrainResult | null, scheduled: null as ReminderRun | null, push: null as PushResult | null, errors: [] as string[] };
+  try {
+    out.scheduled = await runDueReminders(db, now);
+  } catch (error) {
+    out.errors.push(`agendados:${errorName(error)}`);
+  }
   try {
     out.reminders = await createInvoiceReminders(db);
   } catch (error) {
@@ -202,10 +209,36 @@ export async function runDaily(db: Db, now: Date = new Date(), send: SendFn = se
     out.errors.push(`envio:${errorName(error)}`);
   }
   try {
+    out.push = await drainPush(db, new Date(Math.max(now.getTime(), Date.now())));
+  } catch (error) {
+    out.errors.push(`push:${errorName(error)}`);
+  }
+  try {
     // Copias de seguranca de exclusoes definitivas com mais de 14 dias saem de vez.
     await withSystem(db, systemContextForMaintenance(), (tx) => tx.$queryRaw`SELECT nexo_purge_expire(${now}::timestamptz) AS n`);
   } catch (error) {
     out.errors.push(`copias:${errorName(error)}`);
   }
   return out;
+}
+
+/**
+ * Tarefa de 5 em 5 minutos: dispara os lembretes na hora marcada e esvazia as filas de e-mail e de push. Cada etapa e isolada.
+ * Os campos do e-mail continuam na raiz da resposta (e o que os registros da VPS ja mostram).
+ */
+export async function runDrain(db: Db, now: Date = new Date(), send: SendFn = sendEmail, sendPush?: SendPushFn) {
+  const errors: string[] = [];
+  const step = async <T>(name: string, fn: () => Promise<T>): Promise<T | null> => {
+    try {
+      return await fn();
+    } catch (error) {
+      errors.push(`${name}:${errorName(error)}`);
+      return null;
+    }
+  };
+  const scheduled = await step("agendados", () => runDueReminders(db, now));
+  const after = () => new Date(Math.max(now.getTime(), Date.now()));
+  const email = await step("envio", () => drainOutbox(db, after(), send));
+  const push = await step("push", () => drainPush(db, after(), sendPush));
+  return { ...(email ?? { sent: 0, skipped: 0, failed: 0, retry: 0, expired: 0, limited: false }), scheduled, push, errors };
 }

@@ -7,6 +7,7 @@ import { isEmailDeliveryAvailable } from "@/server/config/email";
 import { getDb } from "@/server/db/client";
 import { requireStaffPageActor } from "@/server/page-session";
 import { getEmailPreferences } from "@/server/services/preferences";
+import { pushPublicKey } from "@/server/services/push";
 
 export const metadata: Metadata = { title: "Perfil" };
 
@@ -21,7 +22,7 @@ export default async function AdminProfilePage() {
   return (
     <>
       <PageHeader crumbs={[{ label: "Painel", href: "/admin" }, { label: "Perfil" }]} title="Perfil" description="Seus dados, senha e preferências." />
-      <ProfileContent user={actor} roleLabel={ROLE_LABEL[actor.role]} themePreference={actor.themePreference} emailPrefs={emailPrefs} emailAvailable={isEmailDeliveryAvailable()} />
+      <ProfileContent user={actor} roleLabel={ROLE_LABEL[actor.role]} themePreference={actor.themePreference} emailPrefs={emailPrefs} emailAvailable={isEmailDeliveryAvailable()} push={{ publicKey: pushPublicKey(), userId: actor.userId }} />
     </>
   );
 }

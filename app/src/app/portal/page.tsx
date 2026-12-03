@@ -2,6 +2,7 @@ import { Building2 } from "lucide-react";
 import type { Metadata } from "next";
 import { ClientPicker } from "@/components/app/client-picker";
 import { InstallApp } from "@/components/app/install-app";
+import { PushToggle } from "@/components/app/push-toggle";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
 import { ProgressCard } from "@/components/app/progress-card";
@@ -18,6 +19,7 @@ import { progressPortalOut } from "@/server/http/dto-fase2";
 import { getMyClients, requireClientPageActor } from "@/server/page-session";
 import { loadClientDashboard } from "@/server/services/dashboard";
 import { loadPortalHome } from "@/server/services/portal";
+import { pushPublicKey } from "@/server/services/push";
 
 export const metadata: Metadata = { title: "Início" };
 
@@ -69,6 +71,7 @@ export default async function PortalHome() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <ClientActionsCard a={dash.actions} />
         <InstallApp placement="home" />
+        {actor.support ? null : <PushToggle placement="home" publicKey={pushPublicKey()} userId={actor.userId} />}
         <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
           <NextMeetingCard m={dash.nextMeeting} />
           {dash.improvements ? <RecentImprovements items={dash.improvements} /> : null}

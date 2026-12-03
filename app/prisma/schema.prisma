@@ -46,22 +46,25 @@ enum MemberStatus {
 // ---------- Better Auth (gerado) ----------
 
 model User {
-  id                    String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                    String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name                  String
   email                 String
-  emailVerified         Boolean         @default(false) @map("email_verified")
+  emailVerified         Boolean             @default(false) @map("email_verified")
   image                 String?
-  role                  GlobalRole      @default(USER)
-  banned                Boolean         @default(false)
-  banReason             String?         @map("ban_reason")
-  banExpires            DateTime?       @map("ban_expires") @db.Timestamptz(3)
-  lastLoginAt           DateTime?       @map("last_login_at") @db.Timestamptz(3)
+  role                  GlobalRole          @default(USER)
+  banned                Boolean             @default(false)
+  banReason             String?             @map("ban_reason")
+  banExpires            DateTime?           @map("ban_expires") @db.Timestamptz(3)
+  lastLoginAt           DateTime?           @map("last_login_at") @db.Timestamptz(3)
   // Fase 4.5, lote D: senha criada pelo administrador. Enquanto verdadeiro, a pessoa so pode troca-la.
-  mustChangePassword    Boolean         @default(false) @map("must_change_password")
-  tempPasswordExpiresAt DateTime?       @map("temp_password_expires_at") @db.Timestamptz(3)
-  themePreference       ThemePreference @default(SYSTEM) @map("theme_preference")
-  createdAt             DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt             DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  mustChangePassword    Boolean             @default(false) @map("must_change_password")
+  tempPasswordExpiresAt DateTime?           @map("temp_password_expires_at") @db.Timestamptz(3)
+  themePreference       ThemePreference     @default(SYSTEM) @map("theme_preference")
+  remindersCreated      ScheduledReminder[]
+  pushSubscriptions     PushSubscription[]
+  pushOutbox            PushOutbox[]
+  createdAt             DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   sessions                   Session[]
   accounts                   Account[]
@@ -126,8 +129,9 @@ model Session {
   // Cliente ativo, gravado so pelo servidor apos conferir a participacao (nunca pelo navegador).
   activeClientId String?  @map("active_client_id") @db.Uuid
 
-  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  activeClient Client? @relation(fields: [activeClientId], references: [id], onDelete: SetNull)
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeClient      Client?            @relation(fields: [activeClientId], references: [id], onDelete: SetNull)
+  pushSubscriptions PushSubscription[]
 
   @@unique([token])
   @@index([userId])
@@ -208,6 +212,7 @@ model Client {
   subscriptions    Subscription[]
   improvements     Improvement[]
   meetings         Meeting[]
+  reminders        ScheduledReminder[]
   linkPages        LinkPage[]
   socialAccounts   SocialAccount[]
   cycles           EditorialCycle[]
@@ -829,6 +834,7 @@ model Notification {
   user   User          @relation(fields: [userId], references: [id], onDelete: Restrict)
   client Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
   outbox EmailOutbox[]
+  push   PushOutbox?
 
   @@index([userId, createdAt(sort: Desc)])
   @@map("notifications")
@@ -1425,4 +1431,66 @@ model ReceiptCounter {
   lastSeq Int @map("last_seq")
 
   @@map("receipt_counters")
+}
+
+// Fase 4.5, lote E parte 2 (migration 20261206100000, spec 0006): lembretes agendados e push.
+model ScheduledReminder {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId       String    @map("client_id") @db.Uuid
+  title          String
+  message        String?
+  target         String
+  audience       String
+  repeat         String
+  timezone       String
+  localTime      String    @map("local_time")
+  anchorDay      Int       @map("anchor_day")
+  nextRunAt      DateTime? @map("next_run_at") @db.Timestamptz(3)
+  status         String    @default("AGENDADO")
+  lastSentAt     DateTime? @map("last_sent_at") @db.Timestamptz(3)
+  sentCount      Int       @default(0) @map("sent_count")
+  lastRecipients Int?      @map("last_recipients")
+  createdById    String?   @map("created_by_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  client    Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  createdBy User?  @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([clientId, nextRunAt])
+  @@map("scheduled_reminders")
+}
+
+// Inscricao so entra pela funcao push_subscribe (o app nao tem INSERT).
+model PushSubscription {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  sessionId String   @map("session_id") @db.Uuid
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionId])
+  @@map("push_subscriptions")
+}
+
+model PushOutbox {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  notificationId String    @unique @map("notification_id") @db.Uuid
+  status         String    @default("PENDING")
+  attempts       Int       @default(0)
+  nextAttemptAt  DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  sentAt         DateTime? @map("sent_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@map("push_outbox")
 }

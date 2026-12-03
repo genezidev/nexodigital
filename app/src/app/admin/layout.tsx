@@ -54,6 +54,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       ],
     },
     { href: "/admin/meetings", label: "Reuniões", icon: "meetings" },
+    { href: "/admin/reminders", label: "Lembretes", icon: "reminders" },
     {
       label: "Financeiro",
       icon: "finance",

@@ -48,6 +48,11 @@ if (process.env.NEXO_TEST_EMAIL_URL) {
 // Segredo so de teste da rota de tarefas agendadas (o mesmo valor esta em tests/http/fase4-email-agendador.test.ts).
 ambiente.JOB_SECRET = "segredo-de-teste-das-tarefas-agendadas-0001";
 
+// Par VAPID descartavel, novo a cada subida: o teste nunca envia push de verdade (os enderecos usados sao inventados).
+const vapid = (await import("web-push")).generateVAPIDKeys();
+ambiente.VAPID_PUBLIC_KEY = vapid.publicKey;
+ambiente.VAPID_PRIVATE_KEY = vapid.privateKey;
+
 // Armazenamento de TESTE (R-5): pasta fora de app/ e do Git (ver .gitignore) e segredo de assinatura derivado so para o
 // teste. Os testes HTTP calculam os mesmos valores (tests/http/helpers/storage.ts). Limites pequenos para provar
 // "acima do limite" sem arquivos grandes; cada um pode ser sobrescrito por variavel de ambiente.

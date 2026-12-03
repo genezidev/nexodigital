@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles, Link2, BarChart3,
+import { Sparkles, Link2, BarChart3, BellRing,
   BadgeCheck,
   Building2,
   CalendarClock,
@@ -30,6 +30,7 @@ import { useState, type ReactNode, useEffect, useId } from "react";
 import { toast } from "sonner";
 import { BrandMark } from "@/components/app/brand";
 import { NotificationBell } from "@/components/app/notification-bell";
+import { disablePush } from "@/lib/push-client";
 import { ThemeSync, ThemeToggle, type ThemeChoice } from "@/components/app/theme";
 import { Button } from "@/components/ui/button";
 import {
@@ -67,6 +68,7 @@ const ICONS = {
   links: Link2,
   improvements: Sparkles,
   meetings: CalendarClock,
+  reminders: BellRing,
   settings: Settings,
 } satisfies Record<string, LucideIcon>;
 
@@ -207,6 +209,8 @@ function UserMenu({ user, profileHref }: Pick<ShellProps, "user" | "profileHref"
   async function logout() {
     setBusy(true);
     try {
+      // Quem sai deixa de receber notificacoes neste aparelho (o banco tambem desliga junto com a sessao).
+      await disablePush().catch(() => undefined);
       await api.logout();
       // Recarga completa: descarta todo estado e cache de rota em memoria da sessao que acabou.
       hardNavigate("/login");

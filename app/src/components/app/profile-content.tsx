@@ -1,5 +1,6 @@
 import { EmailPreferencesForm } from "@/components/app/email-preferences-form";
 import { InstallApp } from "@/components/app/install-app";
+import { PushToggle } from "@/components/app/push-toggle";
 import { ChangeNameForm, ChangePasswordForm, ThemeChooser } from "@/components/app/profile-forms";
 import type { ThemeChoice } from "@/components/app/theme";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,6 +13,7 @@ export function ProfileContent({
   clientName,
   emailPrefs,
   emailAvailable,
+  push,
 }: {
   user: { name: string; email: string };
   roleLabel: string;
@@ -19,10 +21,13 @@ export function ProfileContent({
   clientName?: string | null;
   emailPrefs: { emailImmediate: boolean; emailDigest: boolean };
   emailAvailable: boolean;
+  /** null no modo suporte: o aparelho do administrador nunca e inscrito em nome da pessoa. */
+  push: { publicKey: string | null; userId: string } | null;
 }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <InstallApp placement="profile" />
+      {push ? <PushToggle placement="profile" publicKey={push.publicKey} userId={push.userId} /> : null}
       <Card>
         <CardHeader>
           <CardTitle>Seus dados</CardTitle>

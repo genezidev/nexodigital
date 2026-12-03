@@ -54,6 +54,14 @@ const KNOWN: Record<string, string> = {
   EMAIL_NOT_SENT: "O e-mail não foi enviado. Tente de novo ou use a senha temporária.",
   SUPPORT_REFUSED: "Não foi possível abrir o acesso de suporte.",
   NOT_IN_SUPPORT: "Não há acesso de suporte aberto.",
+  // Lembretes e notificacoes no aparelho (spec 0006)
+  PAST_TIME: "Escolha uma data e hora no futuro.",
+  TOO_FAR: "Agende para no máximo um ano à frente.",
+  INVALID_TIME: "Informe uma data e uma hora válidas.",
+  FINANCE_OWNERS_ONLY: "Lembrete que abre o Financeiro vai só para o responsável do cliente.",
+  NOT_SCHEDULED: "Este lembrete já foi enviado ou cancelado.",
+  PUSH_UNAVAILABLE: "As notificações no aparelho ainda não estão disponíveis.",
+  PUSH_ENDPOINT: "Este navegador usa um serviço de notificações que não é aceito.",
   // Fase 2: regras de negocio recusadas pelo servidor (a mensagem do servidor nao tem acentos; esta e a oficial).
   ALREADY_DECIDED: "Esta versão já foi decidida por outra pessoa. Atualize a página para ver o resultado.",
   // Financeiro, contratos e relatorios (fase 3): a pessoa precisa saber POR QUE foi recusada.
@@ -441,5 +449,10 @@ export const api = {
   addMeetingDecision: (clientId: string, id: string, text: string) => call("POST", `/api/admin/clients/${enc(clientId)}/meetings/${enc(id)}/decisions`, z.object({ id: z.string() }), { text }),
   addMeetingTask: (clientId: string, id: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/meetings/${enc(id)}/tasks`, z.object({ id: z.string() }), input),
   updateMeetingTask: (clientId: string, id: string, taskId: string, input: Record<string, unknown>) => call("PATCH", `/api/admin/clients/${enc(clientId)}/meetings/${enc(id)}/tasks/${enc(taskId)}`, z.object({ ok: z.literal(true) }), input),
+  // lembretes (spec 0006): so a agencia; push: o aparelho da propria pessoa
+  createReminder: (clientId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/reminders`, z.object({ id: z.string() }), input),
+  cancelReminder: (clientId: string, id: string) => call("POST", `/api/admin/clients/${enc(clientId)}/reminders/${enc(id)}/cancel`, z.object({ ok: z.literal(true) }), {}),
+  subscribePush: (input: { endpoint: string; keys: { p256dh: string; auth: string } }) => call("POST", "/api/me/push", z.object({ ok: z.literal(true) }), input),
+  unsubscribePush: (endpoint: string) => call("DELETE", "/api/me/push", z.object({ ok: z.literal(true) }), { endpoint }),
   setTheme: (theme: "SYSTEM" | "LIGHT" | "DARK") => call("PUT", "/api/me/theme", z.object({ theme: z.enum(["SYSTEM", "LIGHT", "DARK"]) }), { theme }),
 };

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppShell, type NavEntry } from "@/components/app/shell";
+import { PushSync } from "@/components/app/push-toggle";
 import { SupportBanner } from "@/components/app/support-actions";
 import { loadInitialNotifications } from "@/server/page-notifications";
 import { ROLE_LABEL } from "@/lib/schemas";
@@ -67,6 +68,7 @@ export default async function PortalLayout({ children }: { children: ReactNode }
       notifications={await loadInitialNotifications(actor.userId)}
       switcher={{ activeClientId: active?.id ?? null, clients: clients.map((c) => ({ id: c.id, name: c.name })) }}
     >
+      {actor.support ? null : <PushSync userId={actor.userId} />}
       {children}
     </AppShell>
   );

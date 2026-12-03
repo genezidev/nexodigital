@@ -7,6 +7,7 @@ import { isEmailDeliveryAvailable } from "@/server/config/email";
 import { getDb } from "@/server/db/client";
 import { getMyClients, requireClientPageActor } from "@/server/page-session";
 import { getEmailPreferences } from "@/server/services/preferences";
+import { pushPublicKey } from "@/server/services/push";
 
 export const metadata: Metadata = { title: "Perfil" };
 
@@ -30,6 +31,7 @@ export default async function PortalProfilePage() {
         clientName={active?.name ?? null}
         emailPrefs={emailPrefs}
         emailAvailable={isEmailDeliveryAvailable()}
+        push={actor.support ? null : { publicKey: pushPublicKey(), userId: actor.userId }}
       />
     </>
   );

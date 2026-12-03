@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 72% feito · 28% falta** (53 de 74 itens)
+**Andamento do projeto: 73% feito · 27% falta** (54 de 74 itens)
 
-`█████████████████████░░░░░░░░░` 72%
+`██████████████████████░░░░░░░░` 73%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -15,7 +15,7 @@
 | Fase 2.5: ajustes depois do teste do dono (2026-11-26) | 2/2 | `██████████` 100% |
 | Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27) | 5/5 | `██████████` 100% |
 | Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 8/10 | `████████░░` 80% |
-| Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 17/20 | `████████░░` 85% |
+| Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 18/20 | `█████████░` 90% |
 | Fase 5: segurança final, testes críticos, backups e acesso piloto | 0/7 | `░░░░░░░░░░` 0% |
 | Fase 6: integrações futuras (só depois de validadas) | 0/5 | `░░░░░░░░░░` 0% |
 
@@ -117,7 +117,7 @@ Lote D, suporte ao cliente:
 
 Lote E, recursos novos:
 - [ ] Aba "Meus posts" do cliente com prévia de cada postagem e link para o Instagram
-- [ ] Notificações agendadas pela agência para lembrar o cliente de tarefas
+- [x] Notificações agendadas pela agência para lembrar o cliente de tarefas, com aviso no celular (pronto, vai na próxima versão; falta testar num celular de verdade)
 - [x] PWA: cartão para instalar o aplicativo, com o passo a passo para iPhone (pronto, vai na próxima versão; falta testar num celular de verdade)
 
 ## Fase 5: segurança final, testes críticos, backups e acesso piloto

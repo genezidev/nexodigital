@@ -124,6 +124,9 @@ const schema = z
     DIGEST_TIMEZONE: z.string().min(3).max(60).default("America/Maceio"),
     // Dominios autorizados para link de gravacao (CSV). Vazio = lista padrao do codigo (domain/external-link.ts).
     RECORDING_LINK_DOMAINS: z.string().max(2000).optional(),
+    // ---- Push no aparelho (spec 0006). Par de chaves VAPID gerado no proprio servidor; sem os dois, o push fica indisponivel. ----
+    VAPID_PUBLIC_KEY: z.preprocess(emptyToUndefined, z.string().regex(/^[A-Za-z0-9_-]{87}$/, "VAPID_PUBLIC_KEY invalida").optional()),
+    VAPID_PRIVATE_KEY: z.preprocess(emptyToUndefined, z.string().regex(/^[A-Za-z0-9_-]{43}$/, "VAPID_PRIVATE_KEY invalida").optional()),
     // ---- E-mail transacional pelo Resend (convite e recuperacao de senha). Valores so em app/.env. ----
     // Sem os dois, o envio fica indisponivel (a interface avisa e o link do convite e copiado a mao).
     // Valor vazio (ex.: copiado do .env.example) conta como ausente.
@@ -150,6 +153,9 @@ const schema = z
   .superRefine((value, ctx) => {
     if (value.NODE_ENV === "production" && value.TRUST_PROXY === undefined) {
       ctx.addIssue({ code: "custom", path: ["TRUST_PROXY"], message: "TRUST_PROXY precisa ser definido (true ou false) em producao" });
+    }
+    if (Boolean(value.VAPID_PUBLIC_KEY) !== Boolean(value.VAPID_PRIVATE_KEY)) {
+      ctx.addIssue({ code: "custom", path: ["VAPID_PRIVATE_KEY"], message: "VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY precisam ser definidos juntos" });
     }
     if (Boolean(value.RESEND_API_KEY) !== Boolean(value.EMAIL_FROM)) {
       ctx.addIssue({ code: "custom", path: ["EMAIL_FROM"], message: "RESEND_API_KEY e EMAIL_FROM precisam ser definidos juntos" });

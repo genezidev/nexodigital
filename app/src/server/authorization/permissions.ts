@@ -69,7 +69,10 @@ export type Action =
   // Fase 4 (D-0030): reunioes. A agencia agenda e registra (ADMIN e STAFF atribuido); so o ADMIN compartilha; o cliente le a compartilhada.
   | "meeting:read"
   | "meeting:write"
-  | "meeting:share";
+  | "meeting:share"
+  // Spec 0006: lembretes agendados sao da agencia; o cliente so recebe o aviso.
+  | "reminder:read"
+  | "reminder:write";
 
 const CLIENT_SIDE_COMMON: readonly Action[] = [
   "client:read",
@@ -129,6 +132,8 @@ const BY_MEMBER_ROLE: Record<string, readonly Action[]> = {
     "improvement:write",
     "meeting:read",
     "meeting:write",
+    "reminder:read",
+    "reminder:write",
   ],
   CLIENT_OWNER: [...CLIENT_SIDE_COMMON, "member:read", "content:approve", "team:manage", "finance:read", "contract:read"],
   // So aprova com a concessao explicita "content:approve" em client_members.permissions.
