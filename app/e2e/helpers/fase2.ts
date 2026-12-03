@@ -53,13 +53,14 @@ export async function apiUpload(page: Page, initPath: string, file: { name: stri
   return init.assetId as string;
 }
 
-export async function newPage(browser: Browser, opts: { width?: number; height?: number; dark?: boolean } = {}): Promise<{ context: BrowserContext; page: Page }> {
+export async function newPage(browser: Browser, opts: { width?: number; height?: number; dark?: boolean; userAgent?: string } = {}): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({
     baseURL: BASE,
     locale: "pt-BR",
     timezoneId: "America/Maceio",
     viewport: { width: opts.width ?? 1440, height: opts.height ?? 900 },
     colorScheme: opts.dark ? "dark" : "light",
+    userAgent: opts.userAgent,
     acceptDownloads: true,
   });
   return { context, page: await context.newPage() };

@@ -1,6 +1,7 @@
 import { Building2 } from "lucide-react";
 import type { Metadata } from "next";
 import { ClientPicker } from "@/components/app/client-picker";
+import { InstallApp } from "@/components/app/install-app";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
 import { ProgressCard } from "@/components/app/progress-card";
@@ -67,6 +68,7 @@ export default async function PortalHome() {
       <PageHeader crumbs={crumbs} title={`Olá, ${actor.name.split(" ")[0]}`} description={`Você está em ${home.client.name} como ${ROLE_LABEL[active.role].toLowerCase()}. Hoje é ${formatDay(dash.today)}.`} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <ClientActionsCard a={dash.actions} />
+        <InstallApp placement="home" />
         <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
           <NextMeetingCard m={dash.nextMeeting} />
           {dash.improvements ? <RecentImprovements items={dash.improvements} /> : null}

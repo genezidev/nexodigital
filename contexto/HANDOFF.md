@@ -441,3 +441,30 @@ A revisao independente da fase 2 (somente leitura, nada foi executado pelo revis
 - **Prova:** verificacao completa: lint, tipos, unitarios 751, integracao 405, build, HTTP 247 de 248 e e2e 110 de 110. A falha HTTP era a resposta do login levando os nomes dos campos novos; corrigida e repetido: lint, tipos, unitarios 751, integracao 405, build, HTTP 248 e e2e dos arquivos lote D, jornada, equipe-dono e a11y 34 de 34. A rodada inteira de e2e nao foi repetida depois da correcao.
 - **Sem prova / limites:** envio real do link pelo Resend em producao; o dono ainda nao viu as telas; revisao independente de seguranca (agora tambem o acesso de suporte) continua adiada. Leituras que registram auditoria (pedir link de download de arquivo) feitas no modo suporte aparecem no nome da pessoa; em producao o envio de arquivo esta desligado.
 - **Proximo:** commit (com OK), publicar (backup, migration, imagem), depois limpar os dados de teste do cliente real e liberar o acesso dele; entao lote E.
+
+## 0.9.0 preparada (2026-12-02), aguardando publicacao
+
+- Commit do lote D: db06316. Imagem `nexo-app:0.9.0` (`6b1b73482dfe`), pacote `.deploy-tmp/nexo-app-0.9.0.tar.gz` (sha256 `9066596ec27dcaba4a011af6cdb6e364d8a0062166c798cb1b11e021dec34dba`), nota `releases/0.9.0.md` (inclui as duas falhas da rodada completa e as repeticoes).
+- **Proximo:** o dono roda os blocos (hash, scp, carregar, backup obrigatorio, migration, troca, conferencia; volta para 0.8.0 so em caso de problema). Depois: limpar os dados de teste do cliente real (confirmar com o dono o que e teste) e liberar o acesso; entao lote E.
+- **Possivel melhoria:** os testes `meeting-state` (limite de 5 s) e `fase2-jornada` (90 s) sao sensiveis a maquina carregada.
+
+## 0.9.0 publicada em producao (2026-12-02)
+
+- O dono rodou os blocos: sha256 OK e imagem `6b1b73482dfe` carregada; backup `nexo-20261202-220417.dump` (410K, 57G livres); `migrate deploy` aplicou so `20261205100000_fase45_suporte`; `NEXO_VERSION=0.9.0`: healthy, `/login` 200; tarefa diaria 200 com `errors: []`; logs de 10 minutos sem erro; endereco publico 200; `RESEND_API_KEY` e `EMAIL_FROM` preenchidos. Volta (nao usada): `NEXO_VERSION=0.8.0`.
+- **Sem prova:** o dono ainda nao usou o suporte em producao; entrega real do link por e-mail.
+- **Proximo:** o dono confere o suporte com uma pessoa de teste; limpar os dados de teste do cliente real (confirmar com o dono o que e teste antes de apagar) e liberar o acesso dele; entao lote E.
+
+- Depois da publicacao o dono testou o suporte com uma pessoa de teste e confirmou que funcionou (sem detalhar cada passo; a chegada do e-mail nao foi informada).
+
+## Fase 4.5, lote E, parte 1: aplicativo instalavel (2026-12-02, nao commitado, nao publicado)
+
+- Entregue: `app/src/app/manifest.ts`, icones em `app/public/pwa/` (gerados de `design/marca/Logo.png`), `lib/pwa.ts`, `components/app/install-app.tsx` (cartao no inicio do portal, dispensavel; secao fixa no perfil das duas areas; botao quando o navegador oferece; passo a passo do iPhone). Sem service worker nem cache offline; ele entra com o push. Sem migration e sem dependencia nova.
+- Prova: eslint sem erro, tipos, unitarios 754, dados ficticios, build; e2e `fase45-lote-e-pwa` 4 de 4 e, junto com a11y, jornada, paineis, avisos-email e lote D, 26 de 26. Captura de tela em largura de celular conferida. A verificacao completa (`verificar.py`) nao foi rodada.
+- Sem prova: instalacao num iPhone e num Android de verdade (so depois de publicar, precisa de HTTPS).
+- Ordem do lote E: (1) instalar o app [feito]; (2) notificacoes agendadas com push (service worker, chaves VAPID, migration, tarefa mais frequente que a diaria); (3) "Meus posts", que espera um link real de post do dono.
+
+## Cliente real com acesso (2026-12-02)
+
+- O dono decidiu que todos os dados do cliente real sao verdadeiros (nada dele foi apagado; contagem conferida antes por consulta somente leitura na VPS).
+- O dono confirmou na conversa que excluiu o cliente de teste pela exclusao definitiva e que o cliente real ja recebeu o acesso. O backup pedido antes da exclusao nao teve a saida colada na conversa; o ultimo conferido e `nexo-20261202-220417.dump`.
+- **Proximo:** lote E, parte 2 (notificacoes agendadas com push).

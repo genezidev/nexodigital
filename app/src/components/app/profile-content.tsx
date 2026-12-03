@@ -1,4 +1,5 @@
 import { EmailPreferencesForm } from "@/components/app/email-preferences-form";
+import { InstallApp } from "@/components/app/install-app";
 import { ChangeNameForm, ChangePasswordForm, ThemeChooser } from "@/components/app/profile-forms";
 import type { ThemeChoice } from "@/components/app/theme";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,6 +22,7 @@ export function ProfileContent({
 }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
+      <InstallApp placement="profile" />
       <Card>
         <CardHeader>
           <CardTitle>Seus dados</CardTitle>
