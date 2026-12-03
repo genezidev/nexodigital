@@ -57,6 +57,8 @@ const KNOWN: Record<string, string> = {
   // Lembretes e notificacoes no aparelho (spec 0006)
   FUTURE_PUBLICATION: "A data da publicação não pode ser no futuro.",
   PUBLICATION_TOO_OLD: "Use uma data a partir de 2015.",
+  NOT_A_REGISTRATION: "Só um post registrado pelo atalho pode ser removido.",
+  ALREADY_REMOVED: "Este registro já foi removido.",
   POST_ALREADY_REGISTERED: "Este link já está registrado neste cliente.",
   PAST_TIME: "Escolha uma data e hora no futuro.",
   TOO_FAR: "Agende para no máximo um ano à frente.",
@@ -454,6 +456,7 @@ export const api = {
   updateMeetingTask: (clientId: string, id: string, taskId: string, input: Record<string, unknown>) => call("PATCH", `/api/admin/clients/${enc(clientId)}/meetings/${enc(id)}/tasks/${enc(taskId)}`, z.object({ ok: z.literal(true) }), input),
   // publicacao anterior ao portal (spec 0007): so a agencia
   registerPublishedPost: (clientId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/published-posts`, z.object({ id: z.string() }), input),
+  removeRegisteredPost: (clientId: string, contentId: string) => call("POST", `/api/admin/clients/${enc(clientId)}/published-posts/${enc(contentId)}/remove`, z.object({ ok: z.literal(true) }), {}),
   // lembretes (spec 0006): so a agencia; push: o aparelho da propria pessoa
   createReminder: (clientId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/reminders`, z.object({ id: z.string() }), input),
   cancelReminder: (clientId: string, id: string) => call("POST", `/api/admin/clients/${enc(clientId)}/reminders/${enc(id)}/cancel`, z.object({ ok: z.literal(true) }), {}),

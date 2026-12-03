@@ -149,6 +149,23 @@ export async function registerPublishedPost(db: Db, ctx: TenantContext, input: {
   });
 }
 
+/**
+ * Remove um registro feito por engano (spec 0007). So vale para o que nasceu pelo registro: peca do fluxo do portal continua
+ * travada. Nada e apagado; vira cancelada e interna, e o mesmo link pode ser registrado de novo.
+ */
+export async function removeRegisteredPost(db: Db, ctx: TenantContext, contentId: string, now: Date = new Date()) {
+  assertCan(ctx, "content:write");
+  return withTenant(db, ctx, async (s) => {
+    await lockContent(s, contentId);
+    const content = await requireContent(s, contentId);
+    if (!("registeredPublished" in content) || !content.registeredPublished) throw new DomainRuleError("NOT_A_REGISTRATION", "So um post registrado pelo atalho pode ser removido.");
+    if (content.status === "CANCELADO") throw new DomainRuleError("ALREADY_REMOVED", "Este registro ja foi removido.");
+    await updateContent(s, contentId, { status: "CANCELADO", visibility: "INTERNO", cancelReason: "Registro de publicação anterior removido pela agência", cancelledAt: now });
+    await recordAudit(s, { action: "content.post_removed", entityType: "content", entityId: contentId, diff: { from: content.status } });
+    return { ok: true as const };
+  });
+}
+
 export async function listContentsFor(db: Db, ctx: TenantContext, filter?: ContentFilter) {
   return withTenant(db, ctx, (s) => listContents(s, filter));
 }

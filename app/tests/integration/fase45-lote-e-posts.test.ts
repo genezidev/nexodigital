@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { resolveTenantContext } from "@/server/authorization/context";
 import { ForbiddenError, NotFoundError } from "@/server/errors";
-import { registerPublishedPost, transitionContent } from "@/server/services/contents";
+import { registerPublishedPost, removeRegisteredPost, transitionContent } from "@/server/services/contents";
 import { pagePublishedPostsFor } from "@/server/services/queries";
 import { makePhase2, sys, type Phase2Data } from "./helpers/phase2";
 import { appDb, makeWorld, ownerDb, type World } from "./helpers/world";
@@ -100,5 +100,43 @@ describe("registrar post ja publicado", () => {
     await expect(
       sys((tx) => tx.content.create({ data: { clientId: w.clientA, cycleId: a.cycleId, title: "sem link", format: "ARTE", plannedOn: new Date("2026-10-05T00:00:00Z"), registeredPublished: true } })),
     ).rejects.toThrow(/contents_registered_check/);
+  });
+});
+
+describe("remover registro feito por engano", () => {
+  const input = (n: string) => ({ cycleId: a.cycleId, title: `Registro ${n}`, publicationUrl: url(n), publishedOn: "2026-10-05", format: "ARTE" as const, channel: "INSTAGRAM" as const });
+
+  it("some para o cliente, fica cancelado e marcado na agencia, entra na auditoria e libera o link", async () => {
+    const admin = await ctxOf(w.admin.id, w.clientA);
+    const { id } = await registerPublishedPost(appDb, admin, input("engano"));
+    await removeRegisteredPost(appDb, admin, id);
+    expect(await ownerDb.content.findUniqueOrThrow({ where: { id } })).toMatchObject({ status: "CANCELADO", visibility: "INTERNO", registeredPublished: true });
+    for (const person of [w.ownerA, w.collabA]) expect((await titles(person.id, w.clientA, 1, 50)).items.map((i) => i.id)).not.toContain(id);
+    expect(await ownerDb.auditLog.count({ where: { action: "content.post_removed", entityId: id } })).toBe(1);
+    await expect(removeRegisteredPost(appDb, admin, id)).rejects.toMatchObject({ code: "ALREADY_REMOVED" });
+    await registerPublishedPost(appDb, admin, input("engano"));
+  });
+
+  it("tambem remove o registro ja analisado", async () => {
+    const admin = await ctxOf(w.admin.id, w.clientA);
+    const { id } = await registerPublishedPost(appDb, admin, input("analisado"));
+    await transitionContent(appDb, admin, id, "ANALISADO");
+    await removeRegisteredPost(appDb, admin, id);
+    expect((await ownerDb.content.findUniqueOrThrow({ where: { id } })).status).toBe("CANCELADO");
+  });
+
+  it("recusa peca do fluxo, pessoa do cliente e peca de outro cliente", async () => {
+    const admin = await ctxOf(w.admin.id, w.clientA);
+    await expect(removeRegisteredPost(appDb, admin, a.contentShared)).rejects.toMatchObject({ code: "NOT_A_REGISTRATION" });
+    const { id } = await registerPublishedPost(appDb, admin, input("protegido"));
+    await expect(removeRegisteredPost(appDb, await ctxOf(w.ownerA.id, w.clientA), id)).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(removeRegisteredPost(appDb, await ctxOf(w.admin.id, w.clientB), id)).rejects.toBeInstanceOf(NotFoundError);
+    expect((await ownerDb.content.findUniqueOrThrow({ where: { id } })).status).toBe("PUBLICADO");
+  });
+
+  it("o banco nao aceita registro removido que continue compartilhado", async () => {
+    const admin = await ctxOf(w.admin.id, w.clientA);
+    const { id } = await registerPublishedPost(appDb, admin, input("restricao"));
+    await expect(sys((tx) => tx.content.update({ where: { id }, data: { status: "CANCELADO" } }))).rejects.toThrow(/contents_registered_check/);
   });
 });

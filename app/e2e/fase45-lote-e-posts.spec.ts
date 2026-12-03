@@ -97,4 +97,27 @@ test.describe.serial("meus posts", () => {
     await axe(page, "detalhe do registro no portal");
     await context.close();
   });
+
+  test("a agencia remove o registro com confirmacao e ele some para o cliente", async ({ browser }) => {
+    const agency = await loginAdmin(browser);
+    const a = agency.page;
+    await a.goto(`/admin/contents?client=${rich.clientId}`);
+    await a.getByRole("link", { name: "Post antigo da inauguração" }).click();
+    await a.getByRole("button", { name: "Remover registro" }).click();
+    const confirm = a.getByRole("alertdialog", { name: "Remover este registro?" });
+    await expect(confirm).toBeVisible();
+    await axe(a, "confirmacao de remocao");
+    await confirm.getByRole("button", { name: "Remover registro" }).click();
+    await expect(a.getByText("Registro removido.")).toBeVisible();
+    await expect(a.getByRole("button", { name: "Remover registro" })).toHaveCount(0);
+    await expect(a.getByText("Registro removido", { exact: true })).toBeVisible();
+    await axe(a, "detalhe do registro removido");
+    await agency.context.close();
+
+    const { page, context } = await loginAs(browser, rich.owner.email, PASSWORD);
+    await page.goto("/portal/posts");
+    await expect(page.getByTestId("post-card")).toHaveCount(1);
+    await expect(page.getByText("Post antigo da inauguração")).toHaveCount(0);
+    await context.close();
+  });
 });

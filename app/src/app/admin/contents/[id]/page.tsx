@@ -10,6 +10,7 @@ import { MediaLinkForm, MediaLinkList } from "@/components/fase2/media-links";
 import { CommentsPanel } from "@/components/fase2/comments-panel";
 import { ClassificationPanel, ContentStatusPanel, MoveCycleDialog, RescheduleDialog, ShareToggle } from "@/components/fase2/content-actions";
 import { MaterialEditor, PlanningForm } from "@/components/fase2/content-forms";
+import { RemoveRegisteredPostButton } from "@/components/fase4/register-post-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -109,7 +110,7 @@ export default async function AdminContentDetail({ params, searchParams }: { par
             <VisibilityBadge visibility={content.visibility} />
             {!content.countsTowardQuota ? <Badge variant="outline">Fora da cota</Badge> : null}
             {content.isBonus ? <Badge variant="outline">Bônus</Badge> : null}
-            {content.registeredPublished ? <Badge variant="outline">Registrada sem aprovação no portal</Badge> : null}
+            {content.registeredPublished ? <Badge variant="outline">{content.status === "CANCELADO" ? "Registro removido" : "Registrada sem aprovação no portal"}</Badge> : null}
             <span>Cliente: {sel.name}</span>
           </span>
         }
@@ -119,6 +120,8 @@ export default async function AdminContentDetail({ params, searchParams }: { par
               <ShareToggle clientId={sel.id} contentId={content.id} visibility={content.visibility} />
               <RescheduleDialog clientId={sel.id} contentId={content.id} current={content.plannedOn} min={monthStart} max={monthEnd} />
             </>
+          ) : d.flags.write && content.registeredPublished && content.status !== "CANCELADO" ? (
+            <RemoveRegisteredPostButton clientId={sel.id} contentId={content.id} />
           ) : undefined
         }
       />

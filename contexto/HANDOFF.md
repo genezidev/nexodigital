@@ -492,3 +492,16 @@ A revisao independente da fase 2 (somente leitura, nada foi executado pelo revis
 - Limite: post anterior ao portal so aparece se a peca passar pelo fluxo ate "Publicado".
 - Atalho "Registrar post ja publicado" (autorizado: "Sim, criar atalho"): migration `20261207100000_fase45_post_publicado` aplicada em dev e teste, volta ensaiada, diff do schema vazio. Prova: integracao dos arquivos ligados 47/47, HTTP 36/36, e2e posts 3/3. Substitui o limite acima sobre posts antigos. Verificacao completa: ver abaixo.
 - Verificacao completa (2026-12-03) verde de uma vez: dados ficticios, lint, tipos, unitarios 764, integracao 419, build, HTTP 253, e2e 120 de 120.
+
+## 0.11.0 publicada em producao (2026-12-03)
+
+- Commit b0bb9cf, imagem `33930c95ed34`. O dono rodou os blocos: sha256 OK, backup `nexo-20261203-114057.dump`, migration `20261207100000_fase45_post_publicado`, `NEXO_VERSION=0.11.0` healthy; `drain` 200 com `errors: []`; site publico 200; `/portal/posts` sem login 307. Volta (nao usada): `NEXO_VERSION=0.10.0`. Nota: `releases/0.11.0.md`.
+- Com isso o lote E esta em producao (app instalavel, lembretes com push, "Meus posts" e registro de post antigo).
+- **Sem prova:** uso das telas pelo dono; push num celular de verdade; instalacao em iPhone e Android; chegada do e-mail de link de senha.
+
+## "Remover registro" (2026-12-03, nao commitado, nao publicado)
+
+- Spec `specs/0007/spec.md`. Botao na peca aberta pela agencia, so para post criado pelo atalho: vira cancelada e interna, some para o cliente, fica marcada e auditada (`content.post_removed`). Migration `20261208100000_fase45_remover_registro` (troca uma restricao), aplicada em dev e teste, volta ensaiada.
+- Prova: `python scripts/verificar.py --executar`: dados ficticios, lint, tipos, unitarios 764, integracao 423, build e HTTP 254 OK; o e2e **estourou o limite de 1800 s** no teste 85, sem falha. Limite de `e2e-playwright` em `quality/checks.json` subiu para 3600; e2e rodado de novo sozinho, no mesmo codigo, com o banco de teste recriado: 121 de 121 (26,8 min). O servidor de teste que sobrou na porta 3101 foi encerrado antes.
+- Falta: OK do dono para commit (inclui os registros da 0.11.0) e para preparar a 0.12.0.
+- Volta: a imagem 0.11.0 funciona com o banco novo; a volta do banco so funciona se nenhum registro tiver sido removido.

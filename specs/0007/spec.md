@@ -1,6 +1,6 @@
 # "Meus posts" com prévia (fase 4.5, lote E, parte 3)
 
-Estado: implementada e verificada em 2026-12-03, não publicada. Origem: pedido do dono de 2026-12-01; autorização em 2026-12-03 ("sim pode construir"), com um link real de post usado só para o teste manual (não vai para o repositório).
+Estado: em produção na 0.11.0 desde 2026-12-03. Origem: pedido do dono de 2026-12-01; autorização em 2026-12-03 ("sim pode construir"), com um link real de post usado só para o teste manual (não vai para o repositório).
 
 ## O que a entrega faz
 
@@ -23,6 +23,16 @@ Na tela Conteúdos da agência, para o que foi publicado fora do fluxo do portal
 - Fica marcada para sempre como registro (o banco não deixa marcar peça do fluxo nem tirar a marca); agência e cliente veem "sem aprovação no portal".
 - Só a agência (ADMIN ou STAFF atribuído). Recusa link inválido (Instagram só instagram.com), data futura ou anterior a 2015, ciclo encerrado ou de outro cliente e link repetido no mesmo cliente.
 - Migration `20261207100000_fase45_post_publicado` (uma coluna, uma restrição e um gatilho), com volta ensaiada.
+
+## Remover um registro feito por engano (autorizado em 2026-12-03, "Sim, construir"; ainda não publicado)
+
+Na peça aberta pela agência, botão **Remover registro**, com confirmação.
+
+- Vale só para peça criada pelo atalho, publicada ou analisada. Peça do fluxo do portal continua sem poder sair de publicada.
+- Nada é apagado: vira **cancelada** e **interna**, continua marcada ("Registro removido") e na auditoria. Some para o cliente.
+- Não há "desfazer": para corrigir, registra-se de novo; o mesmo link volta a ser aceito.
+- Só a agência (ADMIN ou STAFF atribuído).
+- Migration `20261208100000_fase45_remover_registro` (troca a restrição do banco), com volta ensaiada. A volta do banco só funciona se nenhum registro tiver sido removido; voltar a imagem não exige voltar o banco.
 
 ## Limites
 

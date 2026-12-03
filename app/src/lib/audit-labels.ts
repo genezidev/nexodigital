@@ -2,6 +2,7 @@
 const LABELS: Record<string, string> = {
   "client.created": "Cliente criado",
   "content.post_registered": "Publicação anterior registrada",
+  "content.post_removed": "Registro de publicação anterior removido",
   "reminder.created": "Lembrete agendado",
   "reminder.cancelled": "Lembrete cancelado",
   "client.purged": "Cliente excluído definitivamente",

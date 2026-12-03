@@ -1,7 +1,8 @@
 "use client";
 
-import { History } from "lucide-react";
+import { History, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { ConfirmAction } from "@/components/app/confirm-action";
 import { Field } from "@/components/app/field";
 import { FormDialog } from "@/components/app/form-dialog";
 import type { CycleOption } from "@/components/fase2/content-forms";
@@ -83,5 +84,25 @@ export function RegisterPostDialog({ clientId, cycles, today }: { clientId: stri
         </Field>
       </div>
     </FormDialog>
+  );
+}
+
+export function RemoveRegisteredPostButton({ clientId, contentId }: { clientId: string; contentId: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        <Trash2 aria-hidden="true" /> Remover registro
+      </Button>
+      <ConfirmAction
+        open={open}
+        onOpenChange={setOpen}
+        title="Remover este registro?"
+        description="O post some para o cliente e fica na sua lista como cancelado, com o histórico. Não dá para desfazer; para corrigir, registre de novo com os dados certos."
+        confirmLabel="Remover registro"
+        successMessage="Registro removido."
+        action={() => api.removeRegisteredPost(clientId, contentId)}
+      />
+    </>
   );
 }
