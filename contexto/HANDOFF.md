@@ -10,6 +10,17 @@
 - Design: design/DESIGN.md preenchido com os tokens da especificação
 - App: pasta `app/` (Next.js 16.4.6, React 19.3.0, Prisma 7.10.1 + @prisma/adapter-pg 7.10.1 + pg 8.23.1, Better Auth 1.7.27, Zod 4.6.7, Vitest 4.1.12, tsx 4.23.15, dotenv 18.0.10), versões fixas. Vitest 5.1.1 deu conflito com @types/node 20.
 
+## 0.13.0 publicada em producao (2026-12-04)
+
+- Publicada pelo dono em blocos. Backup antes: `nexo-20261204-095312.dump`. So a migration `20261209100000_fase4_lembretes_automaticos`. App healthy, `drain` 200 `errors: []`, publico OK. Volta (nao usada): `NEXO_VERSION=0.12.0`.
+- Proximo passo: conferir o disparo das 08:00 de 2026-12-05 (`grep ' daily ' /opt/backups/nexo/tarefas.log | tail -1`). Pode avisar o cliente sobre pendencias antigas.
+
+## 0.13.0 preparada (2026-12-03, historico)
+
+- Commit 2462d4b; imagem `eb540dcf456d`; pacote `.deploy-tmp/nexo-app-0.13.0.tar.gz`, sha256 `3cbda987bb701da1e97e0ebe17cec5e7988e1296f9c1be377feb983eece59a81`.
+- Registro e plano de volta em `releases/0.13.0.md`. Teste de subida e varreduras OK; Semgrep nao rodado.
+- Proximo passo: o dono publica em blocos (envio, carga, backup, migration, troca, conferencia).
+
 ## Banco e dados (feito nesta fase)
 
 - PostgreSQL 18.7 em `docker compose up -d db` (127.0.0.1:5433). Bancos `nexo_dev` e `nexo_test`. O Docker Desktop reiniciou o motor uma vez durante o trabalho; o volume persistiu.

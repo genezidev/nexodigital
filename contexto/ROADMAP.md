@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 75% feito · 25% falta** (61 de 81 itens)
+**Andamento do projeto: 77% feito · 23% falta** (62 de 81 itens)
 
-`███████████████████████░░░░░░░` 75%
+`███████████████████████░░░░░░░` 77%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -14,7 +14,7 @@
 | Publicação e infraestrutura | 4/8 | `█████░░░░░` 50% |
 | Fase 2.5: ajustes depois do teste do dono (2026-11-26) | 2/2 | `██████████` 100% |
 | Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27) | 5/5 | `██████████` 100% |
-| Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 9/11 | `████████░░` 82% |
+| Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 10/11 | `█████████░` 91% |
 | Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 24/26 | `█████████░` 92% |
 | Fase 5: segurança final, testes críticos, backups e acesso piloto | 0/7 | `░░░░░░░░░░` 0% |
 | Fase 6: integrações futuras (só depois de validadas) | 0/5 | `░░░░░░░░░░` 0% |
@@ -86,7 +86,7 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 - [x] Versão 0.7.0 preparada: imagem sem achados, teste de subida em banco descartável, nota da versão
 - [x] Publicar a 0.7.0 em produção (2026-12-01; falta só o dono conferir as telas no navegador)
 - [x] Lembretes restantes do agendador: aprovação parada, gravação pendente, reunião amanhã, ciclo perto do fim (construídos em 2026-12-03, spec 0008; ainda não publicados)
-- [ ] Publicar os lembretes automáticos (0.13.0)
+- [x] Publicar os lembretes automáticos (0.13.0), em produção desde 2026-12-04; falta conferir o primeiro disparo das 08:00
 - [ ] Importar o CSV real do Instagram como linha de base do primeiro cliente (quando o arquivo existir)
 
 ## Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento)

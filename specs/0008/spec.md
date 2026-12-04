@@ -1,6 +1,6 @@
 # Lembretes automáticos restantes (fase 4)
 
-Estado: construída em 2026-12-03; não publicada. Origem: spec 0005, P5. Regras aprovadas pelo dono em 2026-12-03 ("Sim, construir").
+Estado: construída em 2026-12-03; publicada na 0.13.0 em 2026-12-04. Origem: spec 0005, P5. Regras aprovadas pelo dono em 2026-12-03 ("Sim, construir").
 
 ## O que a entrega faz
 
