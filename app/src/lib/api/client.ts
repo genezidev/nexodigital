@@ -128,6 +128,17 @@ const KNOWN: Record<string, string> = {
   // D-0025 e D-0026
   MEDIA_LINK_DUPLICATE: "Este link já está cadastrado neste item.",
   SELF_MANAGE: "Você não pode alterar o próprio acesso.",
+  // Segundo fator de login (spec 0009)
+  INVALID_CODE: "Código incorreto. Confira o aplicativo autenticador.",
+  INVALID_BACKUP_CODE: "Código de recuperação incorreto ou já usado.",
+  CODE_ALREADY_USED: "Este código já foi usado. Espere o próximo aparecer no aplicativo.",
+  INVALID_TWO_FACTOR_COOKIE: "O pedido de código venceu. Entre de novo com e-mail e senha.",
+  TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: "Muitas tentativas. Entre de novo com e-mail e senha.",
+  ACCOUNT_TEMPORARILY_LOCKED: "Segundo fator travado por 15 minutos por excesso de erros.",
+  MFA_ALREADY_ENABLED: "O segundo fator já está ativo. Atualize a página.",
+  MFA_NOT_ENABLED: "O segundo fator não está ativo. Atualize a página.",
+  MFA_NOT_PENDING: "Comece a ativação de novo.",
+  MFA_REFUSED: "Não foi possível concluir. Atualize a página e tente de novo.",
 };
 
 const BY_STATUS: Record<number, string> = {
@@ -215,6 +226,9 @@ async function call<S extends z.ZodType>(method: string, path: string, schema: S
 const nothing = z.undefined();
 const okBody = z.object({ ok: z.literal(true) });
 const user = z.object({ user: z.object({ id: z.string() }) });
+// Login: ou ja entrou, ou falta o codigo do segundo fator (spec 0009).
+const signInOut = z.union([z.object({ twoFactorRedirect: z.literal(true) }), user]);
+const backupCodesOut = z.object({ backupCodes: z.array(z.string()) });
 
 // ---------- Fase 2 ----------
 // Mesmo molde: so a propria origem, resposta validada com Zod, erro traduzido. O cliente (clientId) das rotas
@@ -340,7 +354,13 @@ const apiFase2 = {
 
 export const api = {
   ...apiFase2,
-  login: (input: { email: string; password: string }) => call("POST", "/api/auth/sign-in/email", user, input),
+  login: (input: { email: string; password: string }) => call("POST", "/api/auth/sign-in/email", signInOut, input),
+  verifyLoginCode: (input: { code: string; trustDevice: boolean }, backup: boolean) =>
+    call("POST", `/api/auth/two-factor/${backup ? "verify-backup-code" : "verify-totp"}`, user, input),
+  mfaSetup: (input: { password: string }) => call("POST", "/api/me/mfa/setup", z.object({ qr: z.string().startsWith("data:image/png;base64,"), secret: z.string() }), input),
+  mfaConfirm: (input: { code: string }) => call("POST", "/api/me/mfa/confirm", backupCodesOut, input),
+  mfaDisable: (input: { password: string; code: string }) => call("POST", "/api/me/mfa/disable", okBody, input),
+  mfaBackupCodes: (input: { password: string; code: string }) => call("POST", "/api/me/mfa/backup-codes", backupCodesOut, input),
   logout: () => call("POST", "/api/auth/sign-out", z.object({ success: z.boolean() }), {}),
   requestPasswordReset: (input: { email: string }) =>
     call("POST", "/api/auth/request-password-reset", z.object({ status: z.boolean() }), { ...input, redirectTo: "/reset-password" }),

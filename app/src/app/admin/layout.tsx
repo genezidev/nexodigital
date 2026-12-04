@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AppShell, type NavEntry, type NavItem } from "@/components/app/shell";
 import { loadInitialNotifications } from "@/server/page-notifications";
 import { AccessDenied } from "@/components/app/states";
+import { MfaBanner } from "@/components/app/mfa-banner";
 import { ROLE_LABEL } from "@/lib/schemas";
 import { getPageActor } from "@/server/page-session";
 
@@ -82,6 +83,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       contextLabel={actor.role === "ADMIN" ? "Painel da agência" : "Equipe da agência"}
       profileHref="/admin/profile"
       notifications={await loadInitialNotifications(actor.userId)}
+      banner={isAdmin && !actor.twoFactorEnabled ? <MfaBanner /> : null}
     >
       {children}
     </AppShell>

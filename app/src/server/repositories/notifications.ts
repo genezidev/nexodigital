@@ -4,7 +4,8 @@ export type NotificationAudience = "AGENCY" | "CLIENT_APPROVERS" | "CLIENT_ALL" 
 
 export interface NewNotificationRow {
   userId: string;
-  clientId: string;
+  /** Vazio so no aviso de seguranca (o banco recusa nos outros tipos). */
+  clientId: string | null;
   clientName: string;
   type: string;
   title: string;

@@ -10,6 +10,13 @@
 - Design: design/DESIGN.md preenchido com os tokens da especificação
 - App: pasta `app/` (Next.js 16.4.6, React 19.3.0, Prisma 7.10.1 + @prisma/adapter-pg 7.10.1 + pg 8.23.1, Better Auth 1.7.27, Zod 4.6.7, Vitest 4.1.12, tsx 4.23.15, dotenv 18.0.10), versões fixas. Vitest 5.1.1 deu conflito com @types/node 20.
 
+## Segundo fator do administrador (2026-12-04, nao commitado, nao publicado)
+
+- Spec 0009 aprovada e construida: plugin `twoFactor`, rotas `/api/me/mfa/*` (so ADMIN), login em duas etapas, secao em Configuracoes, aviso no painel, comando `scripts/mfa-emergencia.mjs` (uso em `contexto/OPERACAO.md`).
+- Migration `20261210100000_fase5_segundo_fator` (volta em `prisma/rollback/`, ensaiada). Verificacao completa verde: 764 / 437 / 266 / e2e 123.
+- Proximo passo: com o OK do dono, commitar e preparar a 0.14.0. No teste de subida, incluir o comando de emergencia dentro da imagem.
+- Pendente: disparo das 08:00 de 2026-12-05 (lembretes da 0.13.0); QR num celular de verdade.
+
 ## 0.13.0 publicada em producao (2026-12-04)
 
 - Publicada pelo dono em blocos. Backup antes: `nexo-20261204-095312.dump`. So a migration `20261209100000_fase4_lembretes_automaticos`. App healthy, `drain` 200 `errors: []`, publico OK. Volta (nao usada): `NEXO_VERSION=0.12.0`.

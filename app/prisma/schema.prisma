@@ -60,6 +60,9 @@ model User {
   mustChangePassword    Boolean             @default(false) @map("must_change_password")
   tempPasswordExpiresAt DateTime?           @map("temp_password_expires_at") @db.Timestamptz(3)
   themePreference       ThemePreference     @default(SYSTEM) @map("theme_preference")
+  // Spec 0009: segundo fator de login (so ADMIN pode ativar).
+  twoFactorEnabled      Boolean             @default(false) @map("two_factor_enabled")
+  twoFactor             TwoFactor?
   remindersCreated      ScheduledReminder[]
   pushSubscriptions     PushSubscription[]
   pushOutbox            PushOutbox[]
@@ -159,6 +162,21 @@ model Account {
   @@unique([providerId, accountId])
   @@index([userId])
   @@map("accounts")
+}
+
+// Spec 0009: segundo fator (plugin twoFactor do Better Auth). Segredo e codigos de recuperacao ficam cifrados.
+model TwoFactor {
+  id                      String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                  String    @unique @map("user_id") @db.Uuid
+  secret                  String
+  backupCodes             String    @map("backup_codes")
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0) @map("failed_verification_count")
+  lockedUntil             DateTime? @map("locked_until") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("two_factor")
 }
 
 // Usado pelo Better Auth para o token de redefinicao de senha (identifier guardado como hash
@@ -825,7 +843,7 @@ model AppSetting {
 model Notification {
   id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId     String    @map("user_id") @db.Uuid
-  clientId   String    @map("client_id") @db.Uuid
+  clientId   String?   @map("client_id") @db.Uuid
   clientName String    @map("client_name")
   type       String
   title      String
@@ -838,7 +856,7 @@ model Notification {
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   user   User          @relation(fields: [userId], references: [id], onDelete: Restrict)
-  client Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  client Client?       @relation(fields: [clientId], references: [id], onDelete: Restrict)
   outbox EmailOutbox[]
   push   PushOutbox?
 

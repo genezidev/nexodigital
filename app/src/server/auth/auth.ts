@@ -1,8 +1,9 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { admin } from "better-auth/plugins";
+import { admin, twoFactor } from "better-auth/plugins";
 import { createAccessControl } from "better-auth/plugins/access";
 import { defaultStatements } from "better-auth/plugins/admin/access";
+import { MFA_BACKUP_CODES, MFA_CHALLENGE_SECONDS, MFA_ISSUER, MFA_TRUST_DEVICE_SECONDS } from "@/server/auth/mfa-policy";
 import { SUPPORT_SESSION_SECONDS } from "@/server/auth/support-policy";
 import { INTERNAL_IP_HEADER } from "@/server/http/client-ip";
 import { systemContextForSession } from "@/server/authorization/context";
@@ -89,9 +90,12 @@ export function createAuth(db: Db, options: AuthOptions) {
             );
             return { data: { ...session, activeClientId: memberships.length === 1 ? memberships[0].clientId : null } };
           },
-          after: async (session) => {
+          after: async (session, context) => {
             // Acesso de suporte nao conta como "ultimo acesso" da pessoa.
             if ((session as { impersonatedBy?: string | null }).impersonatedBy) return;
+            // Com segundo fator, a sessao criada na etapa da senha ainda nao vale: quem grava o acesso e a porta de entrada,
+            // depois do codigo (api/auth/[...all]/route.ts).
+            if (context?.path === "/sign-in/email" && (await db.user.findUnique({ where: { id: session.userId }, select: { twoFactorEnabled: true } }))?.twoFactorEnabled) return;
             await db.user.update({ where: { id: session.userId }, data: { lastLoginAt: new Date() } });
           },
         },
@@ -99,6 +103,14 @@ export function createAuth(db: Db, options: AuthOptions) {
     },
     plugins: [
       admin({ defaultRole: "USER", adminRoles: ["ADMIN"], ac: accessControl, roles: ROLES, impersonationSessionDuration: SUPPORT_SESSION_SECONDS }),
+      // Segundo fator (spec 0009). Ativar e desativar so pelas rotas do app (/api/me/mfa/*, so ADMIN): em /api/auth so entram
+      // as duas rotas de conferencia do codigo durante o login.
+      twoFactor({
+        issuer: MFA_ISSUER,
+        twoFactorCookieMaxAge: MFA_CHALLENGE_SECONDS,
+        trustDeviceMaxAge: MFA_TRUST_DEVICE_SECONDS,
+        backupCodeOptions: { amount: MFA_BACKUP_CODES, storeBackupCodes: "encrypted" },
+      }),
     ],
   });
 }

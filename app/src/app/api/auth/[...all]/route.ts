@@ -1,13 +1,14 @@
 import { getAuth } from "@/server/auth/instance";
 import { isEmailDeliveryAvailable } from "@/server/config/email";
 import { getActor } from "@/server/http/actor";
-import { guardAuthRequest } from "@/server/http/auth-guard";
+import { finishSecondFactor, finishSignIn } from "@/server/http/auth-second-factor";
+import { guardAuthRequest, SECOND_FACTOR_PATHS } from "@/server/http/auth-guard";
 import { SupportReadOnlyError, TempPasswordExpiredError } from "@/server/errors";
 import { errorResponse, isNextControlFlow, json, newRequestId } from "@/server/http/respond";
 
 // Porta de entrada do Better Auth. Lista de permissao: so as rotas que a interface usa chegam ao
 // Better Auth; o resto (inclusive /admin/* do plugin, que pularia a auditoria do app) responde 404.
-const ALLOWED = new Set(["/sign-in/email", "/sign-out", "/get-session", "/change-password", "/request-password-reset", "/reset-password"]);
+const ALLOWED = new Set(["/sign-in/email", "/sign-out", "/get-session", "/change-password", "/request-password-reset", "/reset-password", ...SECOND_FACTOR_PATHS]);
 const RESET_CALLBACK = /^\/reset-password\/[A-Za-z0-9_-]{10,200}$/;
 
 function relativePath(req: Request): string {
@@ -35,10 +36,18 @@ async function handle(req: Request): Promise<Response> {
       if (actor?.support) throw new SupportReadOnlyError();
       if (actor?.tempPasswordExpired) throw new TempPasswordExpiredError();
     }
+    // A conferencia do codigo aqui e so a do login (sem sessao). Com sessao o Better Auth nao conta tentativas: ativar e
+    // desativar passam pelas rotas do app.
+    if (SECOND_FACTOR_PATHS.has(path) && (await getActor(req.headers))) {
+      return json({ error: { code: "NOT_FOUND", message: "Nao encontrado.", requestId } }, 404, requestId);
+    }
     // Limite de tentativas (IP validado e e-mail) e saneamento do cabecalho de IP antes do Better Auth.
     const guarded = await guardAuthRequest(req, path);
-    const response = await getAuth().handler(guarded.request);
-    await guarded.finish(response.status);
+    const sent = SECOND_FACTOR_PATHS.has(path) ? guarded.request.clone() : null;
+    let response = await getAuth().handler(guarded.request);
+    if (path === "/sign-in/email") await guarded.finish(response.status, await finishSignIn(response));
+    else await guarded.finish(response.status);
+    if (sent) response = await finishSecondFactor(req, path, sent, response, requestId);
     response.headers.set("Cache-Control", "no-store");
     return response;
   } catch (error) {

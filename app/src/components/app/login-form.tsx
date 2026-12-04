@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Lock, Mail } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { SecondFactorForm } from "@/components/app/second-factor-form";
 import { useForm } from "react-hook-form";
 import { Field, FormError, PasswordInput, describedBy } from "@/components/app/field";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { loginSchema, type LoginInput } from "@/lib/schemas";
 
 export function LoginForm({ next }: { next: string }) {
   const [formError, setFormError] = useState<string | null>(null);
+  const [needsCode, setNeedsCode] = useState(false);
   const {
     register,
     handleSubmit,
@@ -23,12 +25,28 @@ export function LoginForm({ next }: { next: string }) {
   async function onSubmit(values: LoginInput) {
     setFormError(null);
     try {
-      await api.login(values);
+      const result = await api.login(values);
+      if ("twoFactorRedirect" in result) {
+        setNeedsCode(true);
+        return;
+      }
       // Navegacao completa: o servidor decide o destino pelo papel e nada da tela de login sobrevive.
       hardNavigate(next);
     } catch (error) {
       setFormError(error instanceof ApiError ? error.message : "Não foi possível entrar. Tente novamente.");
     }
+  }
+
+  if (needsCode) {
+    return (
+      <SecondFactorForm
+        next={next}
+        onRestart={(message) => {
+          setNeedsCode(false);
+          setFormError(message);
+        }}
+      />
+    );
   }
 
   return (

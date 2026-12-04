@@ -50,7 +50,8 @@ interface Rule {
 }
 
 const RESET_CALLBACK = /^\/reset-password\/[A-Za-z0-9_-]{10,200}$/;
-const JSON_BODY_PATHS = new Set(["/sign-in/email", "/request-password-reset", "/reset-password", "/change-password"]);
+export const SECOND_FACTOR_PATHS = new Set(["/two-factor/verify-totp", "/two-factor/verify-backup-code"]);
+const JSON_BODY_PATHS = new Set(["/sign-in/email", "/request-password-reset", "/reset-password", "/change-password", ...SECOND_FACTOR_PATHS]);
 
 function ruleFor(path: string): Rule {
   switch (path) {
@@ -61,6 +62,10 @@ function ruleFor(path: string): Rule {
     case "/reset-password":
     case "/change-password":
       return { windowSeconds: 60, max: 5 };
+    // O teto por pedido (5) e por conta (10 erros, 15 min) e do Better Auth; este e o limite por origem.
+    case "/two-factor/verify-totp":
+    case "/two-factor/verify-backup-code":
+      return { windowSeconds: 60, max: 10 };
     default:
       return { windowSeconds: 10, max: 100 };
   }
@@ -92,6 +97,12 @@ function isJsonContentType(header: string | null): boolean {
   return (header?.split(";")[0]?.trim().toLowerCase() ?? "") === "application/json";
 }
 
+/** Marca "esta conta ja entrou a partir deste IP" depois do segundo fator (mesma chave usada no login so com senha). */
+export async function markSignedInFrom(req: Request, email: string): Promise<void> {
+  const ip = clientIpFromRequest(req);
+  if (ip) await markKnownGood(getDb(), `app:auth-ok:${sha(email.trim().toLowerCase())}:${ip}`);
+}
+
 /** Corpo JSON como objeto, lido como o Better Auth le (UTF-8, BOM removido). Qualquer outra coisa: 400. */
 function parseJsonObject(text: string): Record<string, unknown> {
   let value: unknown;
@@ -110,8 +121,13 @@ const nonEmptyString = (value: unknown, max: number): string | undefined =>
 export interface GuardedAuthRequest {
   /** Requisicao a repassar ao Better Auth: cabecalho de IP interno recalculado e corpo canonico. */
   request: Request;
-  /** Chamar com o status da resposta do Better Auth: julga a tentativa de login (falha, sucesso ou nenhuma das duas). */
-  finish: (status: number) => Promise<void>;
+  /** E-mail informado no login (normalizado), quando a rota e a de entrada. */
+  email?: string;
+  /**
+   * Chamar com o status da resposta do Better Auth: julga a tentativa de login (falha, sucesso ou nenhuma das duas).
+   * `pendingSecondFactor`: a senha conferiu mas falta o codigo; nao e falha e ainda nao e "ja entrou deste IP".
+   */
+  finish: (status: number, pendingSecondFactor?: boolean) => Promise<void>;
 }
 
 /**
@@ -132,7 +148,8 @@ export async function guardAuthRequest(req: Request, path: string): Promise<Guar
   if (hasBody) {
     if (!isJsonContentType(req.headers.get("content-type"))) throw new UnsupportedMediaTypeError();
     const body = parseJsonObject(await readBodyLimited(req));
-    canonicalBody = JSON.stringify(body);
+    // Na conferencia do codigo so dois campos passam (nada de `disableSession` ou o que mais o navegador inventar).
+    canonicalBody = JSON.stringify(SECOND_FACTOR_PATHS.has(normalized) ? { code: typeof body.code === "string" ? body.code.trim().slice(0, 32) : "", trustDevice: body.trustDevice === true } : body);
     if (normalized === "/change-password" && typeof body.newPassword === "string" && body.newPassword === body.currentPassword) {
       // Trocar pela mesma senha encerraria a exigencia sem trocar nada.
       throw new DomainRuleError("SAME_PASSWORD", "A nova senha precisa ser diferente da atual.");
@@ -196,9 +213,13 @@ export async function guardAuthRequest(req: Request, path: string): Promise<Guar
   }
   return {
     request,
-    finish: async (status) => {
+    email,
+    finish: async (status, pendingSecondFactor = false) => {
       if (!globalKey) return;
-      if (status === 200) {
+      if (status === 200 && pendingSecondFactor) {
+        if (pairKey) await refundRateLimit(db, pairKey);
+        await refundRateLimit(db, globalKey);
+      } else if (status === 200) {
         if (pairKey) await resetRateLimit(db, pairKey);
         await refundRateLimit(db, globalKey);
         if (okKey) await markKnownGood(db, okKey);

@@ -13,6 +13,8 @@ export interface SessionActor extends Actor {
   /** Cliente ativo gravado PELO SERVIDOR na sessao. So vira contexto apos resolveTenantContext. */
   activeClientId: string | null;
   themePreference: "SYSTEM" | "LIGHT" | "DARK";
+  /** Segundo fator ativo nesta conta (spec 0009). */
+  twoFactorEnabled: boolean;
   /** Senha temporaria: ate criar a propria, a pessoa nao acessa nada. Sempre falso no modo suporte (que so le). */
   mustChangePassword: boolean;
   tempPasswordExpired: boolean;
@@ -44,6 +46,7 @@ export async function getActor(headers: Headers): Promise<SessionActor | null> {
     banned?: boolean | null;
     banExpires?: Date | null;
     themePreference?: string | null;
+    twoFactorEnabled?: boolean | null;
   };
   const session = result.session as typeof result.session & { activeClientId?: string | null; impersonatedBy?: string | null };
   if (user.banned && (!user.banExpires || new Date(user.banExpires).getTime() > Date.now())) return null;
@@ -73,6 +76,7 @@ export async function getActor(headers: Headers): Promise<SessionActor | null> {
     sessionToken: session.token,
     activeClientId: session.activeClientId ?? null,
     themePreference: theme,
+    twoFactorEnabled: user.twoFactorEnabled === true,
     mustChangePassword,
     tempPasswordExpired: mustChangePassword && expires <= Date.now(),
     support,

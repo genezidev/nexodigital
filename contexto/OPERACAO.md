@@ -42,6 +42,16 @@ Backup fora da VPS (Cloudflare R2): ainda não configurado.
 | Data | O que houve | Causa | Prevenção |
 |---|---|---|---|
 
+## Segundo fator do administrador: perdi o celular e os códigos
+
+Só vale depois de publicada a versão que traz a spec 0009. Roda dentro da VPS; troque `SEU_EMAIL` pelo e-mail da conta. Remove o segundo fator, derruba as sessões e não muda a senha. Depois, entrar com a senha e ativar de novo.
+
+```bash
+cd /opt/nexo && export NEXO_VERSION=$(grep '^NEXO_VERSION=' .env | cut -d= -f2) && docker compose -f compose.prod.yaml run --rm -e PROVISIONAR_HOST_PERMITIDO=db:5432 tools node scripts/mfa-emergencia.mjs --ambiente=producao --confirmo=producao --email=SEU_EMAIL
+```
+
+Trocar a `BETTER_AUTH_SECRET` invalida o segundo fator de todos: rodar o comando para cada administrador.
+
 ## Pedidos de quem usa (LGPD)
 
 Procedimento ainda não escrito (item do roadmap). A exclusão definitiva de cliente existe na tela da agência.

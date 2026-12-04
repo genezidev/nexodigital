@@ -2,7 +2,7 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 77% feito · 23% falta** (62 de 81 itens)
+**Andamento do projeto: 77% feito · 23% falta** (63 de 82 itens)
 
 `███████████████████████░░░░░░░` 77%
 
@@ -16,7 +16,7 @@
 | Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27) | 5/5 | `██████████` 100% |
 | Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 10/11 | `█████████░` 91% |
 | Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 24/26 | `█████████░` 92% |
-| Fase 5: segurança final, testes críticos, backups e acesso piloto | 0/7 | `░░░░░░░░░░` 0% |
+| Fase 5: segurança final, testes críticos, backups e acesso piloto | 1/8 | `█░░░░░░░░░` 12% |
 | Fase 6: integrações futuras (só depois de validadas) | 0/5 | `░░░░░░░░░░` 0% |
 
 <!-- BARRA:FIM -->
@@ -130,7 +130,8 @@ Lote E, recursos novos:
 ## Fase 5: segurança final, testes críticos, backups e acesso piloto
 
 - [ ] Revisão independente de segurança final (adiada para o fim, por decisão do dono)
-- [ ] MFA para o administrador
+- [x] MFA para o administrador (construído em 2026-12-04, spec 0009; ainda não publicado)
+- [ ] Publicar o segundo fator (0.14.0) e ativar na conta do dono, testando com o celular
 - [ ] LGPD: retenção, exportação e exclusão de dados
 - [ ] Limpeza da VPS: remover imagens antigas (0.2.0 a 0.4.0) e conferir espaço
 - [ ] Cadastro do primeiro cliente real (logo, plano, contrato anexado manualmente pelo gestor)
