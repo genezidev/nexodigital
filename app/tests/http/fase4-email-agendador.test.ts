@@ -34,7 +34,7 @@ describe("rota de tarefas agendadas", () => {
     const r = await http("/api/internal/jobs/daily", { method: "POST", body: {}, headers: { "x-job-secret": SECRET } });
     expect(r.status).toBe(200);
     const body = r.json as { reminders: number; digests: number; errors: string[]; drain: Record<string, unknown> };
-    expect(Object.keys(body).sort()).toEqual(["digests", "drain", "errors", "push", "reminders", "scheduled"]);
+    expect(Object.keys(body).sort()).toEqual(["digests", "drain", "errors", "followUps", "push", "reminders", "scheduled"]);
     expect(body.errors).toEqual([]);
     expect(r.text).not.toContain("@");
     const d = await http("/api/internal/jobs/drain", { method: "POST", body: {}, headers: { "x-job-secret": SECRET } });

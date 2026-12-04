@@ -499,9 +499,28 @@ A revisao independente da fase 2 (somente leitura, nada foi executado pelo revis
 - Com isso o lote E esta em producao (app instalavel, lembretes com push, "Meus posts" e registro de post antigo).
 - **Sem prova:** uso das telas pelo dono; push num celular de verdade; instalacao em iPhone e Android; chegada do e-mail de link de senha.
 
-## "Remover registro" (2026-12-03, nao commitado, nao publicado)
+## "Remover registro" (2026-12-03, commit 712e941)
 
 - Spec `specs/0007/spec.md`. Botao na peca aberta pela agencia, so para post criado pelo atalho: vira cancelada e interna, some para o cliente, fica marcada e auditada (`content.post_removed`). Migration `20261208100000_fase45_remover_registro` (troca uma restricao), aplicada em dev e teste, volta ensaiada.
 - Prova: `python scripts/verificar.py --executar`: dados ficticios, lint, tipos, unitarios 764, integracao 423, build e HTTP 254 OK; o e2e **estourou o limite de 1800 s** no teste 85, sem falha. Limite de `e2e-playwright` em `quality/checks.json` subiu para 3600; e2e rodado de novo sozinho, no mesmo codigo, com o banco de teste recriado: 121 de 121 (26,8 min). O servidor de teste que sobrou na porta 3101 foi encerrado antes.
-- Falta: OK do dono para commit (inclui os registros da 0.11.0) e para preparar a 0.12.0.
 - Volta: a imagem 0.11.0 funciona com o banco novo; a volta do banco so funciona se nenhum registro tiver sido removido.
+
+## 0.12.0 publicada em producao (2026-12-03)
+
+- Commit 712e941, imagem `ee368c427068`. O dono rodou os blocos: envio retomado com `sftp reput` (o `scp` caiu em 1%), sha256 OK, backup `nexo-20261203-154824.dump`, migration `20261208100000_fase45_remover_registro`, `NEXO_VERSION=0.12.0` healthy; `drain` 200 com `errors: []`; site publico 200; `/portal/posts` sem login 307. Volta (nao usada): `NEXO_VERSION=0.11.0`. Nota: `releases/0.12.0.md`.
+- Registros desta publicacao ainda nao commitados.
+- **Sem prova:** uso das telas pelo dono (inclusive "Remover registro"); push num celular de verdade; instalacao em iPhone e Android; chegada do e-mail de link de senha.
+- Pendencia da VPS vista na entrada: "System restart required" e atualizacoes pendentes (32, 2 de seguranca padrao). Tratar em janela propria, com backup antes.
+
+## VPS: atualizacao do sistema preparada e adiada (2026-12-03)
+
+- Roteiro `docs/atualizar-vps.md`; `contexto/OPERACAO.md` criado. O dono rodou inspecao e ajustes: `casaperto-redis` com `restart=no`; backups dos dois bancos copiados para o computador dele. **Nada foi atualizado nem reiniciado.** `libtiff6` (seguranca) e o reinicio continuam pendentes.
+- O dono adiou para o final conferir snapshot e console do provedor e pediu para seguir o desenvolvimento.
+
+## Lembretes automaticos restantes (2026-12-03, nao commitado, nao publicado)
+
+- Spec `specs/0008/spec.md` (regras aprovadas pelo dono). `services/follow-ups.ts` dentro da tarefa diaria; migration `20261209100000_fase4_lembretes_automaticos` (colunas `status_since` com gatilho, tabela `item_followups` so do sistema, 4 tipos de aviso), aplicada em dev e teste, volta ensaiada, diff do schema vazio.
+- Prova: `python scripts/verificar.py --executar` verde de uma vez: dados ficticios, lint, tipos, unitarios 764, integracao 433, build, HTTP 255, e2e 122 de 122. A rodada anterior falhou em dois pontos, corrigidos: chave `followUps` na resposta esperada e um selo medido no meio da animacao em `fase4-melhorias`.
+- Atencao ao publicar: pendencias antigas contam pela ultima alteracao; o primeiro disparo (08:00) pode avisar o cliente real sobre elas.
+- Achado anterior, nao corrigido: o menu do sino aberto tem falhas de acessibilidade (no roadmap).
+- Volta: a imagem 0.12.0 funciona com o banco novo.

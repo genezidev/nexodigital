@@ -523,6 +523,8 @@ model Content {
   internalNotes           String?       @map("internal_notes")
   cancelReason            String?       @map("cancel_reason")
   cancelledAt             DateTime?     @map("cancelled_at") @db.Timestamptz(3)
+  // Spec 0008: desde quando esta na situacao atual; quem grava e o gatilho.
+  statusSince DateTime? @map("status_since") @db.Timestamptz(3)
   createdAt               DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt               DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -638,6 +640,8 @@ model Script {
   referenceLinks         Json         @default("[]") @map("reference_links")
   checklist              Json         @default("[]")
   status                 ScriptStatus @default(RASCUNHO)
+  // Spec 0008: desde quando esta na situacao atual; quem grava e o gatilho.
+  statusSince DateTime? @map("status_since") @db.Timestamptz(3)
   createdAt              DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt              DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -1495,4 +1499,16 @@ model PushOutbox {
   notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
 
   @@map("push_outbox")
+}
+
+/// Controle de repeticao dos lembretes automaticos (spec 0008). So o sistema le e escreve.
+model ItemFollowup {
+  kind     String
+  entityId String   @map("entity_id") @db.Uuid
+  since    DateTime @db.Timestamptz(3)
+  sent     Int
+  lastOn   DateTime @map("last_on") @db.Date
+
+  @@id([kind, entityId])
+  @@map("item_followups")
 }

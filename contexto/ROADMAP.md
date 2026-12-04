@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 75% feito · 25% falta** (59 de 79 itens)
+**Andamento do projeto: 75% feito · 25% falta** (61 de 81 itens)
 
-`██████████████████████░░░░░░░░` 75%
+`███████████████████████░░░░░░░` 75%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -14,8 +14,8 @@
 | Publicação e infraestrutura | 4/8 | `█████░░░░░` 50% |
 | Fase 2.5: ajustes depois do teste do dono (2026-11-26) | 2/2 | `██████████` 100% |
 | Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27) | 5/5 | `██████████` 100% |
-| Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 8/10 | `████████░░` 80% |
-| Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 23/25 | `█████████░` 92% |
+| Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 9/11 | `████████░░` 82% |
+| Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 24/26 | `█████████░` 92% |
 | Fase 5: segurança final, testes críticos, backups e acesso piloto | 0/7 | `░░░░░░░░░░` 0% |
 | Fase 6: integrações futuras (só depois de validadas) | 0/5 | `░░░░░░░░░░` 0% |
 
@@ -56,7 +56,7 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 - [x] VPS: imagem Docker, compose, Nginx, segredos fora do Git, runbook
 - [x] HTTPS no ar em `nexo.genezi.com.br` e primeiro acesso do dono (2026-11-25)
 - [x] Backup diário do banco com restauração testada (2026-11-26)
-- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.7.1, 0.8.0 e 0.9.0
+- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.7.1, 0.8.0, 0.9.0, 0.10.0, 0.11.0 e 0.12.0
 - [ ] Cópia do backup fora da VPS (decisão do dono: Cloudflare R2)
 - [ ] Cloudflare na frente (proxy) com HTTPS ponta a ponta
 - [ ] CSP com nonce (hoje a política é mais frouxa, anotada como B-3)
@@ -85,7 +85,8 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 - [x] Painéis do cliente e da agência (em produção na 0.7.0)
 - [x] Versão 0.7.0 preparada: imagem sem achados, teste de subida em banco descartável, nota da versão
 - [x] Publicar a 0.7.0 em produção (2026-12-01; falta só o dono conferir as telas no navegador)
-- [ ] Lembretes restantes do agendador: aprovação parada, gravação pendente, reunião amanhã, ciclo perto do fim
+- [x] Lembretes restantes do agendador: aprovação parada, gravação pendente, reunião amanhã, ciclo perto do fim (construídos em 2026-12-03, spec 0008; ainda não publicados)
+- [ ] Publicar os lembretes automáticos (0.13.0)
 - [ ] Importar o CSV real do Instagram como linha de base do primeiro cliente (quando o arquivo existir)
 
 ## Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento)
@@ -119,8 +120,9 @@ Lote E, recursos novos:
 - [x] Aba "Meus posts" do cliente com prévia de cada postagem e link para o Instagram (em produção na 0.11.0)
 - [x] Atalho "Registrar post já publicado" para os posts anteriores ao portal, marcado como registro sem aprovação (em produção na 0.11.0)
 - [x] Publicar a 0.11.0 com "Meus posts" e o atalho (2026-12-03)
-- [x] Opção "Remover registro" para corrigir um post registrado por engano (construída em 2026-12-03)
-- [ ] Publicar a 0.12.0 com "Remover registro"
+- [x] Opção "Remover registro" para corrigir um post registrado por engano (em produção na 0.12.0)
+- [x] Publicar a 0.12.0 com "Remover registro" (2026-12-03)
+- [ ] Aplicar as atualizações pendentes do sistema da VPS e reiniciar: **adiado pelo dono para o final** (2026-12-03). Já feito: inspeção, Redis antigo do casaperto sem religar sozinho, backups copiados para o computador do dono. Falta: ver no painel do provedor se há snapshot e console de emergência, atualizar e reiniciar (`docs/atualizar-vps.md`)
 - [x] Notificações agendadas pela agência para lembrar o cliente de tarefas, com aviso no celular (em produção na 0.10.0; falta testar num celular de verdade)
 - [x] PWA: cartão para instalar o aplicativo, com o passo a passo para iPhone (em produção na 0.10.0; falta testar num celular de verdade)
 - [x] Publicar a 0.10.0 com o aplicativo instalável e os lembretes (2026-12-03)
@@ -150,4 +152,5 @@ Lote E, recursos novos:
 - Cobrança "a vencer" no painel da agência
 - Painel da agência por consulta agregada se passar de 50 clientes
 - Participantes de reunião como contas, não só nomes
+- Menu do sino aberto tem falhas de acessibilidade anteriores (estrutura de lista dentro do menu; achado em 2026-12-03)
 - Pedido 14 da lista de 2026-12-01 chegou em branco: aguardando o dono

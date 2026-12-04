@@ -1,0 +1,56 @@
+# Operação
+
+Nunca escreva valor de senha, chave ou token aqui: só onde fica guardado e quem tem acesso.
+
+## Onde roda
+
+| Ambiente | Endereço | Onde está hospedado | Como publicar | Como voltar |
+|---|---|---|---|---|
+| produção | https://nexo.genezi.com.br | VPS compartilhada, `/opt/nexo` (Docker Compose; app em 127.0.0.1:3010 atrás do Nginx do painel) | blocos da release (`releases/<versao>.md`), executados pelo dono | `NEXO_VERSION` anterior e `docker compose up -d app` |
+| staging | não há ambiente separado | teste de subida da imagem num banco descartável no computador | | |
+
+## Quem é avisado
+
+- Alertas da VPS chegam no Telegram do dono (scripts em `/opt/scripts`). O Nexo ainda não tem alerta próprio.
+- Responsável: o dono. Substituto: não definido.
+
+## Monitoramento
+
+- Erros e logs: `docker compose -f compose.prod.yaml logs app` na VPS.
+- Tarefas agendadas: `/opt/backups/nexo/tarefas.log`.
+- Monitor externo do site: não há (item do roadmap).
+
+## Rotina
+
+| Quando | O que conferir |
+|---|---|
+| Toda semana | Erros nos logs; backup do dia em `/opt/backups/nexo` |
+| Todo mês | `python scripts/conferir_versoes.py` e varredura de dependências (`playbook/varreduras.md`); atualizações do sistema (`docs/atualizar-vps.md`) |
+| A cada três meses | `restaurar-teste.sh` na VPS; acessos revisados |
+| Antes de vencer | Certificado do Nexo expira em 2027-02-23 (renovação automática ainda sem prova) |
+
+Backup fora da VPS (Cloudflare R2): ainda não configurado.
+
+## Incidente
+
+1. Confirmar o problema e quem é afetado.
+2. Avisar o responsável e, se preciso, quem usa.
+3. Conter antes de investigar: voltar a versão, como no plano de volta da release.
+4. Corrigir com teste que reproduz a falha.
+5. Registrar abaixo.
+
+| Data | O que houve | Causa | Prevenção |
+|---|---|---|---|
+
+## Pedidos de quem usa (LGPD)
+
+Procedimento ainda não escrito (item do roadmap). A exclusão definitiva de cliente existe na tela da agência.
+
+## Acessos
+
+| Serviço | Para quê | Quem tem acesso | Onde a credencial fica guardada |
+|---|---|---|---|
+| VPS | hospedagem | dono, por chave SSH com frase-senha | computador do dono |
+| Segredos do app | execução | root na VPS | `/opt/nexo/segredos/` |
+| Resend | e-mail | dono | painel do Resend e `app.env` |
+| Cloudflare | DNS | dono | painel da Cloudflare |

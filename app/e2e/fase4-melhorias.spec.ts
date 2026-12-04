@@ -72,6 +72,8 @@ test.describe.serial("fase 4: melhorias", () => {
 
     await card.getByRole("button", { name: /Compartilhar com o cliente/ }).click();
     await expect(page.getByText(/Compartilhada\. O cliente vê quando estiver concluída/)).toBeVisible();
+    // o aviso aparece antes da tela atualizar; sem esperar o selo, o axe pode medir a cor no meio da transicao
+    await expect(card.getByText("Compartilhada", { exact: true })).toBeVisible();
     await axe(page, "admin melhorias");
     await context.close();
   });

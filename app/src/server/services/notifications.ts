@@ -28,7 +28,11 @@ export type NotificationType =
   | "REPORT_PUBLISHED"
   | "CONTRACT_SHARED"
   | "IMPROVEMENT_SHARED"
-  | "MEETING_SHARED";
+  | "MEETING_SHARED"
+  | "APPROVAL_PENDING"
+  | "RECORDING_PENDING"
+  | "MEETING_TOMORROW"
+  | "CYCLE_ENDING";
 
 const TITLE: Record<NotificationType, string> = {
   CONTENT_SENT_FOR_APPROVAL: "Peça aguardando a sua aprovação",
@@ -46,6 +50,10 @@ const TITLE: Record<NotificationType, string> = {
   CONTRACT_SHARED: "Contrato disponível para você",
   IMPROVEMENT_SHARED: "Nova melhoria concluída para você",
   MEETING_SHARED: "Reunião compartilhada com você",
+  APPROVAL_PENDING: "Ainda falta a sua aprovação",
+  RECORDING_PENDING: "Gravação pendente",
+  MEETING_TOMORROW: "Reunião amanhã",
+  CYCLE_ENDING: "Ciclo perto do fim",
 };
 
 export type NotificationTarget = { kind: "content" | "script" | "invoice" | "report" | "contract" | "improvement" | "meeting"; id: string } | { kind: "client" };

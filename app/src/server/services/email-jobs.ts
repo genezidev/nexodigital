@@ -5,6 +5,7 @@ import { systemContextForMaintenance } from "@/server/authorization/context";
 import { localDate } from "@/server/domain/local-date";
 import { sendEmail, type OutgoingEmail } from "@/server/email/mailer";
 import { digestEmail, notificationEmail } from "@/server/email/templates";
+import { createFollowUps } from "@/server/services/follow-ups";
 import { drainPush, type PushResult, type SendPushFn } from "@/server/services/push";
 import { runDueReminders, type ReminderRun } from "@/server/services/reminders";
 
@@ -184,9 +185,9 @@ export async function drainOutbox(db: Db, now: Date = new Date(), send: SendFn =
   return result;
 }
 
-/** Tarefa das 08:00: lembretes, resumo do dia e envio da fila. Cada etapa e isolada: uma falha nao impede as outras. */
+/** Tarefa das 08:00: lembretes (cobranca e pendencias paradas), resumo do dia e envio da fila. Cada etapa e isolada: uma falha nao impede as outras. */
 export async function runDaily(db: Db, now: Date = new Date(), send: SendFn = sendEmail) {
-  const out = { reminders: 0, digests: 0, drain: null as DrainResult | null, scheduled: null as ReminderRun | null, push: null as PushResult | null, errors: [] as string[] };
+  const out = { reminders: 0, followUps: 0, digests: 0, drain: null as DrainResult | null, scheduled: null as ReminderRun | null, push: null as PushResult | null, errors: [] as string[] };
   try {
     out.scheduled = await runDueReminders(db, now);
   } catch (error) {
@@ -196,6 +197,11 @@ export async function runDaily(db: Db, now: Date = new Date(), send: SendFn = se
     out.reminders = await createInvoiceReminders(db);
   } catch (error) {
     out.errors.push(`lembretes:${errorName(error)}`);
+  }
+  try {
+    out.followUps = await createFollowUps(db, now);
+  } catch (error) {
+    out.errors.push(`pendencias:${errorName(error)}`);
   }
   try {
     out.digests = await enqueueDailyDigests(db, now);

@@ -24,7 +24,7 @@ Na tela Conteúdos da agência, para o que foi publicado fora do fluxo do portal
 - Só a agência (ADMIN ou STAFF atribuído). Recusa link inválido (Instagram só instagram.com), data futura ou anterior a 2015, ciclo encerrado ou de outro cliente e link repetido no mesmo cliente.
 - Migration `20261207100000_fase45_post_publicado` (uma coluna, uma restrição e um gatilho), com volta ensaiada.
 
-## Remover um registro feito por engano (autorizado em 2026-12-03, "Sim, construir"; ainda não publicado)
+## Remover um registro feito por engano (autorizado em 2026-12-03, "Sim, construir"; em produção na 0.12.0 desde 2026-12-03)
 
 Na peça aberta pela agência, botão **Remover registro**, com confirmação.
 
