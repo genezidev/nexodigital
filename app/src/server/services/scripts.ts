@@ -4,13 +4,14 @@ import { assertCan } from "@/server/authorization/permissions";
 import type { Db } from "@/server/db/client";
 import { withTenant, type Scoped } from "@/server/db/scope";
 import { DEFAULT_RECORDING_DOMAINS, validateHttpsLink } from "@/server/domain/external-link";
+import { MIN_REASON_LENGTH } from "@/server/domain/content-state";
 import { checkScriptTransition, isScriptEditable } from "@/server/domain/script-state";
 import { ConflictError, DomainRuleError, NotFoundError } from "@/server/errors";
 import { getAsset, insertLink } from "@/server/repositories/assets";
 import { recordAudit } from "@/server/repositories/audit";
 import { requireHttpsLink } from "@/server/services/contracts";
 import { notify } from "@/server/services/notifications";
-import { getContent } from "@/server/repositories/contents";
+import { getContent, insertComment } from "@/server/repositories/contents";
 import { assertAssignable } from "@/server/services/contents";
 import {
   countReceivedRecordings,
@@ -108,6 +109,30 @@ async function moveScript(s: Scoped, scriptId: string, to: ScriptStatus, opts: {
 export async function transitionScript(db: Db, ctx: TenantContext, scriptId: string, to: ScriptStatus, opts: { rerecording?: boolean; justification?: string } = {}) {
   assertCan(ctx, "script:write");
   return withTenant(db, ctx, (s) => moveScript(s, scriptId, to, opts));
+}
+
+/**
+ * Spec 0011: o cliente aprova ou pede ajuste. No roteiro enviado, aprovar libera a gravacao e o pedido de ajuste espera a
+ * agencia; no video sem conteudo ligado, aprovar finaliza e o ajuste volta para a edicao. Quem grava e a funcao do banco,
+ * que confere de novo quem e a pessoa e qual a situacao.
+ */
+export async function decideScript(db: Db, ctx: TenantContext, scriptId: string, input: { decision: "APROVADO" | "AJUSTE"; comment?: string }) {
+  assertCan(ctx, "content:approve");
+  const comment = input.comment?.trim() || undefined;
+  if (input.decision === "AJUSTE" && (comment ?? "").length < MIN_REASON_LENGTH) {
+    throw new DomainRuleError("REASON_REQUIRED", `Escreva o que precisa mudar (pelo menos ${MIN_REASON_LENGTH} caracteres).`);
+  }
+  return withTenant(db, ctx, async (s) => {
+    const script = await getScript(s, scriptId);
+    if (!script) throw new NotFoundError();
+    const [row] = await s.tx.$queryRaw<{ status: string | null }[]>`SELECT nexo_script_decide(${scriptId}::uuid, ${input.decision}) AS status`;
+    if (!row?.status) throw new NotFoundError();
+    if (row.status === "INDISPONIVEL") throw new ConflictError("NOT_AWAITING", "Este roteiro não está esperando a sua decisão. Atualize a página.");
+    if (comment) await insertComment(s, { scriptId, body: comment, visibility: "COMPARTILHADO" });
+    await recordAudit(s, { action: "script.client_decided", entityType: "script", entityId: scriptId, diff: { decision: input.decision, from: script.status, to: row.status } });
+    await notify(s.tx, { clientId: ctx.clientId, audience: "AGENCY", type: input.decision === "APROVADO" ? "SCRIPT_APPROVED" : "SCRIPT_CHANGES_REQUESTED", excludeUserId: ctx.userId, target: { kind: "script", id: scriptId }, detail: script.title });
+    return { status: row.status };
+  });
 }
 
 // ---------- Gravacoes ----------

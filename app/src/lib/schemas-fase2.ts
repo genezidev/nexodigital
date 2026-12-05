@@ -145,6 +145,7 @@ export const recordingBody = z
   .strictObject({ assetId: uuid.optional(), url: optText(2048), imageRightsConfirmed: z.boolean().optional() })
   .refine((v) => (v.assetId ? 1 : 0) + (v.url ? 1 : 0) === 1, "Informe um arquivo OU um link.");
 export const rerecordingBody = z.strictObject({ justification: reqText(1000, "A justificativa") });
+export const scriptDecisionBody = z.strictObject({ decision: z.enum(["APROVADO", "AJUSTE"]), comment: z.string().trim().max(1000, "Texto longo demais.").optional() });
 
 // ---------- arquivos ----------
 

@@ -12,10 +12,12 @@ describe("maquina de status das melhorias", () => {
     expect(canMove("CANCELADA", "PLANEJADA")).toBe(true);
     expect(canMove("PLANEJADA", "PLANEJADA")).toBe(false);
   });
-  it("o cliente so ve compartilhada E concluida", () => {
+  it("o cliente ve o que esta compartilhado, menos cancelada", () => {
     expect(visibleToClient({ status: "CONCLUIDA", visibility: "COMPARTILHADO" })).toBe(true);
     expect(visibleToClient({ status: "CONCLUIDA", visibility: "INTERNO" })).toBe(false);
-    expect(visibleToClient({ status: "EM_ANDAMENTO", visibility: "COMPARTILHADO" })).toBe(false);
+    expect(visibleToClient({ status: "PLANEJADA", visibility: "COMPARTILHADO" })).toBe(true);
+    expect(visibleToClient({ status: "EM_ANDAMENTO", visibility: "COMPARTILHADO" })).toBe(true);
+    expect(visibleToClient({ status: "CANCELADA", visibility: "COMPARTILHADO" })).toBe(false);
   });
   it("so concluida e compartilhada fica congelada", () => {
     expect(isFrozen({ status: "CONCLUIDA", visibility: "COMPARTILHADO" })).toBe(true);

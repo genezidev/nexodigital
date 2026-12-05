@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, ApiError, type PurgePreviewDto } from "@/lib/api/client";
 
-type Target = { kind: "client"; id: string } | { kind: "plan"; id: string } | { kind: "subscription"; clientId: string; id: string };
+type Target = { kind: "client"; id: string } | { kind: "plan"; id: string } | { kind: "planVersion"; id: string } | { kind: "subscription"; clientId: string; id: string };
 
 const TEXT = {
   client: {
@@ -27,6 +27,13 @@ const TEXT = {
     ok: "Plano excluído.",
     typed: "nome do plano",
   },
+  planVersion: {
+    button: "Excluir",
+    title: "Excluir esta versão antiga do plano?",
+    warning: "Apaga só esta versão. As outras versões continuam. Uma versão com assinaturas não pode ser excluída por aqui.",
+    ok: "Versão excluída.",
+    typed: "nome do plano",
+  },
   subscription: {
     button: "Excluir",
     title: "Excluir esta assinatura de forma definitiva?",
@@ -36,8 +43,8 @@ const TEXT = {
   },
 } as const;
 
-const load = (t: Target) => (t.kind === "client" ? api.previewClientPurge(t.id) : t.kind === "plan" ? api.previewPlanPurge(t.id) : api.previewSubscriptionPurge(t.clientId, t.id));
-const run = (t: Target, confirm: string) => (t.kind === "client" ? api.purgeClient(t.id, confirm) : t.kind === "plan" ? api.purgePlan(t.id, confirm) : api.purgeSubscription(t.clientId, t.id, confirm));
+const load = (t: Target) => (t.kind === "client" ? api.previewClientPurge(t.id) : t.kind === "plan" ? api.previewPlanPurge(t.id) : t.kind === "planVersion" ? api.previewPlanVersionPurge(t.id) : api.previewSubscriptionPurge(t.clientId, t.id));
+const run = (t: Target, confirm: string) => (t.kind === "client" ? api.purgeClient(t.id, confirm) : t.kind === "plan" ? api.purgePlan(t.id, confirm) : t.kind === "planVersion" ? api.purgePlanVersion(t.id, confirm) : api.purgeSubscription(t.clientId, t.id, confirm));
 const message = (e: unknown) => (e instanceof ApiError ? e.message : "Não foi possível concluir. Tente novamente.");
 
 /** Exclusao definitiva (so ADMIN): mostra o que vai sair, exige o nome digitado e nao tem desfazer na tela. */

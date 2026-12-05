@@ -20,6 +20,8 @@ export type NotificationType =
   | "COMMENT_ADDED"
   | "SCRIPT_SENT"
   | "SCRIPT_AWAITING_APPROVAL"
+  | "SCRIPT_APPROVED"
+  | "SCRIPT_CHANGES_REQUESTED"
   | "RECORDING_SUBMITTED"
   | "RECORDING_RERECORD_REQUESTED"
   | "INVITATION_ACCEPTED"
@@ -41,6 +43,8 @@ const TITLE: Record<NotificationType, string> = {
   COMMENT_ADDED: "Novo comentário",
   SCRIPT_SENT: "Novo roteiro para você",
   SCRIPT_AWAITING_APPROVAL: "Roteiro aguardando a sua aprovação",
+  SCRIPT_APPROVED: "Roteiro aprovado pelo cliente",
+  SCRIPT_CHANGES_REQUESTED: "O cliente pediu ajuste no roteiro",
   RECORDING_SUBMITTED: "Gravação enviada pelo cliente",
   RECORDING_RERECORD_REQUESTED: "Pedido de nova gravação",
   INVITATION_ACCEPTED: "Convite aceito",
@@ -48,7 +52,7 @@ const TITLE: Record<NotificationType, string> = {
   PAYMENT_RECORDED: "Pagamento registrado",
   REPORT_PUBLISHED: "Novo relatório publicado",
   CONTRACT_SHARED: "Contrato disponível para você",
-  IMPROVEMENT_SHARED: "Nova melhoria concluída para você",
+  IMPROVEMENT_SHARED: "Melhoria compartilhada com você",
   MEETING_SHARED: "Reunião compartilhada com você",
   APPROVAL_PENDING: "Ainda falta a sua aprovação",
   RECORDING_PENDING: "Gravação pendente",

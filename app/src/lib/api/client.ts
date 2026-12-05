@@ -275,6 +275,8 @@ const apiFase2 = {
   // exclusao definitiva (so ADMIN): primeiro o que sairia, depois a exclusao com o nome digitado
   previewPlanPurge: (planId: string) => call("GET", `/api/admin/plans/${enc(planId)}/purge`, purgePreview),
   purgePlan: (planId: string, confirm: string) => call("POST", `/api/admin/plans/${enc(planId)}/purge`, purgeDone, { confirm }),
+  previewPlanVersionPurge: (planId: string) => call("GET", `/api/admin/plans/${enc(planId)}/purge-version`, purgePreview),
+  purgePlanVersion: (planId: string, confirm: string) => call("POST", `/api/admin/plans/${enc(planId)}/purge-version`, purgeDone, { confirm }),
   previewClientPurge: (clientId: string) => call("GET", `/api/admin/clients/${enc(clientId)}/purge`, purgePreview),
   purgeClient: (clientId: string, confirm: string) => call("POST", `/api/admin/clients/${enc(clientId)}/purge`, purgeDone, { confirm }),
   previewSubscriptionPurge: (clientId: string, id: string) => call("GET", `/api/admin/clients/${enc(clientId)}/subscriptions/${enc(id)}/purge`, purgePreview),
@@ -317,6 +319,8 @@ const apiFase2 = {
       input,
     ),
   // roteiro e gravacao
+  decideScript: (scriptId: string, input: { decision: "APROVADO" | "AJUSTE"; comment?: string }) =>
+    call("POST", `/api/portal/scripts/${enc(scriptId)}/decision`, z.object({ ok: z.literal(true), status: z.string() }), input),
   createScript: (clientId: string, input: ScriptInput) => call("POST", `/api/admin/clients/${enc(clientId)}/scripts`, idBody, input),
   patchScript: (clientId: string, scriptId: string, input: ScriptPatch) =>
     call("PATCH", `/api/admin/clients/${enc(clientId)}/scripts/${enc(scriptId)}`, okBody, input),
@@ -480,6 +484,7 @@ export const api = {
   // lembretes (spec 0006): so a agencia; push: o aparelho da propria pessoa
   createReminder: (clientId: string, input: Record<string, unknown>) => call("POST", `/api/admin/clients/${enc(clientId)}/reminders`, z.object({ id: z.string() }), input),
   cancelReminder: (clientId: string, id: string) => call("POST", `/api/admin/clients/${enc(clientId)}/reminders/${enc(id)}/cancel`, z.object({ ok: z.literal(true) }), {}),
+  sendReminderNow: (clientId: string, id: string) => call("POST", `/api/admin/clients/${enc(clientId)}/reminders/${enc(id)}/send`, z.object({ ok: z.literal(true), recipients: z.number() }), {}),
   subscribePush: (input: { endpoint: string; keys: { p256dh: string; auth: string } }) => call("POST", "/api/me/push", z.object({ ok: z.literal(true) }), input),
   unsubscribePush: (endpoint: string) => call("DELETE", "/api/me/push", z.object({ ok: z.literal(true) }), { endpoint }),
   setTheme: (theme: "SYSTEM" | "LIGHT" | "DARK") => call("PUT", "/api/me/theme", z.object({ theme: z.enum(["SYSTEM", "LIGHT", "DARK"]) }), { theme }),

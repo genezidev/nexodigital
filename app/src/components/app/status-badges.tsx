@@ -28,6 +28,15 @@ const CONTENT_VARIANT: Record<string, Variant> = {
 
 export function ContentStatusBadge({ status, audience = "agency" }: { status: string; audience?: "agency" | "client" }) {
   const labels = audience === "client" ? CONTENT_STATUS_CLIENT_LABEL : CONTENT_STATUS_LABEL;
+  // Spec 0011: analisado so existe depois de publicado, e as duas coisas aparecem.
+  if (status === "ANALISADO" && audience === "agency") {
+    return (
+      <span className="inline-flex flex-wrap gap-1">
+        <Badge variant="success">{labels.PUBLICADO}</Badge>
+        <Badge variant="secondary">{labels.ANALISADO}</Badge>
+      </span>
+    );
+  }
   return <Badge variant={CONTENT_VARIANT[status] ?? "secondary"}>{labels[status] ?? status}</Badge>;
 }
 
@@ -64,10 +73,10 @@ export function VisibilityBadge({ visibility }: { visibility: string }) {
   );
 }
 
-export function OverdueBadge() {
+export function OverdueBadge({ status }: { status?: string }) {
   return (
     <Badge variant="destructive">
-      <Clock aria-hidden="true" /> Atrasado
+      <Clock aria-hidden="true" /> {status === "APROVADO" || status === "AGENDADO" ? "Publicação atrasada" : "Atrasado"}
     </Badge>
   );
 }

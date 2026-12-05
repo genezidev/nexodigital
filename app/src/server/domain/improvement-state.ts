@@ -18,8 +18,8 @@ const NEXT: Record<ImprovementStatus, readonly ImprovementStatus[]> = {
 export const nextStatuses = (from: ImprovementStatus): readonly ImprovementStatus[] => NEXT[from];
 export const canMove = (from: ImprovementStatus, to: ImprovementStatus): boolean => NEXT[from].includes(to);
 
-/** O cliente ve a melhoria so quando esta compartilhada E concluida (a RLS do banco repete a regra). */
-export const visibleToClient = (i: { status: ImprovementStatus; visibility: ImprovementVisibility }): boolean => i.visibility === "COMPARTILHADO" && i.status === "CONCLUIDA";
+/** O cliente ve a melhoria compartilhada em qualquer situacao, menos cancelada (spec 0011; a RLS do banco repete a regra). */
+export const visibleToClient = (i: { status: ImprovementStatus; visibility: ImprovementVisibility }): boolean => i.visibility === "COMPARTILHADO" && i.status !== "CANCELADA";
 
 /** Concluida e compartilhada: o texto fica congelado (o que o cliente viu nao muda por baixo). */
 export const isFrozen = (i: { status: ImprovementStatus; visibility: ImprovementVisibility }): boolean => i.status === "CONCLUIDA" && i.visibility === "COMPARTILHADO";

@@ -106,7 +106,7 @@ export default async function AdminContentDetail({ params, searchParams }: { par
         description={
           <span className="flex flex-wrap items-center gap-2">
             <ContentStatusBadge status={content.status} />
-            {overdue ? <OverdueBadge /> : null}
+            {overdue ? <OverdueBadge status={content.status} /> : null}
             <VisibilityBadge visibility={content.visibility} />
             {!content.countsTowardQuota ? <Badge variant="outline">Fora da cota</Badge> : null}
             {content.isBonus ? <Badge variant="outline">Bônus</Badge> : null}

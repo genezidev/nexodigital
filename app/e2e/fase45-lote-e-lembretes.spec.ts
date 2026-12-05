@@ -88,6 +88,18 @@ test.describe.serial("lembretes agendados e push", () => {
       await expect(dialog).toBeHidden();
     }
     await schedule(title);
+    // Spec 0011: enviar agora e ver quem recebeu.
+    const nowTitle = `Enviar hoje ${tag()}`;
+    await schedule(nowTitle);
+    const card = page.getByTestId("reminder").filter({ hasText: nowTitle });
+    await card.getByRole("button", { name: `Enviar agora ${nowTitle}` }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Enviar agora" }).click();
+    await expect(page.getByText("Lembrete enviado.")).toBeVisible();
+    await expect(card.getByTestId("reminder-deliveries")).toContainText("1 pessoa avisada, 0 abriram no sino");
+    await card.getByText("Quem recebeu").click();
+    await expect(card.getByTestId("reminder-deliveries")).toContainText(`${ownerName} · ainda não abriu`);
+    await expectNoHorizontalScroll(page);
+    await axe(page, "lembrete enviado");
     await schedule(`${title} extra`);
     const cards = page.getByTestId("reminder");
     await expect(cards).toHaveCount(2);

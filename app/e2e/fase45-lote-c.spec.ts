@@ -78,8 +78,22 @@ test.describe.serial("fase 4.5 lote C: edicao e exclusao definitiva", () => {
     await expect(page.getByText("Este cliente ainda não tem assinatura")).toBeVisible();
     expect(await count("SELECT count(*) AS n FROM subscriptions WHERE client_id = $1", clientId)).toBe(0);
 
-    // plano: excluir a copia
+    // spec 0011: com uma versao nova, a antiga tambem ganha Excluir (so ela sai)
+    await withDb(async (db) => {
+      await db.query("BEGIN");
+      await db.query("SELECT set_config('app.system', 'on', true)");
+      await db.query("INSERT INTO service_plans SELECT (jsonb_populate_record(p, jsonb_build_object('id', gen_random_uuid(), 'version', 2))).* FROM service_plans p WHERE p.code = $1", [`${code}-copia`]);
+      await db.query("COMMIT");
+    });
     await page.goto("/admin/plans");
+    await page.getByRole("button", { name: `Excluir a versão 1 do plano ${planName} (cópia)` }).click();
+    d = page.getByRole("dialog", { name: "Excluir esta versão antiga do plano?" });
+    await expect(d.getByTestId("purge-preview")).toBeVisible();
+    await d.getByRole("textbox").fill(`${planName} (cópia)`);
+    await d.getByRole("button", { name: "Excluir definitivamente" }).click();
+    await expect(page.getByRole("row").filter({ hasText: `${planName} (cópia)` })).toHaveCount(1);
+
+    // plano: excluir a copia
     await page.getByRole("button", { name: `Excluir o plano ${planName} (cópia)` }).click();
     d = page.getByRole("dialog", { name: "Excluir este plano de forma definitiva?" });
     await expect(d.getByTestId("purge-preview")).toBeVisible();

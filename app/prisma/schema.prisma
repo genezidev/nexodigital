@@ -100,6 +100,7 @@ model User {
   approvalsGiven          Approval[]        @relation("ApprovalAuthor")
   commentsWritten         Comment[]         @relation("CommentAuthor")
   scriptsAssigned         Script[]          @relation("ScriptAssignee")
+  scriptsDecided          Script[]          @relation("ScriptDecider")
   recordingsSubmitted     Recording[]       @relation("RecordingSubmitter")
   recordingsReviewed      Recording[]       @relation("RecordingReviewer")
   assetsUploaded          Asset[]           @relation("AssetUploader")
@@ -658,6 +659,10 @@ model Script {
   referenceLinks         Json         @default("[]") @map("reference_links")
   checklist              Json         @default("[]")
   status                 ScriptStatus @default(RASCUNHO)
+  // Spec 0011: decisao do cliente. So a funcao nexo_script_decide grava; reenviar apaga.
+  clientDecision         String?      @map("client_decision")
+  clientDecidedAt        DateTime?    @map("client_decided_at") @db.Timestamptz(3)
+  clientDecidedById      String?      @map("client_decided_by") @db.Uuid
   // Spec 0008: desde quando esta na situacao atual; quem grava e o gatilho.
   statusSince DateTime? @map("status_since") @db.Timestamptz(3)
   createdAt              DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -666,6 +671,7 @@ model Script {
   client     Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
   content    Content?      @relation(fields: [clientId, contentId], references: [clientId, id], onDelete: Restrict)
   assignee   User?         @relation("ScriptAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+  decidedBy  User?         @relation("ScriptDecider", fields: [clientDecidedById], references: [id], onDelete: SetNull)
   scenes     ScriptScene[]
   recordings Recording[]
   comments   Comment[]

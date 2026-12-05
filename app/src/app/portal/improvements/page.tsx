@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Melhorias" };
 
 const crumbs = [{ label: "Início", href: "/portal" }, { label: "Melhorias" }];
 
-// Dono e colaborador veem so melhoria CONCLUIDA e COMPARTILHADA (a RLS esconde o resto, inclusive evidencias das escondidas).
+// Dono e colaborador veem a melhoria COMPARTILHADA e nao cancelada (a RLS esconde o resto, inclusive evidencias das escondidas).
 export default async function PortalImprovementsPage() {
   const loaded = await guarded("/portal", async () => {
     const scope = await loadPortalScope();
@@ -28,7 +28,7 @@ export default async function PortalImprovementsPage() {
     <>
       <PageHeader crumbs={crumbs} title="Melhorias" description={scope.active.name} />
       {items.length === 0 ? (
-        <EmptyState icon={Sparkles} title="Nenhuma melhoria concluída ainda" description="Quando a agência concluir e compartilhar uma melhoria, ela aparece aqui, com o que foi feito e as evidências." />
+        <EmptyState icon={Sparkles} title="Nenhuma melhoria compartilhada ainda" description="Quando a agência compartilhar uma melhoria, ela aparece aqui, com a situação, o que será ou foi feito e as evidências." />
       ) : (
         <div className="flex flex-col gap-8">
           {order.map((c) => {

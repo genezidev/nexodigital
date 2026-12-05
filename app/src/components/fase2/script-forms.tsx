@@ -102,7 +102,9 @@ const FORWARD_LABEL: Record<string, string> = {
 };
 
 /** So as transicoes permitidas pela maquina de estados do roteiro (calculadas na pagina). */
-export function ScriptStatusPanel({ clientId, scriptId, targets }: { clientId: string; scriptId: string; targets: string[] }) {
+export function ScriptStatusPanel({ clientId, scriptId, targets, from }: { clientId: string; scriptId: string; targets: string[]; from: string }) {
+  // Spec 0011: saindo de "enviado", os dois caminhos da agencia passam por cima da aprovacao do cliente ou voltam atras.
+  const label = (t: string) => (from === "ENVIADO" && t === "AGUARDANDO_GRAVACAO" ? "Liberar sem a aprovação do cliente" : t === "RASCUNHO" ? "Voltar para rascunho" : (FORWARD_LABEL[t] ?? t));
   const router = useRouter();
   const [pending, setPending] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -124,7 +126,7 @@ export function ScriptStatusPanel({ clientId, scriptId, targets }: { clientId: s
     <div className="flex flex-wrap gap-2">
       {targets.map((t) => (
         <Button key={t} variant={t === "ENVIADO" ? "default" : "outline"} disabled={busy} onClick={() => (t === "ENVIADO" ? setPending(t) : void move(t))}>
-          {FORWARD_LABEL[t] ?? t}
+          {label(t)}
         </Button>
       ))}
       <ConfirmAction

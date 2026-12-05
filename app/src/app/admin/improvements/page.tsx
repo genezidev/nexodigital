@@ -39,7 +39,7 @@ export default async function AdminImprovementsPage({ searchParams }: { searchPa
       <PageHeader crumbs={crumbs} title="Melhorias" description={sel.name} actions={canWrite ? <NewImprovementDialog clientId={sel.id} /> : undefined} />
       <ClientScopeBar action="/admin/improvements" clients={scope.clients} selectedId={sel.id} />
       {items.length === 0 ? (
-        <EmptyState icon={Sparkles} title="Nenhuma melhoria registrada" description="Registre o que a agência faz pelo cliente. O cliente só vê o que estiver concluído e compartilhado pelo administrador." />
+        <EmptyState icon={Sparkles} title="Nenhuma melhoria registrada" description="Registre o que a agência faz pelo cliente. O cliente vê o que o administrador compartilhar." />
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
           {items.map((i) => (

@@ -111,7 +111,11 @@ export default async function PlansPage() {
                             </>
                           ) : null}
                           {p.active ? <DeactivatePlanButton planId={p.id} name={`${p.name} v${p.version}`} /> : null}
-                          {isLatest ? <PurgeDialog target={{ kind: "plan", id: p.id }} label={`Excluir o plano ${p.name}`} /> : null}
+                          {isLatest ? (
+                            <PurgeDialog target={{ kind: "plan", id: p.id }} label={`Excluir o plano ${p.name}`} />
+                          ) : (
+                            <PurgeDialog target={{ kind: "planVersion", id: p.id }} label={`Excluir a versão ${p.version} do plano ${p.name}`} />
+                          )}
                         </div>
                       </TableCell>
                     ) : null}

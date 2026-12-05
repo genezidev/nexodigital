@@ -71,7 +71,7 @@ test.describe.serial("fase 4: melhorias", () => {
     await expect(card.getByText("Benefício observado")).toBeVisible();
 
     await card.getByRole("button", { name: /Compartilhar com o cliente/ }).click();
-    await expect(page.getByText(/Compartilhada\. O cliente vê quando estiver concluída/)).toBeVisible();
+    await expect(page.getByText(/Compartilhada\. O cliente já vê/)).toBeVisible();
     // o aviso aparece antes da tela atualizar; sem esperar o selo, o axe pode medir a cor no meio da transicao
     await expect(card.getByText("Compartilhada", { exact: true })).toBeVisible();
     await axe(page, "admin melhorias");
@@ -105,7 +105,7 @@ test.describe.serial("fase 4: melhorias", () => {
     const { page, context } = await loginAs(browser, ownerEmail, PASSWORD);
     await page.goto("/portal");
     await page.getByRole("button", { name: /Avisos|notificações/i }).first().click();
-    await expect(page.getByText("Nova melhoria concluída para você")).toBeVisible();
+    await expect(page.getByText("Melhoria compartilhada com você")).toBeVisible();
     await context.close();
   });
 });

@@ -9,8 +9,8 @@ import { requireHttpsLink } from "@/server/services/contracts";
 import { day } from "@/server/services/metrics";
 import { notify } from "@/server/services/notifications";
 
-// Melhorias (spec 0005, P3, D-0030). A agencia registra (ADMIN e STAFF atribuido); so o ADMIN compartilha; o cliente le so o que
-// esta COMPARTILHADO e CONCLUIDO (RLS). Beneficio esperado e observado ficam separados; o observado so existe na concluida. Melhoria
+// Melhorias (spec 0005, P3, D-0030; spec 0011). A agencia registra (ADMIN e STAFF atribuido); so o ADMIN compartilha; o cliente
+// le o que esta COMPARTILHADO e nao cancelado (RLS). Beneficio esperado e observado ficam separados; o observado so existe na concluida. Melhoria
 // nao e peca: nao consome a cota do plano. Nada nasce concluido: cada status e uma decisao registrada.
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -71,7 +71,7 @@ export async function editImprovement(db: Db, ctx: TenantContext, id: string, in
 }
 
 async function maybeNotifyShared(s: { tx: import("@/server/db/scope").Tx; ctx: TenantContext }, i: { id: string; title: string; status: string; visibility: string }) {
-  if (i.status === "CONCLUIDA" && i.visibility === "COMPARTILHADO") {
+  if (i.status !== "CANCELADA" && i.visibility === "COMPARTILHADO") {
     await notify(s.tx, { clientId: s.ctx.clientId, audience: "CLIENT_ALL", type: "IMPROVEMENT_SHARED", target: { kind: "improvement", id: i.id }, detail: i.title });
   }
 }
@@ -90,7 +90,8 @@ export async function setImprovementStatus(db: Db, ctx: TenantContext, id: strin
       data: { status: input.to, completedAt: done ? new Date() : null, observedBenefit: done ? observed : null, updatedById: ctx.userId, updatedAt: new Date() },
     });
     await recordAudit(s, { action: "improvement.status_changed", entityType: "improvement", entityId: id, diff: { from: cur.status, to: input.to } });
-    await maybeNotifyShared(s, updated);
+    // Ja compartilhada: o cliente so e avisado de novo quando ela fica concluida.
+    if (done) await maybeNotifyShared(s, updated);
     return { status: updated.status };
   });
 }
@@ -110,7 +111,7 @@ export async function addImprovementEvidence(db: Db, ctx: TenantContext, id: str
   });
 }
 
-/** So o ADMIN. Compartilhar uma melhoria ainda nao concluida e permitido (o cliente so a ve quando concluir). */
+/** So o ADMIN. Compartilhar ja mostra a melhoria ao cliente, com a situacao dela. */
 export async function setImprovementVisibility(db: Db, ctx: TenantContext, id: string, visibility: ImprovementVisibility) {
   assertCan(ctx, "improvement:share");
   return withTenant(db, ctx, async (s) => {
@@ -138,7 +139,7 @@ export interface ImprovementDto {
   evidence: { id: string; url: string; label: string | null }[];
 }
 
-/** Agencia: todas. Cliente: a RLS entrega so as compartilhadas e concluidas (e as evidencias delas). */
+/** Agencia: todas. Cliente: a RLS entrega so as compartilhadas e nao canceladas (e as evidencias delas). */
 export async function loadImprovements(db: Db, ctx: TenantContext): Promise<ImprovementDto[]> {
   assertCan(ctx, "improvement:read");
   return withTenant(db, ctx, async (s) => {

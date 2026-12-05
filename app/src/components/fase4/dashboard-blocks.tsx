@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCents } from "@/lib/formatting/money";
-import { CATEGORY_LABEL } from "@/server/domain/improvement-state";
+import { CATEGORY_LABEL, STATUS_LABEL } from "@/server/domain/improvement-state";
 import { formatMeetingWhen } from "@/server/domain/meeting-state";
 import { formatDay } from "@/lib/labels";
 import { NETWORK_LABEL, type Network } from "@/server/services/metrics";
@@ -102,13 +102,14 @@ export function RecentImprovements({ items }: { items: NonNullable<ClientDashboa
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nenhuma melhoria concluída ainda.</p>
+          <p className="text-sm text-muted-foreground">Nenhuma melhoria compartilhada ainda.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {items.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-medium">{i.title}</span>
                 <Badge variant="outline">{CATEGORY_LABEL[i.category]}</Badge>
+                <Badge variant={i.status === "CONCLUIDA" ? "success" : "warning"}>{STATUS_LABEL[i.status]}</Badge>
                 <span className="text-muted-foreground">{i.completedAt ? formatDay(i.completedAt.slice(0, 10)) : formatDay(i.occurredOn)}</span>
               </li>
             ))}

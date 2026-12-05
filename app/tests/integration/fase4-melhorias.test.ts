@@ -85,11 +85,13 @@ describe("visibilidade para o cliente", () => {
     expect(await seenBy(await ctxOf(w.ownerB.id, w.clientB))).not.toContain(id); // outro cliente
   });
 
-  it("compartilhada e ainda nao concluida continua invisivel; evidencia de melhoria escondida nao vaza por SQL direto", async () => {
+  it("compartilhada aparece antes de concluir; cancelada some, e a evidencia dela nao vaza por SQL direto", async () => {
     const other = (await mk(admin, { title: "Em andamento compartilhada" })).id;
     await setImprovementStatus(appDb, admin, other, { to: "EM_ANDAMENTO" });
     await addImprovementEvidence(appDb, admin, other, { url: "https://exemplo.com.br/escondida" });
     await setImprovementVisibility(appDb, admin, other, "COMPARTILHADO");
+    expect(await seenBy(owner)).toContain(other);
+    await setImprovementStatus(appDb, admin, other, { to: "CANCELADA" });
     expect(await seenBy(owner)).not.toContain(other);
     const ev = await withTenant(appDb, owner, (s) => s.tx.improvementEvidence.findMany({ where: { improvementId: other } }));
     expect(ev).toHaveLength(0);

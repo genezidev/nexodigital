@@ -61,7 +61,7 @@ export function NewImprovementDialog({ clientId }: { clientId: string }) {
       onOpenChange={d.setOpen}
       trigger={<Button><Plus aria-hidden="true" /> Nova melhoria</Button>}
       title="Nova melhoria"
-      description="Registra o que a agência faz para o cliente. Nasce interna e planejada: o cliente só vê depois de concluída e compartilhada pelo administrador. Bônus e adicionais não consomem a cota de peças do plano."
+      description="Registra o que a agência faz para o cliente. Nasce interna e planejada: o cliente vê quando o administrador compartilhar, com a situação dela. Bônus e adicionais não consomem a cota de peças do plano."
       submitLabel="Registrar"
       submitting={d.busy}
       formError={d.error}
@@ -186,7 +186,7 @@ export function ShareToggleButton({ clientId, id, title, visibility }: { clientI
     setBusy(true);
     try {
       await api.setImprovementVisibility(clientId, id, shared ? "INTERNO" : "COMPARTILHADO");
-      toast.success(shared ? "Deixou de ser compartilhada." : "Compartilhada. O cliente vê quando estiver concluída.");
+      toast.success(shared ? "Deixou de ser compartilhada." : "Compartilhada. O cliente já vê, com a situação.");
       router.refresh();
     } catch (err) {
       toast.error(describe(err, "Não foi possível alterar agora."));

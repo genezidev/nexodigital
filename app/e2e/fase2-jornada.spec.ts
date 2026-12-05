@@ -291,8 +291,7 @@ test.describe.serial("fase 2: jornada completa", () => {
     await admin.getByRole("button", { name: "Enviar ao cliente" }).click();
     await confirmDialog(admin, "Enviar o roteiro ao cliente?", "Enviar ao cliente");
     await expect(admin.getByText("Roteiro enviado ao cliente.")).toBeVisible();
-    await admin.getByRole("button", { name: "Liberar para gravação" }).click();
-    await expect(admin.getByText("Status do roteiro atualizado.")).toBeVisible();
+    await expect(admin.getByRole("button", { name: "Liberar sem a aprovação do cliente" })).toBeVisible();
 
     // Cliente: le as instrucoes, baixa o PDF (so como anexo) e envia a gravacao.
     await owner.goto("/portal/scripts");
@@ -305,6 +304,14 @@ test.describe.serial("fase 2: jornada completa", () => {
       name = download.suggestedFilename();
     }).toPass({ timeout: 30_000 });
     expect(name).toBe("roteiro.pdf");
+
+    // Spec 0011: o cliente aprova o roteiro e so entao a gravacao abre.
+    await expect(owner.getByTestId("recording-form")).toHaveCount(0);
+    await owner.getByTestId("script-decision").getByRole("button", { name: "Aprovar roteiro" }).click();
+    await confirmDialog(owner, "Aprovar o roteiro?", "Aprovar");
+    await expect(owner.getByText("Roteiro aprovado.")).toBeVisible();
+    await admin.reload();
+    await expect(admin.getByTestId("client-decision")).toContainText("O cliente aprovou");
 
     const rec = owner.getByTestId("recording-form");
     // Arquivo perigoso: recusado ANTES de subir (validacao previa) e o servidor decide de novo (abaixo).

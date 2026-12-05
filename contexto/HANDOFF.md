@@ -10,7 +10,36 @@
 - Design: design/DESIGN.md preenchido com os tokens da especificação
 - App: pasta `app/` (Next.js 16.4.6, React 19.3.0, Prisma 7.10.1 + @prisma/adapter-pg 7.10.1 + pg 8.23.1, Better Auth 1.7.27, Zod 4.6.7, Vitest 4.1.12, tsx 4.23.15, dotenv 18.0.10), versões fixas. Vitest 5.1.1 deu conflito com @types/node 20.
 
-## Segundo fator do administrador (2026-12-04, nao commitado, nao publicado)
+## Fase 4.6, lote 1 construido (2026-12-05, spec 0011)
+
+- Roteiro aprovado ou com pedido de ajuste pelo portal; melhoria compartilhada visivel em qualquer situacao menos cancelada; analisado mostra "Publicado"; "Publicacao atrasada"; excluir versao anterior de plano (so a versao; recusada com assinatura); lembrete com "Enviar agora" e quem recebeu/abriu.
+- Migration nova `20261211100000_fase46_lote1` (aditiva; muda a politica de leitura de melhorias e os tipos de aviso). Reversao ensaiada em `nexo_test`; drift vazio.
+- Prova: `python -I scripts/verificar.py --executar` com saida 0: 764 unitarios, 444 integracao, 269 HTTP, 124 e2e, lint, tipos, build e dados ficticios. Telas do roteiro conferidas por captura (celular escuro e computador).
+- Nada commitado nem publicado (registros da 0.14.0 tambem seguem sem commit). Proximo: OK do dono para commitar e preparar a 0.15.0; depois, o dono testa o aviso no celular de uma conta de cliente.
+- Lembrete que nao chegou, conferido na VPS em 2026-12-05: disparou na hora, foi para o responsavel do cliente (publico CLIENT_ALL) e foi aberto no sino 4 min depois; sem fila de push porque essa conta nao tinha aparelho inscrito (os 2 inscritos sao de ADMIN). Sem defeito no envio.
+- Disparo diario de 2026-12-05 08:00: 200, `followUps` 2, `digests` 2, 2 e-mails enviados, `errors: []`.
+
+## Teste completo do dono (2026-12-05)
+
+- 14 pedidos registrados em `specs/0011/spec.md` e na Fase 4.6 do roadmap, em 5 lotes (erros primeiro). Causas conferidas no codigo, menos a do lembrete que nao chegou (falta leitura da VPS).
+- O monitor (spec 0010) fica aguardando.
+
+## Monitoramento (2026-12-04, proposta)
+
+- Leitura da VPS feita pelo dono: `/opt/scripts/vps-monitor.sh` (a cada 15 min) cobre casaperto, container parado, disco, memoria, carga e certificado; falta o proprio Nexo. Proposta em `specs/0010/spec.md`, aguardando aprovacao.
+- `vps-payment-reminder.sh` esta com vencimento 2026-11-19; o dono confirmou em 2026-12-04 que a VPS esta paga. Falta ele informar o proximo vencimento para atualizar a data.
+
+## 0.14.0 publicada em producao (2026-12-04)
+
+- Publicada pelo dono em blocos. Backup antes: `nexo-20261204-172019.dump`. So a migration `20261210100000_fase5_segundo_fator`. App healthy, `drain` 200 `errors: []`, publico OK. Volta (nao usada): `NEXO_VERSION=0.13.0`.
+- Em 2026-12-04 o dono adiou a ativacao e o teste do segundo fator para o final ("testo no final"); o desenvolvimento continua. Pendente tambem: disparo das 08:00 de 2026-12-05.
+
+## 0.14.0 preparada (2026-12-04, historico)
+
+- Commit 76a6faf; imagem `ac4e8ac263a1`; pacote `.deploy-tmp/nexo-app-0.14.0.tar.gz`, sha256 `493da03f18f2aaad4175c59210d56ed10a99c37500c6f3e37a4315ddff0746fd`.
+- Teste de subida (com segundo fator de ponta a ponta, comando de emergencia e volta para a 0.13.0) e varreduras OK; Semgrep nao rodado. Registro em `releases/0.14.0.md`.
+
+## Segundo fator do administrador (2026-12-04, historico: commitado em 76a6faf)
 
 - Spec 0009 aprovada e construida: plugin `twoFactor`, rotas `/api/me/mfa/*` (so ADMIN), login em duas etapas, secao em Configuracoes, aviso no painel, comando `scripts/mfa-emergencia.mjs` (uso em `contexto/OPERACAO.md`).
 - Migration `20261210100000_fase5_segundo_fator` (volta em `prisma/rollback/`, ensaiada). Verificacao completa verde: 764 / 437 / 266 / e2e 123.

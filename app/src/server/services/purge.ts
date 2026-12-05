@@ -2,7 +2,7 @@ import { systemContextForAdmin, type TenantContext } from "@/server/authorizatio
 import { assertCan } from "@/server/authorization/permissions";
 import type { Db } from "@/server/db/client";
 import { withSystemScoped, withTenant, type SystemScoped } from "@/server/db/scope";
-import { DomainRuleError, NotFoundError } from "@/server/errors";
+import { ConflictError, DomainRuleError, NotFoundError } from "@/server/errors";
 import { recordSystemAudit } from "@/server/repositories/audit";
 import { getSubscription } from "@/server/repositories/subscriptions";
 import { assertAdmin, isUuid, type Actor } from "@/server/services/access";
@@ -21,6 +21,8 @@ interface RawResult {
   storageKeys: string[];
   usersRemoved?: number;
   usersAnonymized?: number;
+  /** Versao de plano com assinaturas: nada foi apagado. */
+  blocked?: number;
   clients?: { name: string; subscriptions: number }[];
 }
 
@@ -63,7 +65,7 @@ function preview(r: RawResult): PurgePreview {
   return { name: r.name, items, clients: r.clients ?? [] };
 }
 
-type Kind = "client" | "plan" | "subscription";
+type Kind = "client" | "plan" | "planVersion" | "subscription";
 
 async function call(s: SystemScoped, kind: Kind, id: string, actorId: string, confirm: string, dry: boolean): Promise<RawResult> {
   const rows =
@@ -71,8 +73,12 @@ async function call(s: SystemScoped, kind: Kind, id: string, actorId: string, co
       ? await s.tx.$queryRaw<{ r: RawResult }[]>`SELECT nexo_purge_client(${id}::uuid, ${actorId}::uuid, ${confirm}, ${dry}) AS r`
       : kind === "plan"
         ? await s.tx.$queryRaw<{ r: RawResult }[]>`SELECT nexo_purge_plan(${id}::uuid, ${actorId}::uuid, ${confirm}, ${dry}) AS r`
-        : await s.tx.$queryRaw<{ r: RawResult }[]>`SELECT nexo_purge_subscription(${id}::uuid, ${actorId}::uuid, ${confirm}, ${dry}) AS r`;
-  return rows[0].r;
+        : kind === "planVersion"
+          ? await s.tx.$queryRaw<{ r: RawResult }[]>`SELECT nexo_purge_plan_version(${id}::uuid, ${actorId}::uuid, ${confirm}, ${dry}) AS r`
+          : await s.tx.$queryRaw<{ r: RawResult }[]>`SELECT nexo_purge_subscription(${id}::uuid, ${actorId}::uuid, ${confirm}, ${dry}) AS r`;
+  const r = rows[0].r;
+  if (r.blocked) throw new ConflictError("VERSION_IN_USE", `Esta versão tem ${r.blocked} assinatura(s). Exclua ou troque a assinatura antes.`);
+  return r;
 }
 
 /** Nome que a pessoa precisa digitar: o do cliente, o do plano (versao mais recente) ou, na assinatura, o do cliente dela. */
@@ -80,6 +86,10 @@ async function expectedName(s: SystemScoped, kind: Kind, id: string): Promise<st
   if (kind === "client") {
     const c = await s.tx.client.findUnique({ where: { id }, select: { name: true } });
     if (c) return c.name;
+  } else if (kind === "planVersion") {
+    const p = await s.tx.servicePlan.findUnique({ where: { id }, select: { code: true, version: true, name: true } });
+    // So versao anterior: a mais recente sai pela exclusao do plano inteiro.
+    if (p && (await s.tx.servicePlan.count({ where: { code: p.code, version: { gt: p.version } } })) > 0) return p.name;
   } else if (kind === "plan") {
     const p = await s.tx.servicePlan.findUnique({ where: { id }, select: { code: true } });
     if (p) return (await s.tx.servicePlan.findFirstOrThrow({ where: { code: p.code }, orderBy: { version: "desc" }, select: { name: true } })).name;
@@ -109,12 +119,12 @@ async function execute(db: Db, actor: Actor, kind: Kind, id: string, confirm: st
     if (confirm.trim() !== name.trim()) throw new DomainRuleError("CONFIRM_MISMATCH", "O nome digitado nao confere.");
     const r = await call(s, kind, id, actor.userId, confirm, false);
     await recordSystemAudit(s, {
-      action: `${kind}.purged`,
-      entityType: kind === "plan" ? "service_plan" : kind,
+      action: kind === "planVersion" ? "plan.version_purged" : `${kind}.purged`,
+      entityType: kind === "plan" || kind === "planVersion" ? "service_plan" : kind,
       entityId: id,
       // Assinatura: o cliente continua existindo, entao o registro fica na trilha dele.
       clientId: kind === "subscription" ? r.clientId : undefined,
-      diff: { removed: r.counts, ...(kind === "client" ? { usersRemoved: r.usersRemoved, usersAnonymized: r.usersAnonymized } : {}), ...(kind === "plan" ? { code: r.code, clients: r.clients?.length ?? 0 } : {}) },
+      diff: { removed: r.counts, ...(kind === "client" ? { usersRemoved: r.usersRemoved, usersAnonymized: r.usersAnonymized } : {}), ...(kind === "plan" ? { code: r.code, clients: r.clients?.length ?? 0 } : {}), ...(kind === "planVersion" ? { code: r.code } : {}) },
     });
     return r;
   });
@@ -139,6 +149,8 @@ export const previewClientPurge = (db: Db, actor: Actor, clientId: string) => dr
 export const purgeClient = (db: Db, actor: Actor, clientId: string, confirm: string) => execute(db, actor, "client", clientId, confirm);
 export const previewPlanPurge = (db: Db, actor: Actor, planId: string) => dryRun(db, actor, "plan", planId);
 export const purgePlan = (db: Db, actor: Actor, planId: string, confirm: string) => execute(db, actor, "plan", planId, confirm);
+export const previewPlanVersionPurge = (db: Db, actor: Actor, planId: string) => dryRun(db, actor, "planVersion", planId);
+export const purgePlanVersion = (db: Db, actor: Actor, planId: string, confirm: string) => execute(db, actor, "planVersion", planId, confirm);
 
 /** A assinatura da URL precisa ser do cliente da URL: senao e o mesmo 404 de inexistente. */
 async function assertSubscriptionOf(db: Db, ctx: TenantContext, subscriptionId: string) {

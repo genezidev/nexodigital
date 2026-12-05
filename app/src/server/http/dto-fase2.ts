@@ -268,6 +268,8 @@ const scriptShared = {
   referenceLinks: z.unknown(),
   checklist: z.unknown(),
   status: z.string(),
+  clientDecision: z.string().nullable(),
+  clientDecidedAt: isoN,
 };
 export const scriptPortalOut = z.object({ ...scriptShared, scenes: z.array(sceneOut).optional() });
 export const scriptAgencyOut = z.object({

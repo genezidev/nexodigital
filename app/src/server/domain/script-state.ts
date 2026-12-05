@@ -24,6 +24,8 @@ interface Edge {
 export const SCRIPT_EDGES: readonly Edge[] = [
   { from: "RASCUNHO", to: "ENVIADO", kind: "forward" },
   { from: "ENVIADO", to: "AGUARDANDO_GRAVACAO", kind: "forward" },
+  // Spec 0011: a agencia recolhe o roteiro enviado para corrigir (o cliente pediu ajuste) e envia de novo.
+  { from: "ENVIADO", to: "RASCUNHO", kind: "forward" },
   { from: "AGUARDANDO_GRAVACAO", to: "GRAVACAO_RECEBIDA", kind: "forward" },
   { from: "GRAVACAO_RECEBIDA", to: "EM_EDICAO", kind: "forward" },
   { from: "EM_EDICAO", to: "AGUARDANDO_APROVACAO", kind: "forward" },

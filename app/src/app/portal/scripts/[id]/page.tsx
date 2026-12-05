@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
 import { NoActiveClient } from "@/components/app/portal-gate";
@@ -7,10 +8,12 @@ import { ScriptStatusBadge } from "@/components/app/status-badges";
 import { AttachmentList } from "@/components/fase2/attachments";
 import { CommentsPanel } from "@/components/fase2/comments-panel";
 import { MediaLinkForm, MediaLinkList } from "@/components/fase2/media-links";
+import { ScriptDecision } from "@/components/fase2/script-decision";
 import { RecordingForm } from "@/components/fase2/recording-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getServerEnv } from "@/server/config/env";
+import { can } from "@/server/authorization/permissions";
 import { getDb } from "@/server/db/client";
 import { DEFAULT_RECORDING_DOMAINS } from "@/server/domain/external-link";
 import { NotFoundError } from "@/server/errors";
@@ -39,6 +42,8 @@ export default async function PortalScriptDetail({ params }: { params: Promise<{
         // `mine` e calculado ANTES do DTO: o portal nunca recebe o id de quem cadastrou, so se foi a propria pessoa.
         mediaLinks: v.mediaLinks.map((m) => ({ ...mediaLinkPortalOut.parse(m), mine: m.createdById === scope.active!.ctx.userId })),
         myRecordingIds: v.recordings.filter((r) => r.submittedById === scope.active!.ctx.userId).map((r) => r.id),
+        linkedToContent: Boolean(v.script.contentId),
+        canApprove: can(scope.active.ctx, "content:approve"),
         uploadsEnabled: getServerEnv().UPLOADS_ENABLED,
         limits: loadUploadLimits(),
         domains: env.length ? env : [...DEFAULT_RECORDING_DOMAINS],
@@ -64,6 +69,9 @@ export default async function PortalScriptDetail({ params }: { params: Promise<{
     };
   });
   const awaiting = script.status === "AGUARDANDO_GRAVACAO";
+  const askedChanges = script.status === "ENVIADO" && script.clientDecision === "AJUSTE";
+  const decideText = script.status === "ENVIADO" && !askedChanges;
+  const decideVideo = script.status === "AGUARDANDO_APROVACAO" && !d.linkedToContent;
   const lastFeedback = recordings.find((r) => r.status === "REGRAVACAO_SOLICITADA" && r.feedback);
 
   return (
@@ -89,6 +97,32 @@ export default async function PortalScriptDetail({ params }: { params: Promise<{
             <ScriptInstructions script={script} />
           </CardContent>
         </Card>
+        {decideText || decideVideo ? (
+          <Card data-testid="script-decision">
+            <CardHeader>
+              <CardTitle>{decideVideo ? "Aprovação do vídeo" : "Aprovação do roteiro"}</CardTitle>
+              <CardDescription>{decideVideo ? "Confira o material e diga se está aprovado." : "Leia o roteiro e aprove, ou diga o que precisa mudar. Você grava depois de aprovar."}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {d.canApprove ? <ScriptDecision scriptId={script.id} video={decideVideo} /> : <p className="text-sm text-muted-foreground">Quem aprova é o responsável do cliente.</p>}
+            </CardContent>
+          </Card>
+        ) : null}
+        {askedChanges ? (
+          <Alert>
+            <AlertDescription>Você pediu um ajuste neste roteiro. A agência vai corrigir e enviar de novo. O seu texto está nos comentários.</AlertDescription>
+          </Alert>
+        ) : null}
+        {script.status === "AGUARDANDO_APROVACAO" && d.linkedToContent ? (
+          <Alert>
+            <AlertDescription>
+              O vídeo é aprovado junto com a peça.{" "}
+              <Link href="/portal/approvals" className="font-semibold underline underline-offset-4">
+                Ir para as aprovações
+              </Link>
+            </AlertDescription>
+          </Alert>
+        ) : null}
         <Card>
           <CardHeader>
             <CardTitle>Materiais do roteiro</CardTitle>
@@ -116,7 +150,7 @@ export default async function PortalScriptDetail({ params }: { params: Promise<{
                 <AlertDescription>Você não tem permissão para enviar gravações neste cliente.</AlertDescription>
               </Alert>
             ) : (
-              <p className="text-sm text-muted-foreground">{script.status === "ENVIADO" ? "A agência ainda vai liberar este roteiro para gravação." : "O envio de gravação está fechado neste momento."}</p>
+              <p className="text-sm text-muted-foreground">{script.status === "ENVIADO" ? "A gravação abre depois que o roteiro for aprovado." : "O envio de gravação está fechado neste momento."}</p>
             )}
             <div>
               <h3 className="mb-2 text-base font-semibold">Envios e retorno da agência</h3>

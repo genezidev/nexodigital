@@ -14,6 +14,7 @@ import { recordAudit } from "@/server/repositories/audit";
 const MAX_ACTIVE_PER_CLIENT = 100;
 const MAX_AHEAD_MS = 366 * 86_400_000;
 const BATCH = 50;
+const RESEND_MS = 60_000;
 
 export interface ReminderInput {
   title: string;
@@ -105,26 +106,33 @@ interface DueRow {
   next_run_at: Date;
 }
 
-async function fireOne(db: Db, id: string, now: Date): Promise<number | null> {
+/** `manualClientId`: envio pedido na hora (spec 0011), sem esperar o horario e so daquele cliente. */
+async function fireOne(db: Db, id: string, now: Date, manualClientId: string | null = null): Promise<number | null> {
   return withSystem(db, systemContextForMaintenance(), async (tx) => {
     // Trava a linha: duas execucoes ao mesmo tempo nunca disparam o mesmo lembrete duas vezes.
     const [row] = await tx.$queryRaw<DueRow[]>`
       SELECT r.id::text AS id, r.client_id::text AS client_id, c.name AS client_name, c.status::text AS client_status, r.title, r.message, r.target, r.audience,
              r.repeat, r.timezone, r.local_time, r.anchor_day, r.next_run_at
         FROM scheduled_reminders r JOIN clients c ON c.id = r.client_id
-       WHERE r.id = ${id}::uuid AND r.status = 'AGENDADO' AND r.next_run_at <= ${now}::timestamptz
+       WHERE r.id = ${id}::uuid AND r.status = 'AGENDADO'
+         AND (r.next_run_at <= ${now}::timestamptz OR r.client_id = ${manualClientId}::uuid)
+         AND (${manualClientId}::uuid IS NULL OR (r.client_id = ${manualClientId}::uuid AND (r.last_sent_at IS NULL OR r.last_sent_at < ${new Date(now.getTime() - RESEND_MS)}::timestamptz)))
        FOR UPDATE OF r SKIP LOCKED`;
     if (!row) return null;
     let recipients = 0;
     if (row.client_status === "ACTIVE") {
-      const dedup = `rem:${row.id}:${Math.floor(row.next_run_at.getTime() / 1000)}`;
+      const dedup = manualClientId ? `rem:${row.id}:agora:${now.getTime()}` : `rem:${row.id}:${Math.floor(row.next_run_at.getTime() / 1000)}`;
       recipients = await tx.$executeRaw`
         INSERT INTO notifications (user_id, client_id, client_name, type, title, detail, href, entity_type, entity_id, dedup_key)
         SELECT p.user_id, ${row.client_id}::uuid, left(${row.client_name}, 120), 'REMINDER', ${row.title}, ${row.message}, ${TARGET_HREF[row.target]}, 'reminder', ${row.id}, ${dedup}
           FROM notification_recipients(${row.client_id}::uuid, ${row.audience}) p
         ON CONFLICT DO NOTHING`;
     }
-    const next = nextRun(row.next_run_at, { timezone: row.timezone, localTime: row.local_time, repeat: row.repeat, anchorDay: row.anchor_day }, now);
+    // Envio na hora de um lembrete que repete nao mexe na agenda (a nao ser que o horario ja tenha passado).
+    const next =
+      manualClientId && row.repeat !== "NENHUMA" && row.next_run_at > now
+        ? row.next_run_at
+        : nextRun(row.next_run_at, { timezone: row.timezone, localTime: row.local_time, repeat: row.repeat, anchorDay: row.anchor_day }, now);
     await tx.scheduledReminder.update({
       where: { id: row.id },
       data: {
@@ -138,6 +146,41 @@ async function fireOne(db: Db, id: string, now: Date): Promise<number | null> {
     });
     return recipients;
   });
+}
+
+/** Envia um lembrete agendado agora. Quem repete continua agendado; o de uma vez so fica como enviado. */
+export async function sendReminderNow(db: Db, ctx: TenantContext, id: string, now: Date = new Date()) {
+  assertCan(ctx, "reminder:write");
+  await withTenant(db, ctx, async (s) => {
+    const found = await s.tx.scheduledReminder.findFirst({ where: { id, clientId: ctx.clientId }, select: { status: true, lastSentAt: true, client: { select: { status: true } } } });
+    if (!found) throw new NotFoundError();
+    if (found.status !== "AGENDADO") throw new ConflictError("NOT_SCHEDULED", "Este lembrete já foi enviado ou cancelado.");
+    if (found.client.status !== "ACTIVE") throw new ConflictError("CLIENT_NOT_ACTIVE", "O cliente não está ativo.");
+    if (found.lastSentAt && now.getTime() - found.lastSentAt.getTime() < RESEND_MS) throw new ConflictError("JUST_SENT", "Este lembrete acabou de ser enviado. Aguarde um minuto.");
+  });
+  const recipients = await fireOne(db, id, now, ctx.clientId);
+  if (recipients === null) throw new ConflictError("JUST_SENT", "Este lembrete está sendo enviado. Atualize a página.");
+  await withTenant(db, ctx, (s) => recordAudit(s, { action: "reminder.sent_now", entityType: "reminder", entityId: id }));
+  return { ok: true as const, recipients };
+}
+
+export interface ReminderDelivery {
+  person: string;
+  readAt: Date | null;
+  push: "PENDING" | "SENT" | "FAILED" | "SKIPPED" | null;
+}
+
+/** Quem recebeu o ultimo envio de cada lembrete: se abriu no sino e o que houve com o aviso no aparelho. */
+export async function reminderDeliveries(db: Db, ctx: TenantContext, ids: string[]): Promise<Map<string, ReminderDelivery[]>> {
+  assertCan(ctx, "reminder:read");
+  const out = new Map<string, ReminderDelivery[]>();
+  if (ids.length === 0) return out;
+  const rows = await withTenant(db, ctx, (s) =>
+    s.tx.$queryRaw<{ reminder_id: string; person: string; read_at: Date | null; push: ReminderDelivery["push"] }[]>`
+      SELECT reminder_id::text AS reminder_id, person, read_at, push FROM nexo_reminder_deliveries(${ids}::uuid[])`,
+  );
+  for (const r of rows) out.set(r.reminder_id, [...(out.get(r.reminder_id) ?? []), { person: r.person, readAt: r.read_at, push: r.push }]);
+  return out;
 }
 
 export interface ReminderRun {

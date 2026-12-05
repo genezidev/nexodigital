@@ -40,7 +40,7 @@ test.describe.serial("fase 4: paineis", () => {
     await expect(page.getByTestId("client-actions").getByText("Nada pendente com você no momento.")).toBeVisible();
     await expect(page.getByTestId("next-meeting").getByText("Nenhuma reunião marcada com você por enquanto.")).toBeVisible();
     await expect(page.getByTestId("metrics-preview").getByText("Sem dado publicado")).toBeVisible();
-    await expect(page.getByTestId("recent-improvements").getByText("Nenhuma melhoria concluída ainda.")).toBeVisible();
+    await expect(page.getByTestId("recent-improvements").getByText("Nenhuma melhoria compartilhada ainda.")).toBeVisible();
     await axe(page, "painel do cliente vazio");
     await context.close();
   });

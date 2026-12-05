@@ -4,7 +4,8 @@ import { ClientScopeBar, NoClientSelected } from "@/components/app/client-scope-
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
 import { EmptyState } from "@/components/app/states";
-import { CancelReminderButton, NewReminderDialog } from "@/components/fase4/reminder-forms";
+import { ReminderDeliveries } from "@/components/fase4/reminder-deliveries";
+import { CancelReminderButton, NewReminderDialog, SendReminderNowButton } from "@/components/fase4/reminder-forms";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { can } from "@/server/authorization/permissions";
@@ -12,7 +13,7 @@ import { getDb } from "@/server/db/client";
 import { formatMeetingWhen } from "@/server/domain/meeting-state";
 import { AUDIENCE_LABEL, REMINDER_STATUS_LABEL, REPEAT_LABEL, TARGET_LABEL, type ReminderAudience, type ReminderRepeat, type ReminderStatus, type ReminderTarget } from "@/server/domain/reminder-schedule";
 import { loadAdminScope, type SearchParams } from "@/server/page-data";
-import { listReminders } from "@/server/services/reminders";
+import { listReminders, reminderDeliveries } from "@/server/services/reminders";
 
 export const metadata: Metadata = { title: "Lembretes" };
 
@@ -21,12 +22,14 @@ const DESCRIPTION = "Avisos agendados para o cliente lembrar do que precisa faze
 export default async function AdminRemindersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const loaded = await guarded("/admin", async () => {
     const scope = await loadAdminScope(await searchParams);
-    if (!scope.selected) return { scope, items: null, canWrite: false };
+    if (!scope.selected) return { scope, items: null, deliveries: null, canWrite: false };
     const ctx = scope.selected.ctx;
-    return { scope, items: await listReminders(getDb(), ctx), canWrite: can(ctx, "reminder:write") };
+    const items = await listReminders(getDb(), ctx);
+    const deliveries = await reminderDeliveries(getDb(), ctx, items.filter((r) => r.lastSentAt).map((r) => r.id));
+    return { scope, items, deliveries, canWrite: can(ctx, "reminder:write") };
   });
   if (!loaded.ok) return loaded.view;
-  const { scope, items, canWrite } = loaded.data;
+  const { scope, items, deliveries, canWrite } = loaded.data;
   const sel = scope.selected;
   const crumbs = [{ label: "Painel", href: "/admin" }, { label: "Lembretes" }];
   if (!sel || !items) {
@@ -76,12 +79,16 @@ export default async function AdminRemindersPage({ searchParams }: { searchParam
                     </div>
                   </dl>
                   {r.lastSentAt ? (
-                    <p className="text-sm text-muted-foreground">
-                      Enviado {r.sentCount} {r.sentCount === 1 ? "vez" : "vezes"}; no último envio, {r.lastRecipients ?? 0} {r.lastRecipients === 1 ? "pessoa avisada" : "pessoas avisadas"}.
-                    </p>
+                    <ReminderDeliveries
+                      sentCount={r.sentCount}
+                      sentAt={formatMeetingWhen(r.lastSentAt, r.timezone)}
+                      recipients={r.lastRecipients ?? 0}
+                      people={(deliveries?.get(r.id) ?? []).map((p) => ({ person: p.person, readAt: p.readAt ? formatMeetingWhen(p.readAt, r.timezone) : null, push: p.push }))}
+                    />
                   ) : null}
                   {canWrite && r.status === "AGENDADO" ? (
-                    <div>
+                    <div className="flex flex-wrap gap-2">
+                      <SendReminderNowButton clientId={sel.id} id={r.id} title={r.title} repeats={r.repeat !== "NENHUMA"} />
                       <CancelReminderButton clientId={sel.id} id={r.id} title={r.title} />
                     </div>
                   ) : null}

@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { can } from "@/server/authorization/permissions";
 import { getDb } from "@/server/db/client";
 import { DEFAULT_RECORDING_DOMAINS } from "@/server/domain/external-link";
+import { formatDateTime } from "@/lib/formatting/date";
 import { allowedScriptTransitions, isScriptEditable } from "@/server/domain/script-state";
 import { NotFoundError } from "@/server/errors";
 import { commentOut, linkedAssetAgencyOut, mediaLinkAgencyOut, recordingOut, scriptAgencyOut } from "@/server/http/dto-fase2";
@@ -88,8 +89,15 @@ export default async function AdminScriptDetail({ params, searchParams }: { para
             <CardTitle>Fluxo do roteiro</CardTitle>
             <CardDescription>Só as ações permitidas aparecem. Gravação recebida é confirmada na conferência abaixo.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <ScriptStatusPanel clientId={sel.id} scriptId={script.id} targets={targets} />
+          <CardContent className="flex flex-col gap-3">
+            {script.clientDecision && script.clientDecidedAt ? (
+              <p className="text-sm font-medium" data-testid="client-decision">
+                {script.clientDecision === "APROVADO" ? "O cliente aprovou" : "O cliente pediu ajuste (o texto está nos comentários)"} em {formatDateTime(script.clientDecidedAt, sel.timezone)}.
+              </p>
+            ) : status === "ENVIADO" ? (
+              <p className="text-sm text-muted-foreground">Aguardando o cliente aprovar o roteiro. A aprovação libera a gravação sozinha.</p>
+            ) : null}
+            <ScriptStatusPanel clientId={sel.id} scriptId={script.id} targets={targets} from={status} />
           </CardContent>
         </Card>
 

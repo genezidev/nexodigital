@@ -1,6 +1,6 @@
 import "server-only";
 import type { NextRequest } from "next/server";
-import { recordingBody, rerecordingBody, scriptBody, scriptListQuery, scriptPatchBody, scriptStatusBody, toDay } from "@/lib/schemas-fase2";
+import { recordingBody, rerecordingBody, scriptDecisionBody, scriptBody, scriptListQuery, scriptPatchBody, scriptStatusBody, toDay } from "@/lib/schemas-fase2";
 import { isAgency } from "@/server/authorization/permissions";
 import { getServerEnv } from "@/server/config/env";
 import { getDb } from "@/server/db/client";
@@ -14,7 +14,7 @@ import { parseBody } from "@/server/http/handler";
 import { json } from "@/server/http/respond";
 import { addComment } from "@/server/services/contents";
 import { commentBody } from "@/lib/schemas-fase2";
-import { confirmRecording, createScript, editScript, requestRerecording, submitRecording, transitionScript } from "@/server/services/scripts";
+import { confirmRecording, createScript, decideScript, editScript, requestRerecording, submitRecording, transitionScript } from "@/server/services/scripts";
 import { getScriptView, pageScriptsFor } from "@/server/services/queries";
 
 // Roteiros, cenas e gravacoes. Cliente so ve a partir de ENVIADO (repositorio + RLS); so a agencia escreve no roteiro.
@@ -61,6 +61,14 @@ export async function postScriptStatus(a: Authorized, req: NextRequest, scriptId
   const b = await parseBody(req, scriptStatusBody);
   await transitionScript(getDb(), a.ctx, uuid(scriptId), b.to, { rerecording: b.rerecording, justification: b.justification });
   return json({ ok: true, status: b.to }, 200, requestId);
+}
+
+/** Decisao do cliente sobre o roteiro. Autor e horario vem da sessao e do banco, nunca do corpo. */
+export async function postScriptDecision(a: Authorized, req: NextRequest, scriptId: string, requestId: string) {
+  await limitMutation("decision", a.ctx.userId);
+  const b = await parseBody(req, scriptDecisionBody);
+  const r = await decideScript(getDb(), a.ctx, uuid(scriptId), b);
+  return json({ ok: true, status: r.status }, 200, requestId);
 }
 
 export async function postScriptComment(a: Authorized, req: NextRequest, scriptId: string, requestId: string) {

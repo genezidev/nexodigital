@@ -136,7 +136,7 @@ export default async function AdminContentsPage({ searchParams }: { searchParams
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
                         <ContentStatusBadge status={c.status} />
-                        {isOverdue(c.plannedOn, c.status, today) ? <OverdueBadge /> : null}
+                        {isOverdue(c.plannedOn, c.status, today) ? <OverdueBadge status={c.status} /> : null}
                       </div>
                     </TableCell>
                     <TableCell className="hidden lg:table-cell">

@@ -1,6 +1,6 @@
 # Segundo fator de login do administrador (fase 5)
 
-Estado: aprovada pelo dono em 2026-12-04 ("Sim, construir") e construída no mesmo dia; não publicada. Origem: item "MFA para o administrador" do roadmap; especificação mestre ("MFA para admin recomendado antes de produção"); pendência anotada na decisão D-0005.
+Estado: aprovada pelo dono em 2026-12-04 ("Sim, construir") e construída no mesmo dia; publicada na 0.14.0 em 2026-12-04 (ativação pelo dono ainda pendente). Origem: item "MFA para o administrador" do roadmap; especificação mestre ("MFA para admin recomendado antes de produção"); pendência anotada na decisão D-0005.
 
 ## O que a entrega faz
 

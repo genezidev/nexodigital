@@ -6,7 +6,7 @@ import { requireAdmin } from "@/server/http/actor";
 import { adminCtx, uuid } from "@/server/http/api";
 import { parseBody } from "@/server/http/handler";
 import { json } from "@/server/http/respond";
-import { previewClientPurge, previewPlanPurge, previewSubscriptionPurge, purgeClient, purgePlan, purgeSubscription } from "@/server/services/purge";
+import { previewClientPurge, previewPlanPurge, previewPlanVersionPurge, previewSubscriptionPurge, purgeClient, purgePlan, purgePlanVersion, purgeSubscription } from "@/server/services/purge";
 
 // Exclusao definitiva: GET mostra o que sairia (ensaio desfeito pelo banco); POST apaga, com o nome digitado. So ADMIN.
 
@@ -30,6 +30,17 @@ export async function postPlanPurge(req: NextRequest, planId: string, requestId:
   const actor = await requireAdmin(req.headers);
   const b = await parseBody(req, purgeBody);
   return json({ ok: true, ...(await purgePlan(getDb(), actor, uuid(planId), b.confirm)) }, 200, requestId);
+}
+
+export async function getPlanVersionPurge(req: NextRequest, planId: string, requestId: string) {
+  const actor = await requireAdmin(req.headers);
+  return json(await previewPlanVersionPurge(getDb(), actor, uuid(planId)), 200, requestId);
+}
+
+export async function postPlanVersionPurge(req: NextRequest, planId: string, requestId: string) {
+  const actor = await requireAdmin(req.headers);
+  const b = await parseBody(req, purgeBody);
+  return json({ ok: true, ...(await purgePlanVersion(getDb(), actor, uuid(planId), b.confirm)) }, 200, requestId);
 }
 
 export async function getSubscriptionPurge(req: NextRequest, clientId: string, subscriptionId: string, requestId: string) {

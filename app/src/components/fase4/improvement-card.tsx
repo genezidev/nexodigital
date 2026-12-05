@@ -23,12 +23,8 @@ export function ImprovementCard({ i, agency, actions }: { i: ImprovementDto; age
         <CardTitle className="flex flex-wrap items-center gap-2 text-base">
           {i.title}
           <Badge variant="outline">{CATEGORY_LABEL[i.category]}</Badge>
-          {agency ? (
-            <>
-              <Badge variant={i.status === "CONCLUIDA" ? "success" : i.status === "CANCELADA" ? "outline" : "warning"}>{STATUS_LABEL[i.status]}</Badge>
-              <Badge variant={i.visibility === "COMPARTILHADO" ? "success" : "outline"}>{i.visibility === "COMPARTILHADO" ? "Compartilhada" : "Interna"}</Badge>
-            </>
-          ) : null}
+          <Badge variant={i.status === "CONCLUIDA" ? "success" : i.status === "CANCELADA" ? "outline" : "warning"}>{STATUS_LABEL[i.status]}</Badge>
+          {agency ? <Badge variant={i.visibility === "COMPARTILHADO" ? "success" : "outline"}>{i.visibility === "COMPARTILHADO" ? "Compartilhada" : "Interna"}</Badge> : null}
         </CardTitle>
         <p className="text-sm text-muted-foreground">{i.status === "CONCLUIDA" && i.completedAt ? `Concluída em ${formatDay(i.completedAt.slice(0, 10))}` : `Data: ${formatDay(i.occurredOn)}`}</p>
       </CardHeader>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, Plus } from "lucide-react";
+import { Ban, Plus, Send } from "lucide-react";
 import { useState } from "react";
 import { ConfirmAction } from "@/components/app/confirm-action";
 import { Field } from "@/components/app/field";
@@ -104,6 +104,30 @@ export function NewReminderDialog({ clientId, timezone }: { clientId: string; ti
         </Field>
       </div>
     </FormDialog>
+  );
+}
+
+export function SendReminderNowButton({ clientId, id, title, repeats }: { clientId: string; id: string; title: string; repeats: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button size="sm" onClick={() => setOpen(true)}>
+        <Send aria-hidden="true" /> Enviar agora<span className="sr-only"> {title}</span>
+      </Button>
+      <ConfirmAction
+        open={open}
+        onOpenChange={setOpen}
+        title="Enviar este lembrete agora?"
+        description={
+          repeats
+            ? "O aviso sai já para o sino e o aparelho (o e-mail em até 5 minutos). As próximas repetições continuam agendadas."
+            : "O aviso sai já para o sino e o aparelho (o e-mail em até 5 minutos) e este lembrete fica como enviado."
+        }
+        confirmLabel="Enviar agora"
+        successMessage="Lembrete enviado."
+        action={() => api.sendReminderNow(clientId, id)}
+      />
+    </>
   );
 }
 

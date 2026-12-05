@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 77% feito · 23% falta** (63 de 82 itens)
+**Andamento do projeto: 69% feito · 31% falta** (68 de 98 itens)
 
-`███████████████████████░░░░░░░` 77%
+`█████████████████████░░░░░░░░░` 69%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -16,6 +16,7 @@
 | Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27) | 5/5 | `██████████` 100% |
 | Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 10/11 | `█████████░` 91% |
 | Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 24/26 | `█████████░` 92% |
+| Fase 4.6: melhorias do teste completo (pedidos de 2026-12-05, spec 0011) | 5/16 | `███░░░░░░░` 31% |
 | Fase 5: segurança final, testes críticos, backups e acesso piloto | 1/8 | `█░░░░░░░░░` 12% |
 | Fase 6: integrações futuras (só depois de validadas) | 0/5 | `░░░░░░░░░░` 0% |
 
@@ -56,11 +57,11 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 - [x] VPS: imagem Docker, compose, Nginx, segredos fora do Git, runbook
 - [x] HTTPS no ar em `nexo.genezi.com.br` e primeiro acesso do dono (2026-11-25)
 - [x] Backup diário do banco com restauração testada (2026-11-26)
-- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.7.1, 0.8.0, 0.9.0, 0.10.0, 0.11.0 e 0.12.0
+- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.7.1, 0.8.0, 0.9.0, 0.10.0, 0.11.0, 0.12.0, 0.13.0 e 0.14.0
 - [ ] Cópia do backup fora da VPS (decisão do dono: Cloudflare R2)
 - [ ] Cloudflare na frente (proxy) com HTTPS ponta a ponta
 - [ ] CSP com nonce (hoje a política é mais frouxa, anotada como B-3)
-- [ ] Monitoramento de espaço, erros e disponibilidade
+- [ ] Monitoramento de espaço, erros e disponibilidade (disco, memória e carga já avisados pelos scripts do dono; monitor do Nexo proposto em 2026-12-04, spec 0010, aguardando aprovação)
 
 ## Fase 2.5: ajustes depois do teste do dono (2026-11-26)
 
@@ -85,8 +86,8 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 - [x] Painéis do cliente e da agência (em produção na 0.7.0)
 - [x] Versão 0.7.0 preparada: imagem sem achados, teste de subida em banco descartável, nota da versão
 - [x] Publicar a 0.7.0 em produção (2026-12-01; falta só o dono conferir as telas no navegador)
-- [x] Lembretes restantes do agendador: aprovação parada, gravação pendente, reunião amanhã, ciclo perto do fim (construídos em 2026-12-03, spec 0008; ainda não publicados)
-- [x] Publicar os lembretes automáticos (0.13.0), em produção desde 2026-12-04; falta conferir o primeiro disparo das 08:00
+- [x] Lembretes restantes do agendador: aprovação parada, gravação pendente, reunião amanhã, ciclo perto do fim (construídos em 2026-12-03, spec 0008; publicados na 0.13.0)
+- [x] Publicar os lembretes automáticos (0.13.0), em produção desde 2026-12-04; disparo das 08:00 conferido em 2026-12-05 (200, sem erros)
 - [ ] Importar o CSV real do Instagram como linha de base do primeiro cliente (quando o arquivo existir)
 
 ## Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento)
@@ -127,11 +128,39 @@ Lote E, recursos novos:
 - [x] PWA: cartão para instalar o aplicativo, com o passo a passo para iPhone (em produção na 0.10.0; falta testar num celular de verdade)
 - [x] Publicar a 0.10.0 com o aplicativo instalável e os lembretes (2026-12-03)
 
+## Fase 4.6: melhorias do teste completo (pedidos de 2026-12-05, spec 0011)
+
+Lote 1, erros:
+- [x] Cliente aprova ou pede ajuste no roteiro pelo portal (pronto e testado; falta publicar)
+- [x] Melhoria compartilhada aparece para o cliente (pronto e testado; falta publicar)
+- [x] Situação do conteúdo clara (publicado, analisado e o que está atrasado) (pronto e testado; falta publicar)
+- [x] Excluir plano desativado e versão anterior (pronto e testado; falta publicar)
+- [x] Lembretes: conferir a entrega, botão "Enviar agora" e registro de quem recebeu e abriu (entrega conferida: chegou ao sino e foi aberto; o cliente não tinha aparelho inscrito; pronto e testado; falta publicar e testar o aviso no celular do cliente)
+
+Lote 2, excluir:
+- [ ] Excluir lembrete, reunião e melhoria
+- [ ] Excluir números de indicadores e páginas e botões de link
+- [ ] Excluir cobrança e contrato
+
+Lote 3, simplificar:
+- [ ] Cadastro de conteúdo só com o necessário (título, responsável, formato, canal e legenda)
+- [ ] Indicadores: atualizar um número guardando o histórico
+- [ ] Reunião com links de materiais
+- [ ] Central de links: decidir se fica ou sai do menu
+
+Lote 4, organização:
+- [ ] Varredura das listas: busca, paginação e visão em lista ou grade
+- [ ] Filtro por período nos indicadores (agência e cliente) e nas telas com data
+
+Lote 5, assinatura:
+- [ ] Assinatura de contrato pelo cliente com validade no Brasil
+- [ ] Cadastro da assinatura da pessoa para usar nos documentos
+
 ## Fase 5: segurança final, testes críticos, backups e acesso piloto
 
 - [ ] Revisão independente de segurança final (adiada para o fim, por decisão do dono)
-- [x] MFA para o administrador (construído em 2026-12-04, spec 0009; ainda não publicado)
-- [ ] Publicar o segundo fator (0.14.0) e ativar na conta do dono, testando com o celular
+- [x] MFA para o administrador (construído em 2026-12-04, spec 0009; publicado na 0.14.0 no mesmo dia)
+- [ ] Publicar o segundo fator (0.14.0) e ativar na conta do dono, testando com o celular (publicado em 2026-12-04; ativação e teste **adiados pelo dono para o final**)
 - [ ] LGPD: retenção, exportação e exclusão de dados
 - [ ] Limpeza da VPS: remover imagens antigas (0.2.0 a 0.4.0) e conferir espaço
 - [ ] Cadastro do primeiro cliente real (logo, plano, contrato anexado manualmente pelo gestor)
