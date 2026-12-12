@@ -1,6 +1,6 @@
 # Melhorias do teste completo do dono (pedidos de 2026-12-05)
 
-Estado: decisões tomadas em 2026-12-05; lote 1 construído e verificado localmente em 2026-12-05, sem commit nem publicação (falta testar na produção o aviso no celular de uma conta de cliente). Origem: teste do fluxo inteiro em produção (0.14.0) com um cliente de teste.
+Estado: decisões tomadas em 2026-12-05; lote 1 publicado na 0.15.0 em 2026-12-05; falta o dono conferir na tela e testar o aviso no celular de uma conta de cliente. Origem: teste do fluxo inteiro em produção (0.14.0) com um cliente de teste.
 
 ## Causas conferidas
 
@@ -40,7 +40,16 @@ Estado: decisões tomadas em 2026-12-05; lote 1 construído e verificado localme
 5. Lembrete: investigar a entrega; botão "Enviar agora"; mostrar para quantas pessoas foi e quem abriu no sino. Não é possível provar que a notificação do celular foi exibida.
 
 ### Lote 2: excluir
-Excluir lembrete, reunião, melhoria, número de indicador, página e botão de link, cobrança e contrato, com confirmação e registro na auditoria. Regra para registros com dinheiro ou assinatura: decisão do dono.
+Excluir lembrete, reunião, melhoria, número de indicador, página e botão de link, cobrança e contrato, com confirmação e registro na auditoria. Regra para registros com dinheiro ou assinatura: decisão do dono (2026-12-05): pode excluir, com confirmação digitada, auditoria e cópia temporária.
+
+**Critérios do lote 2 (aprovados pelo dono em 2026-12-11: só o administrador exclui; digitar EXCLUIR só em cobrança com pagamento e contrato enviado ou compartilhado):**
+1. Mesmo caminho seguro da exclusão de cliente e plano: quem apaga é o banco (função própria por item; o app continua sem DELETE nessas tabelas); no mesmo comando ele guarda uma cópia por 14 dias, ilegível para o app; só o administrador exclui.
+2. Antes de excluir, a tela mostra o que vai junto, com números reais (ensaio que roda a exclusão e desfaz). Cada item só é alcançado no cliente da tela; de outro cliente responde "não encontrado".
+3. O que sai junto: lembrete (e os avisos do sino que ele gerou); reunião (decisões e tarefas); melhoria (evidências; arquivos vão para a lixeira do armazenamento); número de indicador (e as correções feitas sobre ele); página de links (botões e contagens de cliques); botão de link (as contagens dele); cobrança (pagamentos, estornos e anotação interna); contrato (versões e arquivos).
+4. Cobrança com pagamento e contrato já compartilhado ou enviado exigem **digitar a palavra EXCLUIR**; os demais pedem só um clique de confirmação com a lista do que sai. O número de recibo já emitido nunca volta a ser usado.
+5. A auditoria registra que houve exclusão, o tipo e quantas linhas saíram, nunca o título nem o conteúdo.
+6. Relatório já publicado não muda por causa da exclusão de um número ou de uma página (conferir se ele guarda o próprio retrato; se não guardar, a exclusão é recusada com aviso).
+7. Provas: testes de integração por item (escopo, papel, contagens, cópia, auditoria, recusas), de HTTP (sem sessão, outro site, outro cliente, não administrador), e de navegador para lembrete, cobrança com pagamento e contrato, com acessibilidade; volta do banco ensaiada; verificação completa e publicação como 0.16.0.
 
 ### Lote 3: simplificar telas
 1. Conteúdo: no material, só formato, canal e legenda (saem chamada para ação, hashtags e briefing); no planejamento, só título e responsável (saem pilar, objetivo, descrição e notas internas). Nada já gravado é apagado.

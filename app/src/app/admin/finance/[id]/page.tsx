@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
+import { PurgeDialog } from "@/components/app/purge-dialog";
 import { AccessDenied } from "@/components/app/states";
 import { InvoiceStatusBadge } from "@/components/app/status-badges";
 import { CancelInvoiceButton, EditInvoiceDialog, IssueInvoiceButton, PaymentDialog, ReversePaymentButton } from "@/components/fase3/finance-forms";
@@ -48,6 +49,7 @@ export default async function InvoiceDetailPage({ params, searchParams }: { para
   const open = inv.storedStatus === "ABERTA";
   const draft = inv.storedStatus === "RASCUNHO";
   const hasNetPayment = inv.paidCents > 0;
+  const isAdmin = scope.actor.role === "ADMIN";
 
   return (
     <>
@@ -60,12 +62,17 @@ export default async function InvoiceDetailPage({ params, searchParams }: { para
           </span>
         }
         actions={
-          canManage && inv.storedStatus !== "CANCELADA" ? (
+          (canManage && inv.storedStatus !== "CANCELADA") || isAdmin ? (
+            <>
+              {isAdmin ? <PurgeDialog target={{ kind: "item", item: "invoice", clientId: sel.id, id: inv.id }} label={`Excluir a cobrança ${inv.description}`} redirectTo={adminHref("/admin/finance", sel.id)} /> : null}
+              {canManage && inv.storedStatus !== "CANCELADA" ? (
             <>
               {draft ? <IssueInvoiceButton clientId={sel.id} invoiceId={inv.id} description={inv.description} /> : null}
               {open && inv.balanceCents > 0 ? <PaymentDialog clientId={sel.id} invoiceId={inv.id} balanceCents={inv.balanceCents} /> : null}
               <EditInvoiceDialog clientId={sel.id} invoice={inv} internalNote={detail.internalNote} />
               {!hasNetPayment ? <CancelInvoiceButton clientId={sel.id} invoiceId={inv.id} /> : null}
+            </>
+              ) : null}
             </>
           ) : undefined
         }

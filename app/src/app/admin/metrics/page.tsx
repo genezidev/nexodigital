@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ClientScopeBar, NoClientSelected } from "@/components/app/client-scope-bar";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
+import { PurgeDialog } from "@/components/app/purge-dialog";
 import { EmptyState } from "@/components/app/states";
 import { MetricCards } from "@/components/fase4/metric-cards";
 import { ImportMetricsDialog, NewAccountDialog, PublishMetricsDialog, RecordMetricDialog } from "@/components/fase4/metric-forms";
@@ -30,6 +31,7 @@ export default async function AdminMetricsPage({ searchParams }: { searchParams:
   if (!loaded.ok) return loaded.view;
   const { scope, data, canWrite, canImport, canPublish } = loaded.data;
   const sel = scope.selected;
+  const isAdmin = scope.actor.role === "ADMIN";
   const crumbs = [{ label: "Painel", href: "/admin" }, { label: "Indicadores" }];
   if (!sel || !data) {
     return (
@@ -87,6 +89,7 @@ export default async function AdminMetricsPage({ searchParams }: { searchParams:
                     <th scope="col" className="py-2 pr-3">Valor</th>
                     <th scope="col" className="py-2 pr-3">Fonte</th>
                     <th scope="col" className="py-2 pr-3">Situação</th>
+                    {isAdmin ? <th scope="col" className="py-2 pr-3"><span className="sr-only">Ações</span></th> : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -101,6 +104,11 @@ export default async function AdminMetricsPage({ searchParams }: { searchParams:
                         <Badge variant={r.published ? "success" : "warning"}>{r.published ? "Publicado" : "Rascunho"}</Badge>
                         {r.revision > 1 ? <span className="ml-2 text-muted-foreground">rev. {r.revision}</span> : null}
                       </td>
+                      {isAdmin ? (
+                        <td className="py-2 pr-3">
+                          <PurgeDialog target={{ kind: "item", item: "metric", clientId: sel.id, id: r.id }} label={`Excluir o número ${metricDef(r.metricKey)?.label ?? r.metricKey} de ${name(r.accountId)}, período ${r.periodStart}`} />
+                        </td>
+                      ) : null}
                     </tr>
                   ))}
                 </tbody>

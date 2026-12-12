@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ClientScopeBar, NoClientSelected } from "@/components/app/client-scope-bar";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
+import { PurgeDialog } from "@/components/app/purge-dialog";
 import { EmptyState } from "@/components/app/states";
 import { ImprovementCard } from "@/components/fase4/improvement-card";
 import { AddEvidenceDialog, ChangeStatusDialog, EditImprovementDialog, NewImprovementDialog, ShareToggleButton } from "@/components/fase4/improvement-forms";
@@ -24,6 +25,7 @@ export default async function AdminImprovementsPage({ searchParams }: { searchPa
   if (!loaded.ok) return loaded.view;
   const { scope, items, canWrite, canShare } = loaded.data;
   const sel = scope.selected;
+  const isAdmin = scope.actor.role === "ADMIN";
   const crumbs = [{ label: "Painel", href: "/admin" }, { label: "Melhorias" }];
   if (!sel || !items) {
     return (
@@ -54,6 +56,7 @@ export default async function AdminImprovementsPage({ searchParams }: { searchPa
                     <ChangeStatusDialog clientId={sel.id} id={i.id} title={i.title} status={i.status} />
                     {i.status === "CANCELADA" ? null : <AddEvidenceDialog clientId={sel.id} id={i.id} title={i.title} />}
                     {canShare && i.status !== "CANCELADA" ? <ShareToggleButton clientId={sel.id} id={i.id} title={i.title} visibility={i.visibility} /> : null}
+                    {isAdmin ? <PurgeDialog target={{ kind: "item", item: "improvement", clientId: sel.id, id: i.id }} label={`Excluir a melhoria ${i.title}`} /> : null}
                   </>
                 ) : null
               }

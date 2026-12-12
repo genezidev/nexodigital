@@ -24,13 +24,19 @@ interface RawResult {
   /** Versao de plano com assinaturas: nada foi apagado. */
   blocked?: number;
   clients?: { name: string; subscriptions: number }[];
+  /** Item avulso: cobranca com pagamento e contrato enviado pedem a palavra digitada. */
+  typed?: boolean;
 }
 
 export interface PurgePreview {
   name: string;
   items: { label: string; count: number }[];
   clients: { name: string; subscriptions: number }[];
+  /** Palavra que a pessoa precisa digitar; ausente quando basta confirmar com um clique. */
+  word?: string;
 }
+
+export const CONFIRM_WORD = "EXCLUIR";
 
 export interface PurgeOutcome {
   /** Arquivos que nao puderam ir para a lixeira agora; a limpeza de orfaos recolhe depois. */
@@ -58,11 +64,18 @@ const LABELS: [string, string][] = [
   ["client_members", "Pessoas com acesso"],
   ["users", "Contas de acesso apagadas"],
   ["audit_logs", "Registros de auditoria"],
+  ["scheduled_reminders", "Lembretes"],
+  ["meeting_tasks", "Tarefas de reunião"],
+  ["meeting_decisions", "Decisões de reunião"],
+  ["improvement_evidence", "Evidências"],
+  ["link_buttons", "Botões de link"],
+  ["link_metrics", "Números de links"],
+  ["contract_versions", "Versões de contrato"],
 ];
 
 function preview(r: RawResult): PurgePreview {
   const items = LABELS.flatMap(([key, label]) => (r.counts[key] ? [{ label, count: r.counts[key] }] : []));
-  return { name: r.name, items, clients: r.clients ?? [] };
+  return { name: r.name, items, clients: r.clients ?? [], ...(r.typed ? { word: CONFIRM_WORD } : {}) };
 }
 
 type Kind = "client" | "plan" | "planVersion" | "subscription";
@@ -151,6 +164,43 @@ export const previewPlanPurge = (db: Db, actor: Actor, planId: string) => dryRun
 export const purgePlan = (db: Db, actor: Actor, planId: string, confirm: string) => execute(db, actor, "plan", planId, confirm);
 export const previewPlanVersionPurge = (db: Db, actor: Actor, planId: string) => dryRun(db, actor, "planVersion", planId);
 export const purgePlanVersion = (db: Db, actor: Actor, planId: string, confirm: string) => execute(db, actor, "planVersion", planId, confirm);
+
+// Itens avulsos de um cliente (lote 2): lembrete, reuniao, melhoria, numeros, paginas e botoes de link, cobranca e contrato.
+export const ITEM_KINDS = ["reminder", "meeting", "improvement", "metric", "link_metric", "link_page", "link_button", "invoice", "contract"] as const;
+export type ItemKind = (typeof ITEM_KINDS)[number];
+export const isItemKind = (value: string): value is ItemKind => (ITEM_KINDS as readonly string[]).includes(value);
+
+async function itemCall(s: SystemScoped, kind: ItemKind, clientId: string, id: string, actorId: string, confirm: string, dry: boolean): Promise<RawResult> {
+  try {
+    const rows = await s.tx.$queryRaw<{ r: RawResult }[]>`SELECT nexo_purge_item(${kind}, ${clientId}::uuid, ${id}::uuid, ${actorId}::uuid, ${confirm}, ${dry}) AS r`;
+    return rows[0].r;
+  } catch (error) {
+    const text = error instanceof Error ? `${error.message} ${String((error as { cause?: unknown }).cause ?? "")}` : "";
+    if (text.includes("item inexistente")) throw new NotFoundError();
+    if (text.includes("palavra nao confere")) throw new DomainRuleError("CONFIRM_MISMATCH", `Digite ${CONFIRM_WORD} para confirmar.`);
+    throw error;
+  }
+}
+
+/** Ensaio: roda a mesma exclusao e desfaz, para mostrar o que sairia. So ADMIN; o item precisa ser do cliente da tela. */
+export async function previewItemPurge(db: Db, actor: Actor, ctx: TenantContext, kind: string, id: string): Promise<PurgePreview> {
+  assertAdmin(actor);
+  if (!isItemKind(kind) || !isUuid(id)) throw new NotFoundError();
+  const sys = await systemContextForAdmin(db, actor.userId);
+  return withSystemScoped(db, sys, async (s) => preview(await itemCall(s, kind, ctx.clientId, id, actor.userId, "", true)));
+}
+
+export async function purgeItem(db: Db, actor: Actor, ctx: TenantContext, kind: string, id: string, confirm: string): Promise<PurgeOutcome> {
+  assertAdmin(actor);
+  if (!isItemKind(kind) || !isUuid(id)) throw new NotFoundError();
+  const sys = await systemContextForAdmin(db, actor.userId);
+  await withSystemScoped(db, sys, async (s) => {
+    const r = await itemCall(s, kind, ctx.clientId, id, actor.userId, confirm, false);
+    // A auditoria registra o tipo e quantas linhas sairam, nunca o titulo nem o conteudo.
+    await recordSystemAudit(s, { action: `${kind}.purged`, entityType: kind, entityId: id, clientId: ctx.clientId, diff: { removed: r.counts } });
+  });
+  return { filesPending: 0 };
+}
 
 /** A assinatura da URL precisa ser do cliente da URL: senao e o mesmo 404 de inexistente. */
 async function assertSubscriptionOf(db: Db, ctx: TenantContext, subscriptionId: string) {

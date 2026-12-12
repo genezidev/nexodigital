@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ClientScopeBar, NoClientSelected } from "@/components/app/client-scope-bar";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
+import { PurgeDialog } from "@/components/app/purge-dialog";
 import { EmptyState } from "@/components/app/states";
 import { MeetingCard } from "@/components/fase4/meeting-card";
 import { AddDecisionDialog, AddTaskDialog, ChangeMeetingStatusDialog, EditMeetingDialog, MeetingShareButton, MinutesDialog, NewMeetingDialog } from "@/components/fase4/meeting-forms";
@@ -25,6 +26,7 @@ export default async function AdminMeetingsPage({ searchParams }: { searchParams
   if (!loaded.ok) return loaded.view;
   const { scope, items, canWrite, canShare } = loaded.data;
   const sel = scope.selected;
+  const isAdmin = scope.actor.role === "ADMIN";
   const crumbs = [{ label: "Painel", href: "/admin" }, { label: "Reuniões" }];
   if (!sel || !items) {
     return (
@@ -61,6 +63,7 @@ export default async function AdminMeetingsPage({ searchParams }: { searchParams
                     {m.status === "REALIZADA" && !isMeetingFrozen(m) ? <AddDecisionDialog clientId={sel.id} id={m.id} title={m.title} /> : null}
                     {m.status !== "CANCELADA" ? <AddTaskDialog clientId={sel.id} id={m.id} title={m.title} /> : null}
                     {canShare && m.status !== "CANCELADA" ? <MeetingShareButton clientId={sel.id} id={m.id} title={m.title} visibility={m.visibility} /> : null}
+                    {isAdmin ? <PurgeDialog target={{ kind: "item", item: "meeting", clientId: sel.id, id: m.id }} label={`Excluir a reunião ${m.title}`} /> : null}
                   </>
                 ) : null
               }

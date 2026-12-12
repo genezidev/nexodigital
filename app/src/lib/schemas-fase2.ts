@@ -43,6 +43,8 @@ export const planBody = z.strictObject({ code: z.string().regex(/^[a-z0-9][a-z0-
 export const planVersionBody = z.strictObject(planFields);
 /** Exclusao definitiva (lote C da fase 4.5): so o nome digitado para confirmar. */
 export const purgeBody = z.strictObject({ confirm: z.string().min(1, "Digite o nome para confirmar.").max(200) });
+// Item avulso (lote 2): so cobranca com pagamento e contrato enviado pedem a palavra; nos demais basta mandar vazio.
+export const purgeItemBody = z.strictObject({ confirm: z.string().max(200).default("") });
 
 export const subscriptionBody = z.strictObject({
   planId: uuid,

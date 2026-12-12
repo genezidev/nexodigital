@@ -251,6 +251,7 @@ const purgePreview = z.object({
   name: z.string(),
   items: z.array(z.object({ label: z.string(), count: z.number() })),
   clients: z.array(z.object({ name: z.string(), subscriptions: z.number() })),
+  word: z.string().optional(),
 });
 export type PurgePreviewDto = z.output<typeof purgePreview>;
 const purgeDone = z.object({ ok: z.literal(true), filesPending: z.number() });
@@ -277,6 +278,8 @@ const apiFase2 = {
   purgePlan: (planId: string, confirm: string) => call("POST", `/api/admin/plans/${enc(planId)}/purge`, purgeDone, { confirm }),
   previewPlanVersionPurge: (planId: string) => call("GET", `/api/admin/plans/${enc(planId)}/purge-version`, purgePreview),
   purgePlanVersion: (planId: string, confirm: string) => call("POST", `/api/admin/plans/${enc(planId)}/purge-version`, purgeDone, { confirm }),
+  previewItemPurge: (clientId: string, kind: string, id: string) => call("GET", `/api/admin/clients/${enc(clientId)}/purge-item/${enc(kind)}/${enc(id)}`, purgePreview),
+  purgeItem: (clientId: string, kind: string, id: string, confirm: string) => call("POST", `/api/admin/clients/${enc(clientId)}/purge-item/${enc(kind)}/${enc(id)}`, purgeDone, { confirm }),
   previewClientPurge: (clientId: string) => call("GET", `/api/admin/clients/${enc(clientId)}/purge`, purgePreview),
   purgeClient: (clientId: string, confirm: string) => call("POST", `/api/admin/clients/${enc(clientId)}/purge`, purgeDone, { confirm }),
   previewSubscriptionPurge: (clientId: string, id: string) => call("GET", `/api/admin/clients/${enc(clientId)}/subscriptions/${enc(id)}/purge`, purgePreview),

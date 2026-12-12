@@ -10,7 +10,22 @@
 - Design: design/DESIGN.md preenchido com os tokens da especificação
 - App: pasta `app/` (Next.js 16.4.6, React 19.3.0, Prisma 7.10.1 + @prisma/adapter-pg 7.10.1 + pg 8.23.1, Better Auth 1.7.27, Zod 4.6.7, Vitest 4.1.12, tsx 4.23.15, dotenv 18.0.10), versões fixas. Vitest 5.1.1 deu conflito com @types/node 20.
 
-## Fase 4.6, lote 1 construido (2026-12-05, spec 0011)
+## Fase 4.6, lote 2 construido (2026-12-12, spec 0011, nao commitado)
+- Excluir de vez: lembrete, reuniao, melhoria, numero de indicador, pagina/botao/numero de link, cobranca e contrato. So ADMIN; migracao `20261212100000_fase46_lote2` (funcao `nexo_purge_item`, copia de 14 dias); palavra EXCLUIR so em cobranca com pagamento e contrato nao-rascunho ou compartilhado.
+- Provas: 9 testes de integracao, 2 de HTTP, 1 de navegador (axe), volta do banco ensaiada, desvio vazio. Verificacao completa: 764 unit, 453 integracao, 271 HTTP, 124 e2e, lint, tipos, build. Duas falhas (unitario por tempo, axe 360px por rede suspensa) vieram da suspensao do PC e passaram ao repetir.
+- Proximo: com OK do dono, commitar e preparar a 0.16.0 (fluxo de sempre); lote 3 depois.
+
+## 0.15.0 publicada em producao (2026-12-05)
+
+- Publicada pelo dono em blocos. Backup antes: `nexo-20261205-094007.dump`. So a migration `20261211100000_fase46_lote1`. App healthy, `drain` 200 `errors: []`, publico OK. Volta (nao usada): `NEXO_VERSION=0.14.0`.
+- Proximo passo: dono confere na tela (roteiro aprovado como cliente, melhoria no portal, "Enviar agora", excluir versao de plano de teste, aviso no celular do cliente). Depois, criterios do lote 2 (excluir). Registros desta publicacao ainda sem commit.
+
+## 0.15.0 preparada (2026-12-05, historico)
+
+- Commit 3932787 (sem push); imagem `edba3a229ff5`; pacote `.deploy-tmp/nexo-app-0.15.0.tar.gz`, sha256 `d0bb23f6ff50525faa870db3eb8fe555ec4c9b773d81df7f81d0a3b1da79b6eb`.
+- Teste de subida (com o lote 1 e volta para a 0.14.0) e varreduras OK; Semgrep nao rodado. Registro em `releases/0.15.0.md`.
+
+## Fase 4.6, lote 1 construido (2026-12-05, spec 0011, historico: commitado em 3932787)
 
 - Roteiro aprovado ou com pedido de ajuste pelo portal; melhoria compartilhada visivel em qualquer situacao menos cancelada; analisado mostra "Publicado"; "Publicacao atrasada"; excluir versao anterior de plano (so a versao; recusada com assinatura); lembrete com "Enviar agora" e quem recebeu/abriu.
 - Migration nova `20261211100000_fase46_lote1` (aditiva; muda a politica de leitura de melhorias e os tipos de aviso). Reversao ensaiada em `nexo_test`; drift vazio.

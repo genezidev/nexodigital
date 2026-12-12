@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ClientScopeBar, NoClientSelected } from "@/components/app/client-scope-bar";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
+import { PurgeDialog } from "@/components/app/purge-dialog";
 import { AccessDenied, EmptyState } from "@/components/app/states";
 import { ContractStateButtons, MarkSignedDialog, NewContractDialog, NewContractVersionDialog } from "@/components/fase3/doc-forms";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +29,7 @@ export default async function AdminContractsPage({ searchParams }: { searchParam
   if (!loaded.ok) return loaded.view;
   const { scope, items, denied, canManage } = loaded.data;
   const sel = scope.selected;
+  const isAdmin = scope.actor.role === "ADMIN";
   const crumbs = [{ label: "Painel", href: "/admin" }, { label: "Contratos" }];
   if (!sel) {
     return (
@@ -93,6 +95,11 @@ export default async function AdminContractsPage({ searchParams }: { searchParam
                     <NewContractVersionDialog clientId={sel.id} contractId={c.id} />
                     <ContractStateButtons clientId={sel.id} contract={c} />
                     {c.status === "ENVIADO" ? <MarkSignedDialog clientId={sel.id} contractId={c.id} /> : null}
+                  </div>
+                ) : null}
+                {isAdmin ? (
+                  <div>
+                    <PurgeDialog target={{ kind: "item", item: "contract", clientId: sel.id, id: c.id }} label={`Excluir o contrato ${c.title}`} />
                   </div>
                 ) : null}
               </CardContent>

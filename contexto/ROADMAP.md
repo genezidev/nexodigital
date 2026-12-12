@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 69% feito · 31% falta** (68 de 98 itens)
+**Andamento do projeto: 72% feito · 28% falta** (71 de 98 itens)
 
-`█████████████████████░░░░░░░░░` 69%
+`██████████████████████░░░░░░░░` 72%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -16,7 +16,7 @@
 | Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27) | 5/5 | `██████████` 100% |
 | Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 10/11 | `█████████░` 91% |
 | Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 24/26 | `█████████░` 92% |
-| Fase 4.6: melhorias do teste completo (pedidos de 2026-12-05, spec 0011) | 5/16 | `███░░░░░░░` 31% |
+| Fase 4.6: melhorias do teste completo (pedidos de 2026-12-05, spec 0011) | 8/16 | `█████░░░░░` 50% |
 | Fase 5: segurança final, testes críticos, backups e acesso piloto | 1/8 | `█░░░░░░░░░` 12% |
 | Fase 6: integrações futuras (só depois de validadas) | 0/5 | `░░░░░░░░░░` 0% |
 
@@ -131,16 +131,16 @@ Lote E, recursos novos:
 ## Fase 4.6: melhorias do teste completo (pedidos de 2026-12-05, spec 0011)
 
 Lote 1, erros:
-- [x] Cliente aprova ou pede ajuste no roteiro pelo portal (pronto e testado; falta publicar)
-- [x] Melhoria compartilhada aparece para o cliente (pronto e testado; falta publicar)
-- [x] Situação do conteúdo clara (publicado, analisado e o que está atrasado) (pronto e testado; falta publicar)
-- [x] Excluir plano desativado e versão anterior (pronto e testado; falta publicar)
-- [x] Lembretes: conferir a entrega, botão "Enviar agora" e registro de quem recebeu e abriu (entrega conferida: chegou ao sino e foi aberto; o cliente não tinha aparelho inscrito; pronto e testado; falta publicar e testar o aviso no celular do cliente)
+- [x] Cliente aprova ou pede ajuste no roteiro pelo portal (publicado na 0.15.0 em 2026-12-05)
+- [x] Melhoria compartilhada aparece para o cliente (publicado na 0.15.0 em 2026-12-05)
+- [x] Situação do conteúdo clara (publicado, analisado e o que está atrasado) (publicado na 0.15.0 em 2026-12-05)
+- [x] Excluir plano desativado e versão anterior (publicado na 0.15.0 em 2026-12-05)
+- [x] Lembretes: conferir a entrega, botão "Enviar agora" e registro de quem recebeu e abriu (entrega conferida: chegou ao sino e foi aberto; o cliente não tinha aparelho inscrito; publicado na 0.15.0 em 2026-12-05; falta testar o aviso no celular do cliente)
 
 Lote 2, excluir:
-- [ ] Excluir lembrete, reunião e melhoria
-- [ ] Excluir números de indicadores e páginas e botões de link
-- [ ] Excluir cobrança e contrato
+- [x] Excluir lembrete, reunião e melhoria (construído e verificado em 2026-12-12; vai na 0.16.0)
+- [x] Excluir números de indicadores e páginas e botões de link (construído e verificado em 2026-12-12; vai na 0.16.0)
+- [x] Excluir cobrança e contrato (digitando EXCLUIR quando há pagamento ou envio; construído e verificado em 2026-12-12; vai na 0.16.0)
 
 Lote 3, simplificar:
 - [ ] Cadastro de conteúdo só com o necessário (título, responsável, formato, canal e legenda)

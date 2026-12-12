@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ClientScopeBar, NoClientSelected } from "@/components/app/client-scope-bar";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
+import { PurgeDialog } from "@/components/app/purge-dialog";
 import { EmptyState } from "@/components/app/states";
 import { ReminderDeliveries } from "@/components/fase4/reminder-deliveries";
 import { CancelReminderButton, NewReminderDialog, SendReminderNowButton } from "@/components/fase4/reminder-forms";
@@ -31,6 +32,7 @@ export default async function AdminRemindersPage({ searchParams }: { searchParam
   if (!loaded.ok) return loaded.view;
   const { scope, items, deliveries, canWrite } = loaded.data;
   const sel = scope.selected;
+  const isAdmin = scope.actor.role === "ADMIN";
   const crumbs = [{ label: "Painel", href: "/admin" }, { label: "Lembretes" }];
   if (!sel || !items) {
     return (
@@ -86,10 +88,11 @@ export default async function AdminRemindersPage({ searchParams }: { searchParam
                       people={(deliveries?.get(r.id) ?? []).map((p) => ({ person: p.person, readAt: p.readAt ? formatMeetingWhen(p.readAt, r.timezone) : null, push: p.push }))}
                     />
                   ) : null}
-                  {canWrite && r.status === "AGENDADO" ? (
+                  {(canWrite && r.status === "AGENDADO") || isAdmin ? (
                     <div className="flex flex-wrap gap-2">
-                      <SendReminderNowButton clientId={sel.id} id={r.id} title={r.title} repeats={r.repeat !== "NENHUMA"} />
-                      <CancelReminderButton clientId={sel.id} id={r.id} title={r.title} />
+                      {canWrite && r.status === "AGENDADO" ? <SendReminderNowButton clientId={sel.id} id={r.id} title={r.title} repeats={r.repeat !== "NENHUMA"} /> : null}
+                      {canWrite && r.status === "AGENDADO" ? <CancelReminderButton clientId={sel.id} id={r.id} title={r.title} /> : null}
+                      {isAdmin ? <PurgeDialog target={{ kind: "item", item: "reminder", clientId: sel.id, id: r.id }} label={`Excluir o lembrete ${r.title}`} /> : null}
                     </div>
                   ) : null}
                 </CardContent>

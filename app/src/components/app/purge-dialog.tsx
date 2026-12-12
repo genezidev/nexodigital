@@ -10,7 +10,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, ApiError, type PurgePreviewDto } from "@/lib/api/client";
 
-type Target = { kind: "client"; id: string } | { kind: "plan"; id: string } | { kind: "planVersion"; id: string } | { kind: "subscription"; clientId: string; id: string };
+export type ItemKind = "reminder" | "meeting" | "improvement" | "metric" | "link_metric" | "link_page" | "link_button" | "invoice" | "contract";
+type Target =
+  | { kind: "client"; id: string }
+  | { kind: "plan"; id: string }
+  | { kind: "planVersion"; id: string }
+  | { kind: "subscription"; clientId: string; id: string }
+  | { kind: "item"; item: ItemKind; clientId: string; id: string };
+
+// Itens avulsos (lote 2): a tela diz o que sai junto; so cobranca com pagamento e contrato enviado pedem a palavra digitada.
+const ITEM_TEXT: Record<ItemKind, { title: string; warning: string; ok: string }> = {
+  reminder: { title: "Excluir este lembrete?", warning: "Apaga o lembrete e os avisos que ele já mandou para o sino. Se a ideia é só parar os próximos envios, use Cancelar.", ok: "Lembrete excluído." },
+  meeting: { title: "Excluir esta reunião?", warning: "Apaga a reunião com a ata, as decisões e as tarefas dela. Se ela só não vai acontecer, marque como Cancelada.", ok: "Reunião excluída." },
+  improvement: { title: "Excluir esta melhoria?", warning: "Apaga a melhoria e as evidências dela. Se ela só não vale mais, marque como Cancelada.", ok: "Melhoria excluída." },
+  metric: { title: "Excluir este número?", warning: "Apaga o número e as correções feitas sobre ele. Relatórios já publicados não mudam.", ok: "Número excluído." },
+  link_metric: { title: "Excluir este número de link?", warning: "Apaga o número e as correções feitas sobre ele.", ok: "Número excluído." },
+  link_page: { title: "Excluir esta página de links?", warning: "Apaga a página com os botões e todos os números dela. Se ela só saiu do ar, use Desativar.", ok: "Página excluída." },
+  link_button: { title: "Excluir este botão?", warning: "Apaga o botão e os números de cliques dele. Se ele só saiu do ar, use Desativar.", ok: "Botão excluído." },
+  invoice: { title: "Excluir esta cobrança?", warning: "Apaga a cobrança com os pagamentos, estornos e recibos dela. Os números de recibo já emitidos não são usados de novo. Se a ideia é só parar de cobrar, use Cancelar.", ok: "Cobrança excluída." },
+  contract: { title: "Excluir este contrato?", warning: "Apaga o contrato com todas as versões dele. Se ele só acabou, use Encerrar.", ok: "Contrato excluído." },
+};
 
 const TEXT = {
   client: {
@@ -43,14 +62,15 @@ const TEXT = {
   },
 } as const;
 
-const load = (t: Target) => (t.kind === "client" ? api.previewClientPurge(t.id) : t.kind === "plan" ? api.previewPlanPurge(t.id) : t.kind === "planVersion" ? api.previewPlanVersionPurge(t.id) : api.previewSubscriptionPurge(t.clientId, t.id));
-const run = (t: Target, confirm: string) => (t.kind === "client" ? api.purgeClient(t.id, confirm) : t.kind === "plan" ? api.purgePlan(t.id, confirm) : t.kind === "planVersion" ? api.purgePlanVersion(t.id, confirm) : api.purgeSubscription(t.clientId, t.id, confirm));
+const load = (t: Target) => (t.kind === "item" ? api.previewItemPurge(t.clientId, t.item, t.id) : t.kind === "client" ? api.previewClientPurge(t.id) : t.kind === "plan" ? api.previewPlanPurge(t.id) : t.kind === "planVersion" ? api.previewPlanVersionPurge(t.id) : api.previewSubscriptionPurge(t.clientId, t.id));
+const run = (t: Target, confirm: string) => (t.kind === "item" ? api.purgeItem(t.clientId, t.item, t.id, confirm) : t.kind === "client" ? api.purgeClient(t.id, confirm) : t.kind === "plan" ? api.purgePlan(t.id, confirm) : t.kind === "planVersion" ? api.purgePlanVersion(t.id, confirm) : api.purgeSubscription(t.clientId, t.id, confirm));
 const message = (e: unknown) => (e instanceof ApiError ? e.message : "Não foi possível concluir. Tente novamente.");
 
 /** Exclusao definitiva (so ADMIN): mostra o que vai sair, exige o nome digitado e nao tem desfazer na tela. */
 export function PurgeDialog({ target, label, redirectTo }: { target: Target; label: string; redirectTo?: string }) {
   const router = useRouter();
-  const t = TEXT[target.kind];
+  const item = target.kind === "item";
+  const t = item ? { ...ITEM_TEXT[target.item], button: "Excluir", typed: "" } : TEXT[target.kind];
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<PurgePreviewDto | null>(null);
   const [typed, setTyped] = useState("");
@@ -69,8 +89,8 @@ export function PurgeDialog({ target, label, redirectTo }: { target: Target; lab
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (!preview) return;
-    if (typed.trim() !== preview.name.trim()) {
-      setError("O nome digitado não confere. Escreva exatamente como aparece.");
+    if (item ? preview.word && typed.trim() !== preview.word : typed.trim() !== preview.name.trim()) {
+      setError(item ? `Digite ${preview.word} para confirmar.` : "O nome digitado não confere. Escreva exatamente como aparece.");
       return;
     }
     setBusy(true);
@@ -100,7 +120,7 @@ export function PurgeDialog({ target, label, redirectTo }: { target: Target; lab
       }
       title={t.title}
       description={t.warning}
-      submitLabel="Excluir definitivamente"
+      submitLabel={item ? "Excluir" : "Excluir definitivamente"}
       busyLabel="Excluindo…"
       submitting={busy}
       formError={error}
@@ -127,9 +147,11 @@ export function PurgeDialog({ target, label, redirectTo }: { target: Target; lab
             {preview.clients.length > 0 ? <p className="mt-2 font-medium">Clientes afetados: {preview.clients.map((c) => c.name).join(", ")}</p> : null}
             <p className="mt-2 text-muted-foreground">Não há como desfazer pela tela. Uma cópia de segurança fica guardada no banco por 14 dias.</p>
           </div>
-          <Field id="purge-confirm" label={`Para confirmar, digite o ${t.typed}: ${preview.name}`}>
-            <Input id="purge-confirm" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />
-          </Field>
+          {item && !preview.word ? null : (
+            <Field id="purge-confirm" label={item ? `Para confirmar, digite ${preview.word}` : `Para confirmar, digite o ${t.typed}: ${preview.name}`}>
+              <Input id="purge-confirm" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />
+            </Field>
+          )}
         </>
       ) : error ? null : (
         <p role="status" className="text-sm text-muted-foreground">
