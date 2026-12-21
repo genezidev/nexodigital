@@ -57,7 +57,7 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 - [x] VPS: imagem Docker, compose, Nginx, segredos fora do Git, runbook
 - [x] HTTPS no ar em `nexo.genezi.com.br` e primeiro acesso do dono (2026-11-25)
 - [x] Backup diário do banco com restauração testada (2026-11-26)
-- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.7.1, 0.8.0, 0.9.0, 0.10.0, 0.11.0, 0.12.0, 0.13.0 e 0.14.0
+- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.7.1, 0.8.0, 0.9.0, 0.10.0, 0.11.0, 0.12.0, 0.13.0, 0.14.0, 0.15.0 e 0.16.0
 - [ ] Cópia do backup fora da VPS (decisão do dono: Cloudflare R2)
 - [ ] Cloudflare na frente (proxy) com HTTPS ponta a ponta
 - [ ] CSP com nonce (hoje a política é mais frouxa, anotada como B-3)
@@ -138,9 +138,9 @@ Lote 1, erros:
 - [x] Lembretes: conferir a entrega, botão "Enviar agora" e registro de quem recebeu e abriu (entrega conferida: chegou ao sino e foi aberto; o cliente não tinha aparelho inscrito; publicado na 0.15.0 em 2026-12-05; falta testar o aviso no celular do cliente)
 
 Lote 2, excluir:
-- [x] Excluir lembrete, reunião e melhoria (construído e verificado em 2026-12-12; vai na 0.16.0)
-- [x] Excluir números de indicadores e páginas e botões de link (construído e verificado em 2026-12-12; vai na 0.16.0)
-- [x] Excluir cobrança e contrato (digitando EXCLUIR quando há pagamento ou envio; construído e verificado em 2026-12-12; vai na 0.16.0)
+- [x] Excluir lembrete, reunião e melhoria (construído e verificado em 2026-12-12; publicado na 0.16.0 em 2026-12-21)
+- [x] Excluir números de indicadores e páginas e botões de link (construído e verificado em 2026-12-12; publicado na 0.16.0 em 2026-12-21)
+- [x] Excluir cobrança e contrato (digitando EXCLUIR quando há pagamento ou envio; construído e verificado em 2026-12-12; publicado na 0.16.0 em 2026-12-21)
 
 Lote 3, simplificar:
 - [ ] Cadastro de conteúdo só com o necessário (título, responsável, formato, canal e legenda)

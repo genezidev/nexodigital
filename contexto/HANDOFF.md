@@ -10,7 +10,18 @@
 - Design: design/DESIGN.md preenchido com os tokens da especificação
 - App: pasta `app/` (Next.js 16.4.6, React 19.3.0, Prisma 7.10.1 + @prisma/adapter-pg 7.10.1 + pg 8.23.1, Better Auth 1.7.27, Zod 4.6.7, Vitest 4.1.12, tsx 4.23.15, dotenv 18.0.10), versões fixas. Vitest 5.1.1 deu conflito com @types/node 20.
 
-## Fase 4.6, lote 2 construido (2026-12-12, spec 0011, nao commitado)
+## 0.16.0 publicada em producao (2026-12-21)
+- Publicada pelo dono em blocos, com o agente retomando o projeto em outra conta. Backup antes: `nexo-20261221-201038.dump`. So a migration `20261212100000_fase46_lote2`. App healthy, login 200, `drain` 200 `errors: []`. Volta (nao usada): `NEXO_VERSION=0.15.0`.
+- Falta: dono conferir na tela (excluir um lembrete e um contrato de teste). Proximo: lote 3 da spec 0011.
+- Na VPS: 16 imagens antigas e pacotes `.tar.gz` guardados (limpeza esta no roadmap); disco 39%.
+- GitHub `genezidev/nexodigital`: PUBLICO e parado em b598539; push pendente da decisao do dono sobre tornar privado.
+- `npm audit --omit=dev` em 2026-12-21: aviso alto novo em `mysql2` (vem pelo Prisma CLI; o app usa PostgreSQL). Integracao, HTTP e e2e nao reexecutados hoje (unitarios 764, tipos e lint OK).
+
+## 0.16.0 preparada (2026-12-12, historico)
+- Commit c11d739. Imagem `nexo-app:0.16.0` (59245f93fcd3), pacote `.deploy-tmp/nexo-app-0.16.0.tar.gz`, 515.533.347 bytes, sha256 `8ac57405d7ae28787e530a004ea4ba7d9ab0495493e2b4b3b519c4f0eda3e9e6`.
+- Varreduras e teste de subida feitos (`releases/0.16.0.md`). Volta: imagem 0.15.0. Falta o dono rodar os blocos da VPS.
+
+## Fase 4.6, lote 2 construido (2026-12-12, spec 0011, commitado em c11d739)
 - Excluir de vez: lembrete, reuniao, melhoria, numero de indicador, pagina/botao/numero de link, cobranca e contrato. So ADMIN; migracao `20261212100000_fase46_lote2` (funcao `nexo_purge_item`, copia de 14 dias); palavra EXCLUIR so em cobranca com pagamento e contrato nao-rascunho ou compartilhado.
 - Provas: 9 testes de integracao, 2 de HTTP, 1 de navegador (axe), volta do banco ensaiada, desvio vazio. Verificacao completa: 764 unit, 453 integracao, 271 HTTP, 124 e2e, lint, tipos, build. Duas falhas (unitario por tempo, axe 360px por rede suspensa) vieram da suspensao do PC e passaram ao repetir.
 - Proximo: com OK do dono, commitar e preparar a 0.16.0 (fluxo de sempre); lote 3 depois.
