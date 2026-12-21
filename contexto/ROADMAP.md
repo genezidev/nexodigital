@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 72% feito · 28% falta** (71 de 98 itens)
+**Andamento do projeto: 73% feito · 27% falta** (72 de 98 itens)
 
-`██████████████████████░░░░░░░░` 72%
+`██████████████████████░░░░░░░░` 73%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -17,7 +17,7 @@
 | Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 10/11 | `█████████░` 91% |
 | Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 24/26 | `█████████░` 92% |
 | Fase 4.6: melhorias do teste completo (pedidos de 2026-12-05, spec 0011) | 8/16 | `█████░░░░░` 50% |
-| Fase 5: segurança final, testes críticos, backups e acesso piloto | 1/8 | `█░░░░░░░░░` 12% |
+| Fase 5: segurança final, testes críticos, backups e acesso piloto | 2/8 | `██░░░░░░░░` 25% |
 | Fase 6: integrações futuras (só depois de validadas) | 0/5 | `░░░░░░░░░░` 0% |
 
 <!-- BARRA:FIM -->
@@ -162,7 +162,7 @@ Lote 5, assinatura:
 - [x] MFA para o administrador (construído em 2026-12-04, spec 0009; publicado na 0.14.0 no mesmo dia)
 - [ ] Publicar o segundo fator (0.14.0) e ativar na conta do dono, testando com o celular (publicado em 2026-12-04; ativação e teste **adiados pelo dono para o final**)
 - [ ] LGPD: retenção, exportação e exclusão de dados
-- [ ] Limpeza da VPS: remover imagens antigas (0.2.0 a 0.4.0) e conferir espaço
+- [x] Limpeza da VPS: removidas imagens e pacotes antigos (0.2.0 a 0.14.0) em 2026-12-21; disco em 24%
 - [ ] Cadastro do primeiro cliente real (logo, plano, contrato anexado manualmente pelo gestor)
 - [ ] Acesso piloto autorizado com o primeiro cliente
 - [ ] Revisão visual das telas por uma pessoa em celular e computador (hoje só há checagem automática de acessibilidade)

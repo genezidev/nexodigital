@@ -13,8 +13,8 @@
 ## 0.16.0 publicada em producao (2026-12-21)
 - Publicada pelo dono em blocos, com o agente retomando o projeto em outra conta. Backup antes: `nexo-20261221-201038.dump`. So a migration `20261212100000_fase46_lote2`. App healthy, login 200, `drain` 200 `errors: []`. Volta (nao usada): `NEXO_VERSION=0.15.0`.
 - Falta: dono conferir na tela (excluir um lembrete e um contrato de teste). Proximo: lote 3 da spec 0011.
-- Na VPS: 16 imagens antigas e pacotes `.tar.gz` guardados (limpeza esta no roadmap); disco 39%.
-- GitHub `genezidev/nexodigital`: PUBLICO e parado em b598539; push pendente da decisao do dono sobre tornar privado.
+- Limpeza da VPS (2026-12-21, pelo dono): removidas imagens e pacotes 0.2.0 a 0.14.0; ficam 0.15.0 (volta) e 0.16.0. Disco de 73G (39%) para 45G (24%). Backups (8,6 MB, 14 dias) mantidos. Cache de build do Docker (13,7G recuperaveis) nao mexido: nao e do Nexo.
+- GitHub `genezidev/nexodigital`: atualizado em 2026-12-21 (`origin` aponta para ele). Segue PUBLICO por decisao do dono, que vai torna-lo privado ao terminar o projeto.
 - `npm audit --omit=dev` em 2026-12-21: aviso alto novo em `mysql2` (vem pelo Prisma CLI; o app usa PostgreSQL). Integracao, HTTP e e2e nao reexecutados hoje (unitarios 764, tipos e lint OK).
 
 ## 0.16.0 preparada (2026-12-12, historico)
