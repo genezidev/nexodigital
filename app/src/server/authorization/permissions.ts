@@ -18,6 +18,8 @@ export type Action =
   | "subscription:manage"
   | "cycle:read"
   | "cycle:manage"
+  // Spec 0012: so ADMIN (nenhum papel da tabela recebe).
+  | "content:approve_overdue"
   // Fase 2: conteudos, versoes, aprovacao e comentarios
   | "content:read"
   | "content:write"

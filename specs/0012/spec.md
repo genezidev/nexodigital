@@ -12,7 +12,7 @@ Pedido do dono em 2026-12-21. Vem antes dos lotes 4 e 5 da spec 0011. Publicaç�
 - O administrador pode ajustar o período de um ciclo aberto.
 
 ## Entrega B: exclusões e aprovação por prazo
-- Excluir conteúdo e roteiro, com confirmação. Some das telas da agência e do cliente; o registro fica no banco (exclusão lógica) e a cota é devolvida.
+- Excluir conteúdo e roteiro, com confirmação, só o administrador. Some das telas da agência e do cliente e a cota é devolvida; uma cópia fica no banco por 14 dias (mesma exclusão dos demais itens).
 - Peça aguardando aprovação há mais de 3 dias úteis (sábado e domingo não contam; feriados não são considerados): só o administrador pode aprovar. Fica registrado "aprovada pela agência por falta de resposta no prazo", nunca como aprovação do cliente. Vale para as que já estão paradas. Exemplo: enviada na sexta, o administrador pode aprovar a partir da quinta seguinte.
 
 ## Entrega C: Meus posts

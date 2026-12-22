@@ -540,6 +540,8 @@ model Content {
   isBonus                 Boolean       @default(false) @map("is_bonus")
   // Spec 0007: publicada fora do fluxo do portal, sem versao nem aprovacao (a marca nao muda).
   registeredPublished     Boolean       @default(false) @map("registered_published")
+  // Spec 0012: aprovada pela agencia porque o cliente nao respondeu no prazo (nunca conta como decisao do cliente).
+  approvedByDeadlineAt    DateTime?     @map("approved_by_deadline_at") @db.Timestamptz(3)
   currentVersionId        String?       @map("current_version_id") @db.Uuid
   internalNotes           String?       @map("internal_notes")
   cancelReason            String?       @map("cancel_reason")

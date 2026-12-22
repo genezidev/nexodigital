@@ -239,7 +239,7 @@ describe("visibilidade: rascunho e nota interna nunca chegam ao portal (R-13)", 
       comments: Record<string, unknown>[];
       approvals: Record<string, unknown>[];
     };
-    expect(Object.keys(detail.content).sort()).toEqual(["assigneeName", "currentVersionId", "cycleId", "channel", "format", "id", "plannedOn", "publicationUrl", "publishedAt", "registeredPublished", "status", "title"].sort());
+    expect(Object.keys(detail.content).sort()).toEqual(["assigneeName", "currentVersionId", "cycleId", "channel", "format", "id", "plannedOn", "publicationUrl", "publishedAt", "registeredPublished", "status", "title", "bonus", "approvedByDeadlineAt"].sort());
     expect(Object.keys(detail.versions[0]).sort()).toEqual(["caption", "contentId", "cta", "hashtags", "id", "number", "sentAt", "status"].sort());
     for (const c of detail.comments) expect(c.visibility).toBe("COMPARTILHADO");
     const plan = (await http("/api/portal/plan", { cookie: x.cookie.ownerA })).json as { subscription: Record<string, unknown>; progress: Record<string, unknown> };

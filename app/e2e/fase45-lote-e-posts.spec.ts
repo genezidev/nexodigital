@@ -31,7 +31,7 @@ test.describe.serial("meus posts", () => {
     rich = await seedRich(browser, "Posts");
   });
 
-  test("o dono abre pelo menu; a previa so carrega no toque, ajusta a altura e pode ser escondida", async ({ browser }) => {
+  test("o dono abre pelo menu; a previa so carrega no toque, abre em janela e fecha", async ({ browser }) => {
     const { page, context } = await loginAs(browser, rich.owner.email, PASSWORD);
     const asked = await fakeInstagram(context);
     await page.getByRole("navigation").getByRole("button", { name: "Conteúdo" }).first().click();
@@ -43,6 +43,7 @@ test.describe.serial("meus posts", () => {
     await expect(page.locator("iframe")).toHaveCount(0);
     expect(asked).toEqual([]);
     await card.getByRole("button", { name: /Ver prévia/ }).click();
+    const janela = page.getByRole("dialog");
     const frame = page.locator('iframe[title^="Prévia no Instagram"]');
     await expect(frame).toHaveAttribute("src", "https://www.instagram.com/p/exemplo-ficticio/embed/captioned/");
     await expect(page.frameLocator('iframe[title^="Prévia no Instagram"]').getByText("PREVIA FICTICIA")).toBeVisible();
@@ -52,7 +53,7 @@ test.describe.serial("meus posts", () => {
     await expectNoHorizontalScroll(page);
     // abaixo de 326 px o Instagram corta a imagem
     expect((await frame.boundingBox())!.width).toBeGreaterThanOrEqual(326);
-    await card.getByRole("button", { name: /Ocultar prévia/ }).click();
+    await janela.getByRole("button", { name: "Fechar" }).click();
     await expect(page.locator("iframe")).toHaveCount(0);
     await context.close();
   });
@@ -89,9 +90,10 @@ test.describe.serial("meus posts", () => {
     await fakeInstagram(context);
     await page.goto("/portal/posts");
     const card = page.getByTestId("post-card").filter({ hasText: "Post antigo da inauguração" });
-    await expect(card).toContainText("sem aprovação no portal");
+    await expect(card).toContainText("Bônus");
     await card.getByRole("button", { name: /Ver prévia/ }).click();
-    await expect(card.locator("iframe")).toHaveAttribute("src", "https://www.instagram.com/reel/exemploAntigo1/embed/captioned/");
+    await expect(page.getByRole("dialog").locator("iframe")).toHaveAttribute("src", "https://www.instagram.com/reel/exemploAntigo1/embed/captioned/");
+    await page.getByRole("dialog").getByRole("button", { name: "Fechar" }).click();
     await card.getByRole("link", { name: "Post antigo da inauguração" }).click();
     await expect(page.getByText("não passou por aprovação no portal", { exact: false })).toBeVisible();
     await axe(page, "detalhe do registro no portal");

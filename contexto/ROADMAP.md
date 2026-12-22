@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 78% feito · 22% falta** (82 de 105 itens)
+**Andamento do projeto: 85% feito · 15% falta** (89 de 105 itens)
 
-`███████████████████████░░░░░░░` 78%
+`█████████████████████████░░░░░` 85%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -17,7 +17,7 @@
 | Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 10/11 | `█████████░` 91% |
 | Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 24/26 | `█████████░` 92% |
 | Fase 4.6: melhorias do teste completo (pedidos de 2026-12-05, spec 0011) | 12/16 | `████████░░` 75% |
-| Fase 4.7: melhorias pedidas em 2026-12-21 (spec 0012; antes dos lotes 4 e 5 da 4.6) | 3/12 | `██░░░░░░░░` 25% |
+| Fase 4.7: melhorias pedidas em 2026-12-21 (spec 0012; antes dos lotes 4 e 5 da 4.6) | 10/12 | `████████░░` 83% |
 | Fase 5: segurança final, testes críticos, backups e acesso piloto | 5/8 | `██████░░░░` 62% |
 
 <!-- BARRA:FIM -->
@@ -164,15 +164,15 @@ Entrega A, ciclo pela mensalidade (urgente: hoje não dá para planejar janeiro 
 - [x] Melhorias organizadas por ciclo (construído e testado em 2026-12-22; publicado na 0.18.0 em 2026-12-22)
 
 Entrega B, excluir e aprovar por prazo:
-- [ ] Excluir conteúdo (também o registro de post já publicado)
-- [ ] Excluir roteiro
-- [ ] Administrador aprova quando o cliente passa do prazo de 3 dias, inclusive os que já estão parados, com o registro de que foi por prazo
+- [x] Excluir conteúdo (também o registro de post já publicado) (construído em 2026-12-22; ainda não publicado, vai na 0.19.0)
+- [x] Excluir roteiro (construído em 2026-12-22; ainda não publicado, vai na 0.19.0)
+- [x] Administrador aprova quando o cliente passa do prazo de 3 dias, inclusive os que já estão parados, com o registro de que foi por prazo (construído em 2026-12-22; ainda não publicado, vai na 0.19.0)
 
 Entrega C, Meus posts:
-- [ ] Selo de bônus no que entra por "Registrar post já publicado", inclusive nos já registrados
-- [ ] Filtros (no pacote ou bônus, ciclo, formato, busca)
-- [ ] Visão em lista (padrão) ou em cards, com prévia em janela (pop-up)
-- [ ] Meus posts no painel da agência, escolhendo o cliente
+- [x] Selo de bônus no que entra por "Registrar post já publicado", inclusive nos já registrados (construído em 2026-12-22; ainda não publicado, vai na 0.19.0)
+- [x] Filtros (no pacote ou bônus, ciclo, formato, busca) (construído em 2026-12-22; ainda não publicado, vai na 0.19.0)
+- [x] Visão em lista (padrão) ou em cards, com prévia em janela (pop-up) (construído em 2026-12-22; ainda não publicado, vai na 0.19.0)
+- [x] Meus posts no painel da agência, escolhendo o cliente (construído em 2026-12-22; ainda não publicado, vai na 0.19.0)
 
 Entrega D, banco de ideias:
 - [ ] Cadastro de referências por link, pela agência, pelo responsável e pelo colaborador do cliente, com formato e ciclo

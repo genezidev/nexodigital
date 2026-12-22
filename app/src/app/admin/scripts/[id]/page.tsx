@@ -1,3 +1,4 @@
+import { PurgeDialog } from "@/components/app/purge-dialog";
 import type { Metadata } from "next";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
@@ -81,7 +82,12 @@ export default async function AdminScriptDetail({ params, searchParams }: { para
             <span>Cliente: {sel.name}</span>
           </span>
         }
-        actions={d.flags.write && editable ? <ScriptFormDialog key={script.updatedAt} clientId={sel.id} scriptId={script.id} defaults={defaults} /> : undefined}
+        actions={
+          <>
+            {d.flags.write && editable ? <ScriptFormDialog key={script.updatedAt} clientId={sel.id} scriptId={script.id} defaults={defaults} /> : null}
+            {d.scope.actor.role === "ADMIN" ? <PurgeDialog target={{ kind: "item", item: "script", clientId: sel.id, id: script.id }} label={`Excluir o roteiro ${script.title}`} redirectTo={`/admin/scripts?client=${sel.id}`} /> : null}
+          </>
+        }
       />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <Card>

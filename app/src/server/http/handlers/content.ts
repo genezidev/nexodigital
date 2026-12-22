@@ -1,3 +1,4 @@
+import { approveByDeadline } from "@/server/services/deadline-approval";
 import "server-only";
 import type { NextRequest } from "next/server";
 import { toDay, calendarQuery, classificationBody, commentBody, contentBody, contentListQuery, decisionBody, materialBody, moveCycleBody, planningPatchBody, rescheduleBody, sendBody, statusBody, visibilityBody } from "@/lib/schemas-fase2";
@@ -157,4 +158,8 @@ export async function getCalendar(a: Authorized, req: NextRequest, requestId: st
   const q = parseQuery(req, calendarQuery);
   const items = await calendarFor(getDb(), a.ctx, q);
   return json({ year: q.year, month: q.month, items: items.map((i) => calendarItemOut.parse(i)) }, 200, requestId);
+}
+
+export async function postApproveByDeadline(a: Authorized, contentId: string, requestId: string) {
+  return json(await approveByDeadline(getDb(), a.ctx, uuid(contentId)), 200, requestId);
 }

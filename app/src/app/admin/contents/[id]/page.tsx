@@ -1,3 +1,6 @@
+import { PurgeDialog } from "@/components/app/purge-dialog";
+import { ApproveOverdueButton } from "@/components/fase2/approve-overdue-button";
+import { loadOverdueApprovals } from "@/server/services/deadline-approval";
 import { cycleLabel } from "@/lib/cycle-period";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -54,6 +57,8 @@ export default async function AdminContentDetail({ params, searchParams }: { par
       uploadsEnabled: getServerEnv().UPLOADS_ENABLED,
       cycle: { year: cv.cycle.year, month: cv.cycle.month, status: cv.cycle.status, startsOn: cv.cycle.startsOn.toISOString().slice(0, 10), endsOn: cv.cycle.endsOn.toISOString().slice(0, 10) },
       progress: cv.progress,
+      overdue: (await loadOverdueApprovals(getDb(), ctx)).has(content.id),
+      isAdmin: scope.actor.role === "ADMIN",
       assignees,
       openCycles: openCycles.map((c) => ({ id: c.id, label: cycleLabel(c) })).filter((c) => c.id !== content.cycleId),
       limits: loadUploadLimits(),
@@ -108,19 +113,24 @@ export default async function AdminContentDetail({ params, searchParams }: { par
             <VisibilityBadge visibility={content.visibility} />
             {!content.countsTowardQuota ? <Badge variant="outline">Fora da cota</Badge> : null}
             {content.isBonus ? <Badge variant="outline">Bônus</Badge> : null}
+            {content.approvedByDeadlineAt && ["APROVADO", "AGENDADO", "PUBLICADO", "ANALISADO"].includes(content.status) ? <Badge variant="outline">Aprovada por prazo (sem resposta do cliente)</Badge> : null}
             {content.registeredPublished ? <Badge variant="outline">{content.status === "CANCELADO" ? "Registro removido" : "Registrada sem aprovação no portal"}</Badge> : null}
             <span>Cliente: {sel.name}</span>
           </span>
         }
         actions={
-          d.flags.write && !LOCKED.has(content.status) ? (
+          <>
+            {d.overdue ? <ApproveOverdueButton clientId={sel.id} contentId={content.id} title={content.title} /> : null}
+            {d.flags.write && !LOCKED.has(content.status) ? (
             <>
               <ShareToggle clientId={sel.id} contentId={content.id} visibility={content.visibility} />
               <RescheduleDialog clientId={sel.id} contentId={content.id} current={content.plannedOn} min={cycle.startsOn} max={cycle.endsOn} />
             </>
           ) : d.flags.write && content.registeredPublished && content.status !== "CANCELADO" ? (
             <RemoveRegisteredPostButton clientId={sel.id} contentId={content.id} />
-          ) : undefined
+          ) : undefined}
+            {d.isAdmin ? <PurgeDialog target={{ kind: "item", item: "content", clientId: sel.id, id: content.id }} label={`Excluir o conteúdo ${content.title}`} redirectTo={`/admin/contents?client=${sel.id}`} /> : null}
+          </>
         }
       />
 

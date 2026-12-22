@@ -42,6 +42,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         { href: "/admin/calendar", label: "Calendário", icon: "calendar" },
         { href: "/admin/contents", label: "Conteúdos", icon: "contents" },
         { href: "/admin/scripts", label: "Roteiros", icon: "scripts" },
+        { href: "/admin/posts", label: "Meus posts", icon: "posts" },
       ],
     },
     {

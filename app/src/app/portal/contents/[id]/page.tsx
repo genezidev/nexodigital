@@ -77,6 +77,7 @@ export default async function PortalContentDetail({ params, searchParams }: { pa
         description={
           <span className="flex flex-wrap items-center gap-2">
             <ContentStatusBadge status={content.status} audience="client" />
+            {content.approvedByDeadlineAt && ["APROVADO", "AGENDADO", "PUBLICADO", "ANALISADO"].includes(content.status) ? <Badge variant="outline">Aprovada pela agência: sem resposta no prazo de 3 dias úteis</Badge> : null}
             <span>
               {FORMAT_LABEL[content.format] ?? content.format} · {CHANNEL_LABEL[content.channel] ?? content.channel} · data prevista {formatDay(content.plannedOn)}
             </span>

@@ -289,6 +289,7 @@ const apiFase2 = {
   patchSubscription: (clientId: string, id: string, input: { status?: "ATIVA" | "PAUSADA" | "ENCERRADA"; endsOn?: string | null; billingDay?: number }) =>
     call("PATCH", `/api/admin/clients/${enc(clientId)}/subscriptions/${enc(id)}`, okBody, input),
   openCycle: (clientId: string, input: CycleInput) => call("POST", `/api/admin/clients/${enc(clientId)}/cycles`, idBody, input),
+  approveByDeadline: (clientId: string, contentId: string) => call("POST", `/api/admin/clients/${enc(clientId)}/contents/${enc(contentId)}/approve-overdue`, okBody, {}),
   setCyclePeriod: (clientId: string, cycleId: string, input: { startsOn: string; endsOn: string }) => call("PUT", `/api/admin/clients/${enc(clientId)}/cycles/${enc(cycleId)}/period`, okBody, input),
   setCycleQuota: (clientId: string, cycleId: string, input: { quota: number; reason: string }) =>
     call("PUT", `/api/admin/clients/${enc(clientId)}/cycles/${enc(cycleId)}/quota`, okBody, input),

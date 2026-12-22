@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, ApiError, type PurgePreviewDto } from "@/lib/api/client";
 
-export type ItemKind = "reminder" | "meeting" | "improvement" | "metric" | "link_metric" | "link_page" | "link_button" | "invoice" | "contract";
+export type ItemKind = "reminder" | "meeting" | "improvement" | "metric" | "link_metric" | "link_page" | "link_button" | "invoice" | "contract" | "content" | "script";
 type Target =
   | { kind: "client"; id: string }
   | { kind: "plan"; id: string }
@@ -28,6 +28,8 @@ const ITEM_TEXT: Record<ItemKind, { title: string; warning: string; ok: string }
   link_page: { title: "Excluir esta página de links?", warning: "Apaga a página com os botões e todos os números dela. Se ela só saiu do ar, use Desativar.", ok: "Página excluída." },
   link_button: { title: "Excluir este botão?", warning: "Apaga o botão e os números de cliques dele. Se ele só saiu do ar, use Desativar.", ok: "Botão excluído." },
   invoice: { title: "Excluir esta cobrança?", warning: "Apaga a cobrança com os pagamentos, estornos e recibos dela. Os números de recibo já emitidos não são usados de novo. Se a ideia é só parar de cobrar, use Cancelar.", ok: "Cobrança excluída." },
+  content: { title: "Excluir este conteúdo?", warning: "Apaga a peça com as versões, aprovações e comentários dela; some também para o cliente, inclusive de Meus posts. Roteiros ligados continuam.", ok: "Conteúdo excluído." },
+  script: { title: "Excluir este roteiro?", warning: "Apaga o roteiro com as cenas, gravações e comentários dele; some também para o cliente.", ok: "Roteiro excluído." },
   contract: { title: "Excluir este contrato?", warning: "Apaga o contrato com todas as versões dele. Se ele só acabou, use Encerrar.", ok: "Contrato excluído." },
 };
 

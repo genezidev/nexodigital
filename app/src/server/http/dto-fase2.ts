@@ -125,6 +125,7 @@ export const contentAgencyOut = z.object({
   publishedAt: isoN,
   publicationUrl: z.string().nullable(),
   registeredPublished: z.boolean(),
+  approvedByDeadlineAt: isoN,
   assigneeId: z.string().nullable(),
   assigneeVisibleToClient: z.boolean(),
   status: z.string(),
@@ -151,6 +152,9 @@ export const contentPortalOut = z.object({
   publishedAt: isoN,
   publicationUrl: z.string().nullable(),
   registeredPublished: z.boolean(),
+  // Spec 0012: o cliente ve se o post foi bonus (nunca a classificacao de cota).
+  bonus: z.boolean(),
+  approvedByDeadlineAt: isoN,
   status: z.string(),
   currentVersionId: z.string().nullable(),
   assigneeName: z.string().nullable(),

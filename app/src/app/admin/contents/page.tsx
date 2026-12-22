@@ -1,3 +1,5 @@
+import { ApproveOverdueButton } from "@/components/fase2/approve-overdue-button";
+import { loadOverdueApprovals } from "@/server/services/deadline-approval";
 import { cookies } from "next/headers";
 import { CyclePicker } from "@/components/app/cycle-picker";
 import { RememberCycle } from "@/components/app/remember-cycle";
@@ -44,6 +46,7 @@ export default async function AdminContentsPage({ searchParams }: { searchParams
     const parsed = contentListQuery.safeParse({ status: one(params, "status"), format: one(params, "format"), cycleId: chosen === ALL_CYCLES ? undefined : chosen, q: one(params, "q"), page: one(params, "page"), pageSize: 20 });
     const q = parsed.success ? parsed.data : contentListQuery.parse({});
     const result = await pageContentsFor(getDb(), ctx, { page: q.page, pageSize: q.pageSize, dir: q.dir, sort: q.sort, status: q.status, format: q.format, cycleId: q.cycleId, q: q.q });
+    const overdueIds = [...(await loadOverdueApprovals(getDb(), ctx))];
     const assignees = await loadAssignees(ctx);
     return {
       scope,
@@ -56,6 +59,7 @@ export default async function AdminContentsPage({ searchParams }: { searchParams
         chosen,
         cookie,
         assignees,
+        overdueIds,
         canWrite: can(ctx, "content:write"),
         today,
       },
@@ -74,7 +78,7 @@ export default async function AdminContentsPage({ searchParams }: { searchParams
       </>
     );
   }
-  const { q, items, total, cycles, allCycles, chosen, cookie, assignees, canWrite, today } = data;
+  const { q, items, total, cycles, allCycles, chosen, cookie, assignees, overdueIds, canWrite, today } = data;
   // O ciclo que esta na tela vem primeiro nos formularios de nova peca e de registro.
   const cycleOptions = [...cycles].sort((a, b) => Number(b.id === chosen) - Number(a.id === chosen)).map((c) => ({ id: c.id, label: cycleLabel(c) }));
   const filtered = !!(q.q || q.status || q.format);
@@ -153,6 +157,7 @@ export default async function AdminContentsPage({ searchParams }: { searchParams
                       <div className="flex flex-wrap gap-1">
                         <ContentStatusBadge status={c.status} />
                         {isOverdue(c.plannedOn, c.status, today) ? <OverdueBadge status={c.status} /> : null}
+                        {overdueIds.includes(c.id) ? <ApproveOverdueButton clientId={sel.id} contentId={c.id} title={c.title} /> : null}
                       </div>
                     </TableCell>
                     <TableCell className="hidden lg:table-cell">

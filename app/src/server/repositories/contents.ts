@@ -19,6 +19,8 @@ const contentClientSelect = {
   publishedAt: true,
   publicationUrl: true,
   registeredPublished: true,
+  isBonus: true,
+  approvedByDeadlineAt: true,
   status: true,
   visibility: true,
   currentVersionId: true,
@@ -45,8 +47,9 @@ function visibleWhere(s: Scoped): Prisma.ContentWhereInput {
 
 /** Resultado para o cliente nunca traz campos internos; o responsavel so aparece se a agencia marcou. */
 function shapeForClient<T extends ContentClientView>(row: T) {
-  const { assignee, assigneeVisibleToClient, ...rest } = row;
-  return { ...rest, assigneeName: assigneeVisibleToClient ? (assignee?.name ?? null) : null };
+  const { assignee, assigneeVisibleToClient, isBonus, ...rest } = row;
+  // Spec 0012: o cliente recebe so "foi bonus", nao a classificacao.
+  return { ...rest, bonus: isBonus || rest.registeredPublished, assigneeName: assigneeVisibleToClient ? (assignee?.name ?? null) : null };
 }
 
 export interface ContentFilter {
@@ -100,9 +103,21 @@ export async function pageContents(s: Scoped, q: ContentPageQuery) {
 }
 
 /** "Meus posts" (spec 0007): publicadas ou analisadas com link, da mais recente para a mais antiga. */
-export async function pagePublishedPosts(s: Scoped, q: { page: number; pageSize: number }) {
+export async function pagePublishedPosts(s: Scoped, q: { page: number; pageSize: number; kind?: "bonus" | "pacote"; cycleId?: string; format?: ContentFormat; q?: string }) {
   assertCan(s.ctx, "content:read");
-  const where: Prisma.ContentWhereInput = { ...visibleWhere(s), status: { in: ["PUBLICADO", "ANALISADO"] }, publicationUrl: { not: null } };
+  // Bonus (spec 0012): o que entrou por "Registrar post ja publicado" ou foi classificado como bonus.
+  const bonus: Prisma.ContentWhereInput = { OR: [{ registeredPublished: true }, { isBonus: true }] };
+  const where: Prisma.ContentWhereInput = {
+    ...visibleWhere(s),
+    status: { in: ["PUBLICADO", "ANALISADO"] },
+    publicationUrl: { not: null },
+    // A agencia abre a mesma tela do cliente: so o que esta compartilhado.
+    visibility: "COMPARTILHADO",
+    ...(q.kind === "bonus" ? { AND: [bonus] } : q.kind === "pacote" ? { registeredPublished: false, isBonus: false } : {}),
+    ...(q.cycleId ? { cycleId: q.cycleId } : {}),
+    ...(q.format ? { format: q.format } : {}),
+    ...(q.q ? { title: { contains: q.q, mode: "insensitive" } } : {}),
+  };
   const total = await s.tx.content.count({ where });
   const rows = await s.tx.content.findMany({ where, orderBy: [{ publishedAt: "desc" }, { id: "asc" }], skip: (q.page - 1) * q.pageSize, take: q.pageSize, select: contentClientSelect });
   return { items: rows.map(shapeForClient), total };

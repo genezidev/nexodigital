@@ -166,7 +166,7 @@ export const previewPlanVersionPurge = (db: Db, actor: Actor, planId: string) =>
 export const purgePlanVersion = (db: Db, actor: Actor, planId: string, confirm: string) => execute(db, actor, "planVersion", planId, confirm);
 
 // Itens avulsos de um cliente (lote 2): lembrete, reuniao, melhoria, numeros, paginas e botoes de link, cobranca e contrato.
-export const ITEM_KINDS = ["reminder", "meeting", "improvement", "metric", "link_metric", "link_page", "link_button", "invoice", "contract"] as const;
+export const ITEM_KINDS = ["reminder", "meeting", "improvement", "metric", "link_metric", "link_page", "link_button", "invoice", "contract", "content", "script"] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
 export const isItemKind = (value: string): value is ItemKind => (ITEM_KINDS as readonly string[]).includes(value);
 
@@ -194,12 +194,13 @@ export async function purgeItem(db: Db, actor: Actor, ctx: TenantContext, kind: 
   assertAdmin(actor);
   if (!isItemKind(kind) || !isUuid(id)) throw new NotFoundError();
   const sys = await systemContextForAdmin(db, actor.userId);
-  await withSystemScoped(db, sys, async (s) => {
+  const result = await withSystemScoped(db, sys, async (s) => {
     const r = await itemCall(s, kind, ctx.clientId, id, actor.userId, confirm, false);
     // A auditoria registra o tipo e quantas linhas sairam, nunca o titulo nem o conteudo.
     await recordSystemAudit(s, { action: `${kind}.purged`, entityType: kind, entityId: id, clientId: ctx.clientId, diff: { removed: r.counts } });
+    return r;
   });
-  return { filesPending: 0 };
+  return { filesPending: await trashFiles(result.storageKeys) };
 }
 
 /** A assinatura da URL precisa ser do cliente da URL: senao e o mesmo 404 de inexistente. */
