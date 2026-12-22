@@ -14,7 +14,7 @@
 - Ciclo pela mensalidade (`starts_on`/`ends_on`), botao "Periodo" em Assinaturas e ciclos, seletor de ciclo em Conteudos e Melhorias (agencia e portal).
 - Migration `20261223100000_fase47_ciclo` (aditiva; a 0.17.0 convive com o banco novo, o gatilho preenche o periodo). Volta em `prisma/rollback/`.
 - Verificacao: 770 unitarios, 465 integracao, 271 HTTP; e2e 122 passaram na rodada completa e as 2 falhas por tempo (mfa e jornada) passaram ao repetir os arquivos (15/15).
-- Proximo: commitar, preparar 0.18.0; depois entregas B e C (aprovacao por prazo: 3 dias uteis, confirmado pelo dono). Apos publicar, o dono confere o periodo dos ciclos do cliente real.
+- 0.18.0 preparada (commit 6f9f3b3, sha256 d004dcfdf6ebd7c785f20d0a905b733eee7a79dfe847f15365b93a9e93c3d7e9, ver releases/0.18.0.md); falta o dono publicar. Proximo: depois entregas B e C (aprovacao por prazo: 3 dias uteis, confirmado pelo dono). Apos publicar, o dono confere o periodo dos ciclos do cliente real.
 
 ## 0.17.0 publicada em producao (2026-12-21)
 - Publicada pelo dono em blocos. Backup antes: `nexo-20261221-225607.dump`. So a migration `20261222100000_fase46_lote3`. App healthy, login 200, `drain` 200 `errors: []`. Volta (nao usada): `NEXO_VERSION=0.16.0`.
