@@ -13,7 +13,7 @@
 ## Fase 4.7, entregas B e C construidas (2026-12-22, spec 0012; NAO commitadas, NAO publicadas)
 - Excluir peca e roteiro (so ADMIN, `nexo_purge_item`), aprovar por prazo (3 dias uteis, `approved_by_deadline_at`), Meus posts com bonus/filtros/lista/cards/pop-up e tela da agencia (`/admin/posts`).
 - Migration `20261224100000_fase47_exclusao_prazo` (aditiva). Volta em `prisma/rollback/`.
-- Verificacao 2026-12-22: lint, tipos, build, unit 773, integracao 469, HTTP 271 (apos atualizar a lista de campos do cliente), e2e 128. Proximo: commit e 0.19.0; depois entrega D (banco de ideias).
+- Verificacao 2026-12-22: lint, tipos, build, unit 773, integracao 469, HTTP 271 (apos atualizar a lista de campos do cliente), e2e 128. Commit 562be4e no GitHub; pacote 0.19.0 pronto e testado (`releases/0.19.0.md`). Proximo: dono enviar e publicar; depois entrega D (banco de ideias).
 
 ## 0.18.0 publicada em producao (2026-12-22)
 - Entrega A da spec 0012. Backup antes: `nexo-20261222-090253.dump`. App healthy, login 200, `drain` 200. Volta (nao usada): `NEXO_VERSION=0.17.0`.
