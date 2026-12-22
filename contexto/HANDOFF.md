@@ -10,7 +10,11 @@
 - Design: design/DESIGN.md preenchido com os tokens da especificação
 - App: pasta `app/` (Next.js 16.4.6, React 19.3.0, Prisma 7.10.1 + @prisma/adapter-pg 7.10.1 + pg 8.23.1, Better Auth 1.7.27, Zod 4.6.7, Vitest 4.1.12, tsx 4.23.15, dotenv 18.0.10), versões fixas. Vitest 5.1.1 deu conflito com @types/node 20.
 
-## 0.17.0 preparada (2026-12-21, aguardando o dono publicar)
+## 0.17.0 publicada em producao (2026-12-21)
+- Publicada pelo dono em blocos. Backup antes: `nexo-20261221-225607.dump`. So a migration `20261222100000_fase46_lote3`. App healthy, login 200, `drain` 200 `errors: []`. Volta (nao usada): `NEXO_VERSION=0.16.0`.
+- Falta: dono conferir na tela (conteudo curto, "Atualizar" numero, reuniao com link, menu sem central de links; e a exclusao da 0.16.0). Proximo: lote 4 da spec 0011.
+
+## 0.17.0 preparada (2026-12-21, historico)
 - Commit 853245d (no GitHub). Imagem `nexo-app:0.17.0` (4dac74396b50), pacote `.deploy-tmp/nexo-app-0.17.0.tar.gz`, sha256 `321e8a8659195333db8db98c1dc2404fcfd769891ce03e7e59bed113f1a2da5e`.
 - Verificacao completa 0 falhas (763/461/271/126), varreduras, teste de subida e volta para a 0.16.0 OK (`releases/0.17.0.md`). Falta o dono enviar e rodar os blocos.
 

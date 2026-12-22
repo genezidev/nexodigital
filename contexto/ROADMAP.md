@@ -57,7 +57,7 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 - [x] VPS: imagem Docker, compose, Nginx, segredos fora do Git, runbook
 - [x] HTTPS no ar em `nexo.genezi.com.br` e primeiro acesso do dono (2026-11-25)
 - [x] Backup diário do banco com restauração testada (2026-11-26)
-- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.7.1, 0.8.0, 0.9.0, 0.10.0, 0.11.0, 0.12.0, 0.13.0, 0.14.0, 0.15.0 e 0.16.0
+- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.7.1, 0.8.0, 0.9.0, 0.10.0, 0.11.0, 0.12.0, 0.13.0, 0.14.0, 0.15.0, 0.16.0 e 0.17.0
 - [ ] Cópia do backup fora da VPS (decisão do dono: Cloudflare R2)
 - [ ] Cloudflare na frente (proxy) com HTTPS ponta a ponta
 - [ ] CSP com nonce (hoje a política é mais frouxa, anotada como B-3)
@@ -143,10 +143,10 @@ Lote 2, excluir:
 - [x] Excluir cobrança e contrato (digitando EXCLUIR quando há pagamento ou envio; construído e verificado em 2026-12-12; publicado na 0.16.0 em 2026-12-21)
 
 Lote 3, simplificar:
-- [x] Cadastro de conteúdo só com o necessário (título, responsável, formato, canal e legenda) (construído e verificado em 2026-12-21; ainda não publicado, vai na 0.17.0)
-- [x] Indicadores: atualizar um número guardando o histórico (construído e verificado em 2026-12-21; ainda não publicado, vai na 0.17.0)
-- [x] Reunião com links de materiais (construído e verificado em 2026-12-21; ainda não publicado, vai na 0.17.0)
-- [x] Central de links: saiu do menu da agência e do portal (dados guardados) (construído e verificado em 2026-12-21; ainda não publicado, vai na 0.17.0)
+- [x] Cadastro de conteúdo só com o necessário (título, responsável, formato, canal e legenda) (construído e verificado em 2026-12-21; publicado na 0.17.0 em 2026-12-21)
+- [x] Indicadores: atualizar um número guardando o histórico (construído e verificado em 2026-12-21; publicado na 0.17.0 em 2026-12-21)
+- [x] Reunião com links de materiais (construído e verificado em 2026-12-21; publicado na 0.17.0 em 2026-12-21)
+- [x] Central de links: saiu do menu da agência e do portal (dados guardados) (construído e verificado em 2026-12-21; publicado na 0.17.0 em 2026-12-21)
 
 Lote 4, organização:
 - [ ] Varredura das listas: busca, paginação e visão em lista ou grade
