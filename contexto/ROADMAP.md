@@ -57,7 +57,7 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 - [x] VPS: imagem Docker, compose, Nginx, segredos fora do Git, runbook
 - [x] HTTPS no ar em `nexo.genezi.com.br` e primeiro acesso do dono (2026-11-25)
 - [x] Backup diário do banco com restauração testada (2026-11-26)
-- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.7.1, 0.8.0, 0.9.0, 0.10.0, 0.11.0, 0.12.0, 0.13.0, 0.14.0, 0.15.0, 0.16.0 e 0.17.0
+- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.7.1, 0.8.0, 0.9.0, 0.10.0, 0.11.0, 0.12.0, 0.13.0, 0.14.0, 0.15.0, 0.16.0, 0.17.0 e 0.18.0
 - [ ] Cópia do backup fora da VPS (decisão do dono: Cloudflare R2; fica para o final)
 - [ ] Cloudflare na frente (proxy) com HTTPS ponta a ponta
 - [ ] CSP com nonce (hoje a política é mais frouxa, anotada como B-3)
@@ -159,9 +159,9 @@ Lote 5, assinatura:
 ## Fase 4.7: melhorias pedidas em 2026-12-21 (spec 0012; antes dos lotes 4 e 5 da 4.6)
 
 Entrega A, ciclo pela mensalidade (urgente: hoje não dá para planejar janeiro no ciclo de dezembro):
-- [x] Ciclo acompanha o período da mensalidade (ex.: 10/12 a 09/01), com ajuste do período dos ciclos que já existem (construído e testado em 2026-12-22; ainda não publicado, vai na 0.18.0)
-- [x] Conteúdos vistos por ciclo, lembrando o ciclo escolhido (construído e testado em 2026-12-22; ainda não publicado, vai na 0.18.0)
-- [x] Melhorias organizadas por ciclo (construído e testado em 2026-12-22; ainda não publicado, vai na 0.18.0)
+- [x] Ciclo acompanha o período da mensalidade (ex.: 10/12 a 09/01), com ajuste do período dos ciclos que já existem (construído e testado em 2026-12-22; publicado na 0.18.0 em 2026-12-22)
+- [x] Conteúdos vistos por ciclo, lembrando o ciclo escolhido (construído e testado em 2026-12-22; publicado na 0.18.0 em 2026-12-22)
+- [x] Melhorias organizadas por ciclo (construído e testado em 2026-12-22; publicado na 0.18.0 em 2026-12-22)
 
 Entrega B, excluir e aprovar por prazo:
 - [ ] Excluir conteúdo (também o registro de post já publicado)
