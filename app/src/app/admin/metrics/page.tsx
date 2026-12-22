@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { PurgeDialog } from "@/components/app/purge-dialog";
 import { EmptyState } from "@/components/app/states";
 import { MetricCards } from "@/components/fase4/metric-cards";
-import { ImportMetricsDialog, NewAccountDialog, PublishMetricsDialog, RecordMetricDialog } from "@/components/fase4/metric-forms";
+import { ImportMetricsDialog, NewAccountDialog, PublishMetricsDialog, RecordMetricDialog, UpdateMetricDialog } from "@/components/fase4/metric-forms";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -89,7 +89,7 @@ export default async function AdminMetricsPage({ searchParams }: { searchParams:
                     <th scope="col" className="py-2 pr-3">Valor</th>
                     <th scope="col" className="py-2 pr-3">Fonte</th>
                     <th scope="col" className="py-2 pr-3">Situação</th>
-                    {isAdmin ? <th scope="col" className="py-2 pr-3"><span className="sr-only">Ações</span></th> : null}
+                    {isAdmin || canWrite ? <th scope="col" className="py-2 pr-3"><span className="sr-only">Ações</span></th> : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -103,10 +103,27 @@ export default async function AdminMetricsPage({ searchParams }: { searchParams:
                       <td className="py-2 pr-3">
                         <Badge variant={r.published ? "success" : "warning"}>{r.published ? "Publicado" : "Rascunho"}</Badge>
                         {r.revision > 1 ? <span className="ml-2 text-muted-foreground">rev. {r.revision}</span> : null}
+                        {r.history?.length ? (
+                          <details className="mt-1 text-muted-foreground">
+                            <summary className="cursor-pointer">Histórico<span className="sr-only"> de {metricDef(r.metricKey)?.label ?? r.metricKey}</span></summary>
+                            <ul>
+                              {r.history.map((h) => (
+                                <li key={h.revision}>
+                                  rev. {h.revision}: {h.value.toLocaleString("pt-BR")} em {formatDay(h.collectedOn)}{h.published ? " (publicado)" : ""}
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        ) : null}
                       </td>
-                      {isAdmin ? (
+                      {isAdmin || canWrite ? (
                         <td className="py-2 pr-3">
-                          <PurgeDialog target={{ kind: "item", item: "metric", clientId: sel.id, id: r.id }} label={`Excluir o número ${metricDef(r.metricKey)?.label ?? r.metricKey} de ${name(r.accountId)}, período ${r.periodStart}`} />
+                          <div className="flex flex-wrap gap-2">
+                            {canWrite && accounts.some((a) => a.id === r.accountId && a.active) ? (
+                              <UpdateMetricDialog key={r.id} clientId={sel.id} rowId={r.id} label={`${metricDef(r.metricKey)?.label ?? r.metricKey} de ${name(r.accountId)}, período ${r.periodStart}`} row={r} canPublish={canPublish} />
+                            ) : null}
+                            {isAdmin ? <PurgeDialog target={{ kind: "item", item: "metric", clientId: sel.id, id: r.id }} label={`Excluir o número ${metricDef(r.metricKey)?.label ?? r.metricKey} de ${name(r.accountId)}, período ${r.periodStart}`} /> : null}
+                          </div>
                         </td>
                       ) : null}
                     </tr>

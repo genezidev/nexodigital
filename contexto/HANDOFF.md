@@ -10,6 +10,12 @@
 - Design: design/DESIGN.md preenchido com os tokens da especificação
 - App: pasta `app/` (Next.js 16.4.6, React 19.3.0, Prisma 7.10.1 + @prisma/adapter-pg 7.10.1 + pg 8.23.1, Better Auth 1.7.27, Zod 4.6.7, Vitest 4.1.12, tsx 4.23.15, dotenv 18.0.10), versões fixas. Vitest 5.1.1 deu conflito com @types/node 20.
 
+## Fase 4.6, lote 3 construido (2026-12-21, spec 0011, NAO commitado e NAO publicado)
+- Formulario de conteudo curto (nada gravado e apagado); indicador com "Atualizar", historico e publicar so aquele; links de materiais na reuniao; central de links fora dos menus.
+- Migration `20261222100000_fase46_lote3` (coluna `meetings.material_links`, aditiva; volta ensaiada em `nexo_test`, desvio vazio).
+- Prova: `verificar.py` com lint, tipos, 763 unitarios, build, 271 HTTP OK; integracao 460/461 e e2e 123 com 1 falha na primeira rodada, ambas de teste (cenario do teste novo; contagem de lembretes com corrida), corrigidas e reexecutadas so os arquivos afetados (8/8 integracao; 4/4 e2e). Nao houve nova rodada completa depois.
+- Proximo: OK do dono para commitar e preparar a 0.17.0 (imagem, varreduras, teste de subida); depois lote 4 (busca, paginacao, filtro por periodo).
+
 ## 0.16.0 publicada em producao (2026-12-21)
 - Publicada pelo dono em blocos, com o agente retomando o projeto em outra conta. Backup antes: `nexo-20261221-201038.dump`. So a migration `20261212100000_fase46_lote2`. App healthy, login 200, `drain` 200 `errors: []`. Volta (nao usada): `NEXO_VERSION=0.15.0`.
 - Falta: dono conferir na tela (excluir um lembrete e um contrato de teste). Proximo: lote 3 da spec 0011.

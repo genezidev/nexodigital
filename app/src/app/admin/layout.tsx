@@ -50,7 +50,6 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       items: [
         { href: "/admin/metrics", label: "Indicadores", icon: "metrics" },
         { href: "/admin/reports", label: "Relatórios", icon: "reports" },
-        { href: "/admin/links", label: "Central de links", icon: "links" },
         { href: "/admin/improvements", label: "Melhorias", icon: "improvements" },
       ],
     },

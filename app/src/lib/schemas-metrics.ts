@@ -23,6 +23,8 @@ export const metricBody = z.strictObject({
   source: z.string().trim().min(1, "Informe a fonte.").max(80),
   evidenceUrl: z.string().trim().max(500).nullish(),
   note: z.string().trim().max(500).nullish(),
+  /** Publica so este numero na mesma operacao (exige metric:publish). */
+  publish: z.boolean().optional(),
 });
 
 const mapping = z.strictObject({

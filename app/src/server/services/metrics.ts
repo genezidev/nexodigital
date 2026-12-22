@@ -139,10 +139,12 @@ export interface RecordMetricInput {
   source: string;
   evidenceUrl?: string | null;
   note?: string | null;
+  publish?: boolean;
 }
 
 export async function recordMetric(db: Db, ctx: TenantContext, input: RecordMetricInput) {
   assertCan(ctx, "metric:write");
+  if (input.publish) assertCan(ctx, "metric:publish");
   const def = metricDef(input.metricKey);
   if (!def) throw new DomainRuleError("UNKNOWN_METRIC", "Métrica desconhecida.");
   if (!Number.isFinite(input.value) || input.value < 0) throw new DomainRuleError("INVALID_VALUE", "O valor precisa ser um número maior ou igual a zero.");
@@ -154,8 +156,16 @@ export async function recordMetric(db: Db, ctx: TenantContext, input: RecordMetr
     await requireAccount(s, input.accountId);
     const t = await today(s);
     checkPeriod(input.metricKey, input.periodStart, input.periodEnd, t);
-    const outcome = await writeValue(s, { ...input, source, collectedOn: t, method: "MANUAL", evidenceUrl, note: input.note?.trim() || null });
+    const { publish, ...fields } = input;
+    const outcome = await writeValue(s, { ...fields, source, collectedOn: t, method: "MANUAL", evidenceUrl, note: input.note?.trim() || null });
     if (outcome !== "IGUAL") await recordAudit(s, { action: outcome === "REVISADO" ? "metric.revised" : "metric.recorded", entityType: "metric", entityId: input.accountId, diff: { metric: input.metricKey, period: `${input.periodStart}..${input.periodEnd}` } });
+    if (publish) {
+      const r = await s.tx.metricSnapshot.updateMany({
+        where: { clientId: ctx.clientId, accountId: input.accountId, metricKey: input.metricKey, periodStart: day(input.periodStart), periodEnd: day(input.periodEnd), source, origin: input.origin, isCurrent: true, publishedAt: null },
+        data: { publishedAt: new Date(), publishedById: ctx.userId },
+      });
+      if (r.count > 0) await recordAudit(s, { action: "metric.published", entityType: "metric", entityId: ctx.clientId, diff: { metric: input.metricKey, period: `${input.periodStart}..${input.periodEnd}`, count: r.count } });
+    }
     return { outcome };
   });
 }
@@ -298,6 +308,8 @@ export interface MetricRowOut {
   revision: number;
   collectedOn: string;
   published: boolean;
+  /** Revisoes anteriores do mesmo numero, da mais nova para a mais antiga. So a agencia recebe. */
+  history?: { revision: number; value: number; collectedOn: string; published: boolean }[];
 }
 
 const toRow = (r: { id: string; accountId: string; metricKey: string; origin: string; periodStart: Date; periodEnd: Date; value: Prisma.Decimal; source: string; method: string; evidenceUrl: string | null; note: string | null; revision: number; collectedOn: Date; publishedAt: Date | null }): MetricRowOut => ({
@@ -316,6 +328,9 @@ const toRow = (r: { id: string; accountId: string; metricKey: string; origin: st
   collectedOn: iso(r.collectedOn),
   published: r.publishedAt !== null,
 });
+
+/** Chave de um numero: tudo o que identifica "o mesmo dado" entre revisoes. */
+const rowKey = (r: MetricRowOut) => `${r.accountId}|${r.metricKey}|${r.source}|${r.origin}|${r.periodStart}|${r.periodEnd}`;
 
 const toPoint = (r: MetricRowOut): MetricPoint => ({ accountId: r.accountId, metricKey: r.metricKey, source: r.source, origin: r.origin, periodStart: r.periodStart, periodEnd: r.periodEnd, value: r.value });
 
@@ -339,11 +354,17 @@ export async function loadMetrics(db: Db, ctx: TenantContext, opts: { from?: str
       // O cliente (RLS) so recebe linhas publicadas; fica a de maior revisao de cada periodo.
       const seen = new Set<string>();
       out = out.filter((r) => {
-        const k = `${r.accountId}|${r.metricKey}|${r.source}|${r.origin}|${r.periodStart}|${r.periodEnd}`;
+        const k = rowKey(r);
         if (seen.has(k)) return false;
         seen.add(k);
         return true;
       });
+    }
+    if (agency && out.some((r) => r.revision > 1)) {
+      const old = await s.tx.metricSnapshot.findMany({ where: { clientId: ctx.clientId, isCurrent: false }, orderBy: { revision: "desc" }, take: 2000 });
+      const byKey = new Map<string, NonNullable<MetricRowOut["history"]>>();
+      for (const r of old.map(toRow)) byKey.set(rowKey(r), [...(byKey.get(rowKey(r)) ?? []), { revision: r.revision, value: r.value, collectedOn: r.collectedOn, published: r.published }]);
+      out = out.map((r) => ({ ...r, history: byKey.get(rowKey(r)) }));
     }
     const accounts = await s.tx.socialAccount.findMany({ where: { clientId: ctx.clientId }, select: { id: true, network: true, handle: true, active: true } });
     const cards: MetricCard[] = buildCards(out.map(toPoint));

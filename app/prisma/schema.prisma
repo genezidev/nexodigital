@@ -1377,6 +1377,7 @@ model Meeting {
   agenda          String?
   minutes         String?
   participants    String[]  @default([])
+  materialLinks   String[]  @default([]) @map("material_links")
   status          String    @default("AGENDADA")
   visibility      String    @default("INTERNO")
   heldAt          DateTime? @map("held_at") @db.Timestamptz(3)

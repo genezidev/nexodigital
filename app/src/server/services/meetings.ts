@@ -29,6 +29,7 @@ export interface MeetingInput {
   link?: string | null;
   agenda?: string | null;
   participants?: string[];
+  materialLinks?: string[];
 }
 
 function parseInput(input: MeetingInput) {
@@ -44,7 +45,9 @@ function parseInput(input: MeetingInput) {
   if (names.some((n) => n.length > 120)) throw new DomainRuleError("TOO_LONG", "Cada nome pode ter até 120 caracteres.");
   const duration = input.durationMinutes ?? null;
   if (duration !== null && (!Number.isInteger(duration) || duration < 5 || duration > 720)) throw new DomainRuleError("INVALID_DURATION", "A duração deve ficar entre 5 e 720 minutos.");
-  return { title, startsAt, timezone: input.timezone.trim(), link, agenda, participants: names, durationMinutes: duration };
+  const materialLinks = [...new Set((input.materialLinks ?? []).map((l) => requireHttpsLink(l, "O link de material")).filter((l): l is string => l !== null))];
+  if (materialLinks.length > 10) throw new DomainRuleError("TOO_MANY", "No máximo 10 links de materiais.");
+  return { title, startsAt, timezone: input.timezone.trim(), link, agenda, participants: names, materialLinks, durationMinutes: duration };
 }
 
 export async function createMeeting(db: Db, ctx: TenantContext, input: MeetingInput) {
@@ -193,6 +196,7 @@ export interface MeetingDto {
   agenda: string | null;
   minutes: string | null;
   participants: string[];
+  materialLinks: string[];
   status: MeetingStatus;
   visibility: MeetingVisibility;
   decisions: { id: string; text: string }[];
@@ -213,6 +217,7 @@ function toDto(r: Awaited<ReturnType<typeof fetchRows>>[number]): MeetingDto {
     agenda: r.agenda,
     minutes: r.minutes,
     participants: r.participants,
+    materialLinks: r.materialLinks,
     status: r.status as MeetingStatus,
     visibility: r.visibility as MeetingVisibility,
     decisions: r.decisions.map((d) => ({ id: d.id, text: d.text })),

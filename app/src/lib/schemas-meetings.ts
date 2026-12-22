@@ -15,6 +15,7 @@ const meetingFields = {
   link: z.string().trim().max(500).nullish(),
   agenda: z.string().trim().max(3000).nullish(),
   participants: participants.default([]),
+  materialLinks: z.array(z.string().trim().min(1).max(500)).max(10, "No máximo 10 links de materiais.").default([]),
 };
 
 export const meetingBody = z.strictObject(meetingFields);

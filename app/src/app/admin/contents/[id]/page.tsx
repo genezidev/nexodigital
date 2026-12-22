@@ -138,8 +138,8 @@ export default async function AdminContentDetail({ params, searchParams }: { par
               <Info label="Data prevista" value={formatDay(content.plannedOn)} />
               <Info label="Ciclo" value={`${competenceLabel(cycle.year, cycle.month)} (${cycle.status === "ABERTO" ? "aberto" : "encerrado"})`} />
               <Info label="Responsável" value={assigneeName ?? (content.assigneeId ? "Membro da equipe" : "N/D")} />
-              <Info label="Pilar" value={content.pillar ?? "N/D"} />
-              <Info label="Objetivo (interno)" value={content.objective ?? "N/D"} />
+              {content.pillar ? <Info label="Pilar" value={content.pillar} /> : null}
+              {content.objective ? <Info label="Objetivo (interno)" value={content.objective} /> : null}
               <div>
                 <dt className="text-sm text-muted-foreground">Publicação</dt>
                 <dd className="font-medium">{content.publicationUrl ? <ExternalLink href={content.publicationUrl} label="Ver publicação" /> : "N/D"}</dd>
@@ -180,7 +180,7 @@ export default async function AdminContentDetail({ params, searchParams }: { par
         <Card>
           <CardHeader>
             <CardTitle>Material da peça</CardTitle>
-            <CardDescription>Legenda, CTA, hashtags e arquivos. O cliente só vê versões enviadas.</CardDescription>
+            <CardDescription>Formato, canal, legenda e arquivos. O cliente só vê versões enviadas.</CardDescription>
           </CardHeader>
           <CardContent>
             {materialLocked ? (
@@ -199,7 +199,7 @@ export default async function AdminContentDetail({ params, searchParams }: { par
                 contentId={content.id}
                 status={content.status}
                 currentVersionId={content.currentVersionId}
-                initial={{ caption: editing?.caption ?? "", cta: editing?.cta ?? "", hashtags: (editing?.hashtags ?? []).join(" "), briefing: editing?.briefing ?? "" }}
+                initial={{ caption: editing?.caption ?? "" }}
                 format={content.format}
                 channel={content.channel}
                 hasDraft={!!draft}
@@ -288,7 +288,7 @@ export default async function AdminContentDetail({ params, searchParams }: { par
           <Card>
             <CardHeader>
               <CardTitle>Planejamento</CardTitle>
-              <CardDescription>Título, responsável, pilar e notas mudam sem invalidar a aprovação.</CardDescription>
+              <CardDescription>Título e responsável mudam sem invalidar a aprovação.</CardDescription>
             </CardHeader>
             <CardContent>
               <PlanningForm
@@ -296,10 +296,6 @@ export default async function AdminContentDetail({ params, searchParams }: { par
                 contentId={content.id}
                 initial={{
                   title: content.title,
-                  description: content.description ?? "",
-                  pillar: content.pillar ?? "",
-                  objective: content.objective ?? "",
-                  internalNotes: content.internalNotes ?? "",
                   assigneeId: content.assigneeId ?? "",
                   assigneeVisibleToClient: content.assigneeVisibleToClient,
                 }}
@@ -337,8 +333,8 @@ function MaterialReadOnly({ version }: { version: { number: number; caption: str
   return (
     <dl className="grid gap-3">
       <Info label={`Versão ${version.number}: legenda`} value={version.caption ?? "N/D"} />
-      <Info label="CTA" value={version.cta ?? "N/D"} />
-      <Info label="Hashtags" value={version.hashtags.length ? version.hashtags.join(" ") : "N/D"} />
+      {version.cta ? <Info label="CTA" value={version.cta} /> : null}
+      {version.hashtags.length ? <Info label="Hashtags" value={version.hashtags.join(" ")} /> : null}
     </dl>
   );
 }

@@ -43,6 +43,20 @@ export function MeetingCard({ m, agency, clientId, canWrite = false, actions, to
             <p className="text-sm whitespace-pre-wrap">{m.agenda}</p>
           </div>
         ) : null}
+        {m.materialLinks.length > 0 ? (
+          <div>
+            <h3 className="text-sm font-semibold">Materiais</h3>
+            <ul className="flex flex-col gap-1 text-sm">
+              {m.materialLinks.map((url, i) => (
+                <li key={url}>
+                  <a href={url} target="_blank" rel="noopener noreferrer" className="break-all text-primary underline underline-offset-4">
+                    Material {i + 1}: {new URL(url).hostname} (abre em nova aba)
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {m.minutes ? (
           <div>
             <h3 className="text-sm font-semibold">Ata</h3>

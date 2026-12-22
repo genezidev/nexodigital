@@ -13,16 +13,6 @@ export function parseMoneyToCents(input: string): number | null {
   return Number.isSafeInteger(cents) ? cents : null;
 }
 
-/** "a b, c" -> ["a","b","c"] sem repetir e sem vazios; cada item sem "#" inicial duplicado. */
-export function parseHashtags(input: string): string[] {
-  const out: string[] = [];
-  for (const part of input.split(/[\s,;]+/)) {
-    const tag = part.trim();
-    if (tag && !out.includes(tag)) out.push(tag);
-  }
-  return out;
-}
-
 export const parseLines = (input: string): string[] =>
   input
     .split(/\r?\n/)
@@ -98,28 +88,18 @@ export const contentForm = z.object({
   format: z.enum(["ARTE", "CARROSSEL", "REEL_ANIMADO", "REEL_HUMANIZADO", "STORY", "OUTRO"]),
   channel: z.enum(["INSTAGRAM", "FACEBOOK", "TIKTOK", "YOUTUBE", "LINKEDIN", "OUTRO"]),
   plannedOn: day,
-  pillar: optText(200),
-  objective: optText(1000),
-  description: optText(4000),
   assigneeId: z.string(),
   countsTowardQuota: z.boolean(),
 });
 
 export const planningForm = z.object({
   title: reqText("o título", 200),
-  description: optText(4000),
-  pillar: optText(200),
-  objective: optText(1000),
-  internalNotes: optText(4000),
   assigneeId: z.string(),
   assigneeVisibleToClient: z.boolean(),
 });
 
 export const materialForm = z.object({
   caption: optText(5000),
-  cta: optText(300),
-  hashtags: z.string().max(3000, "Hashtags demais."),
-  briefing: optText(5000),
 });
 
 export const publishForm = z.object({

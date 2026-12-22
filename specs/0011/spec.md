@@ -57,6 +57,12 @@ Excluir lembrete, reunião, melhoria, número de indicador, página e botão de 
 3. Reunião: campo para links de materiais (documento, PDF), além do link da chamada.
 4. Central de links: manter ou retirar do menu (decisão do dono).
 
+**Critérios do lote 3 (o dono mandou começar em 2026-12-21; detalhes definidos pelo agente, a confirmar no teste):**
+1. Conteúdo: criar e planejar pede título, responsável, ciclo, data, formato, canal e cota; o material tem formato, canal e legenda. Chamada para ação, hashtags, briefing, pilar, objetivo, descrição e notas internas saem dos formulários. O que já foi gravado continua no banco, inclusive nas versões novas, e só aparece na tela quando existir.
+2. Indicadores: cada número tem "Atualizar", já preenchido. Valor novo no mesmo período vira revisão e o anterior aparece no histórico. Em métrica de um dia só (seguidores), mudar o dia cria um novo ponto. O administrador pode marcar "Publicar para o cliente agora", que publica só aquele número; a equipe não publica.
+3. Reunião: até 10 links https de materiais, na criação e na edição. O cliente os vê na reunião compartilhada; reunião realizada e compartilhada não muda.
+4. Central de links sai do menu da agência e do portal (decisão de 2026-12-05). Páginas e dados continuam guardados.
+
 ### Lote 4: organização
 1. Varredura de todas as listas: busca, paginação e escolha entre lista e grade onde fizer sentido.
 2. Filtro por período (mês, semana ou datas) nos indicadores, para agência e cliente, e nas outras telas com data.

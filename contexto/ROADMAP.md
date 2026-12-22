@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 73% feito · 27% falta** (72 de 98 itens)
+**Andamento do projeto: 78% feito · 22% falta** (76 de 98 itens)
 
-`██████████████████████░░░░░░░░` 73%
+`███████████████████████░░░░░░░` 78%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -16,7 +16,7 @@
 | Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27) | 5/5 | `██████████` 100% |
 | Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 10/11 | `█████████░` 91% |
 | Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 24/26 | `█████████░` 92% |
-| Fase 4.6: melhorias do teste completo (pedidos de 2026-12-05, spec 0011) | 8/16 | `█████░░░░░` 50% |
+| Fase 4.6: melhorias do teste completo (pedidos de 2026-12-05, spec 0011) | 12/16 | `████████░░` 75% |
 | Fase 5: segurança final, testes críticos, backups e acesso piloto | 2/8 | `██░░░░░░░░` 25% |
 | Fase 6: integrações futuras (só depois de validadas) | 0/5 | `░░░░░░░░░░` 0% |
 
@@ -143,10 +143,10 @@ Lote 2, excluir:
 - [x] Excluir cobrança e contrato (digitando EXCLUIR quando há pagamento ou envio; construído e verificado em 2026-12-12; publicado na 0.16.0 em 2026-12-21)
 
 Lote 3, simplificar:
-- [ ] Cadastro de conteúdo só com o necessário (título, responsável, formato, canal e legenda)
-- [ ] Indicadores: atualizar um número guardando o histórico
-- [ ] Reunião com links de materiais
-- [ ] Central de links: decidir se fica ou sai do menu
+- [x] Cadastro de conteúdo só com o necessário (título, responsável, formato, canal e legenda) (construído e verificado em 2026-12-21; ainda não publicado, vai na 0.17.0)
+- [x] Indicadores: atualizar um número guardando o histórico (construído e verificado em 2026-12-21; ainda não publicado, vai na 0.17.0)
+- [x] Reunião com links de materiais (construído e verificado em 2026-12-21; ainda não publicado, vai na 0.17.0)
+- [x] Central de links: saiu do menu da agência e do portal (dados guardados) (construído e verificado em 2026-12-21; ainda não publicado, vai na 0.17.0)
 
 Lote 4, organização:
 - [ ] Varredura das listas: busca, paginação e visão em lista ou grade

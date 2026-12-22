@@ -102,7 +102,8 @@ test.describe.serial("lembretes agendados e push", () => {
     await axe(page, "lembrete enviado");
     await schedule(`${title} extra`);
     const cards = page.getByTestId("reminder");
-    await expect(cards).toHaveCount(2);
+    // Sao tres: o agendado, o enviado agora e o extra (contar 2 so passava antes de a lista atualizar).
+    await expect(cards).toHaveCount(3);
     await page.getByRole("button", { name: `Cancelar lembrete ${title} extra` }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Cancelar lembrete" }).click();
     await expect(cards.filter({ hasText: `${title} extra` })).toContainText("Cancelado");

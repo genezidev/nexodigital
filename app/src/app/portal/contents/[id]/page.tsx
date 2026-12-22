@@ -109,14 +109,18 @@ export default async function PortalContentDetail({ params, searchParams }: { pa
                   <h3 className="mb-1 text-base font-semibold">Legenda</h3>
                   <p className="whitespace-pre-wrap break-words text-sm">{shown.caption ?? "N/D"}</p>
                 </div>
-                <div>
-                  <h3 className="mb-1 text-base font-semibold">Chamada para ação</h3>
-                  <p className="text-sm">{shown.cta ?? "N/D"}</p>
-                </div>
-                <div>
-                  <h3 className="mb-1 text-base font-semibold">Hashtags</h3>
-                  <p className="text-sm break-words">{shown.hashtags.length ? shown.hashtags.join(" ") : "N/D"}</p>
-                </div>
+                {shown.cta ? (
+                  <div>
+                    <h3 className="mb-1 text-base font-semibold">Chamada para ação</h3>
+                    <p className="text-sm">{shown.cta}</p>
+                  </div>
+                ) : null}
+                {shown.hashtags.length ? (
+                  <div>
+                    <h3 className="mb-1 text-base font-semibold">Hashtags</h3>
+                    <p className="text-sm break-words">{shown.hashtags.join(" ")}</p>
+                  </div>
+                ) : null}
                 <div>
                   <h3 className="mb-2 text-base font-semibold">Links de mídia</h3>
                   <MediaLinkList

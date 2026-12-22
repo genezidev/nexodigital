@@ -19,6 +19,7 @@ import { nextMeetingStatuses, MEETING_STATUS_LABEL, type MeetingStatus, type Mee
 // escrito no proprio formulario. A hora e sempre no fuso escolhido, que comeca no fuso do cliente.
 
 const nz = (v: string) => (v.trim() === "" ? null : v.trim());
+const lines = (v: string) => v.split(/\s+/).filter(Boolean);
 const names = (v: string) => v.split(/\r?\n|,/).map((n) => n.trim()).filter(Boolean);
 
 function TimezoneSelect({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
@@ -40,7 +41,8 @@ export function NewMeetingDialog({ clientId, timezone }: { clientId: string; tim
   const [link, setLink] = useState("");
   const [agenda, setAgenda] = useState("");
   const [participants, setParticipants] = useState("");
-  const d = useDialogAction("Reunião agendada como interna.", () => { setTitle(""); setDate(""); setTime(""); setDuration(""); setLink(""); setAgenda(""); setParticipants(""); });
+  const [materials, setMaterials] = useState("");
+  const d = useDialogAction("Reunião agendada como interna.", () => { setTitle(""); setDate(""); setTime(""); setDuration(""); setLink(""); setAgenda(""); setParticipants(""); setMaterials(""); });
   return (
     <FormDialog
       open={d.open}
@@ -52,7 +54,7 @@ export function NewMeetingDialog({ clientId, timezone }: { clientId: string; tim
       submitting={d.busy}
       formError={d.error}
       wide
-      onSubmit={(e) => void d.run(e, () => api.createMeeting(clientId, { title, date, time, timezone: tz, durationMinutes: duration.trim() === "" ? null : Number(duration), link: nz(link), agenda: nz(agenda), participants: names(participants) }))}
+      onSubmit={(e) => void d.run(e, () => api.createMeeting(clientId, { title, date, time, timezone: tz, durationMinutes: duration.trim() === "" ? null : Number(duration), link: nz(link), agenda: nz(agenda), participants: names(participants), materialLinks: lines(materials) }))}
     >
       <Field id="mt-title" label="Título"><Input id="mt-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} autoComplete="off" /></Field>
       <div className="grid gap-4 sm:grid-cols-3">
@@ -66,6 +68,7 @@ export function NewMeetingDialog({ clientId, timezone }: { clientId: string; tim
       </div>
       <Field id="mt-part" label="Participantes (um por linha)"><Textarea id="mt-part" value={participants} onChange={(e) => setParticipants(e.target.value)} rows={3} /></Field>
       <Field id="mt-agenda" label="Pauta (opcional)"><Textarea id="mt-agenda" value={agenda} onChange={(e) => setAgenda(e.target.value)} maxLength={3000} rows={3} /></Field>
+      <Field id="mt-mat" label="Links de materiais (opcional)" hint="Um endereço https por linha (documento, PDF), até 10."><Textarea id="mt-mat" value={materials} onChange={(e) => setMaterials(e.target.value)} rows={3} /></Field>
     </FormDialog>
   );
 }
@@ -81,6 +84,7 @@ export interface EditableMeeting {
   agenda: string | null;
   minutes: string | null;
   participants: string[];
+  materialLinks: string[];
   status: MeetingStatus;
 }
 
@@ -93,6 +97,7 @@ export function EditMeetingDialog({ clientId, m }: { clientId: string; m: Editab
   const [link, setLink] = useState(m.link ?? "");
   const [agenda, setAgenda] = useState(m.agenda ?? "");
   const [participants, setParticipants] = useState(m.participants.join("\n"));
+  const [materials, setMaterials] = useState(m.materialLinks.join("\n"));
   const d = useDialogAction("Reunião atualizada.");
   return (
     <FormDialog
@@ -105,7 +110,7 @@ export function EditMeetingDialog({ clientId, m }: { clientId: string; m: Editab
       submitting={d.busy}
       formError={d.error}
       wide
-      onSubmit={(e) => void d.run(e, () => api.editMeeting(clientId, m.id, { title, date, time, timezone: tz, durationMinutes: duration.trim() === "" ? null : Number(duration), link: nz(link), agenda: nz(agenda), participants: names(participants), minutes: m.minutes }))}
+      onSubmit={(e) => void d.run(e, () => api.editMeeting(clientId, m.id, { title, date, time, timezone: tz, durationMinutes: duration.trim() === "" ? null : Number(duration), link: nz(link), agenda: nz(agenda), participants: names(participants), materialLinks: lines(materials), minutes: m.minutes }))}
     >
       <Field id={`me-title-${m.id}`} label="Título"><Input id={`me-title-${m.id}`} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} autoComplete="off" /></Field>
       <div className="grid gap-4 sm:grid-cols-3">
@@ -119,6 +124,7 @@ export function EditMeetingDialog({ clientId, m }: { clientId: string; m: Editab
       </div>
       <Field id={`me-part-${m.id}`} label="Participantes (um por linha)"><Textarea id={`me-part-${m.id}`} value={participants} onChange={(e) => setParticipants(e.target.value)} rows={3} /></Field>
       <Field id={`me-agenda-${m.id}`} label="Pauta (opcional)"><Textarea id={`me-agenda-${m.id}`} value={agenda} onChange={(e) => setAgenda(e.target.value)} maxLength={3000} rows={3} /></Field>
+      <Field id={`me-mat-${m.id}`} label="Links de materiais (opcional)" hint="Um endereço https por linha, até 10."><Textarea id={`me-mat-${m.id}`} value={materials} onChange={(e) => setMaterials(e.target.value)} rows={3} /></Field>
     </FormDialog>
   );
 }

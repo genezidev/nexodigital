@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contentForm, cycleForm, parseHashtags, parseLines, parseMoneyToCents, planForm, quotaForm, reasonForm } from "@/lib/forms-fase2";
+import { contentForm, cycleForm, parseLines, parseMoneyToCents, planForm, quotaForm, reasonForm } from "@/lib/forms-fase2";
 
 describe("dinheiro em pt-BR vira centavos inteiros", () => {
   it.each([
@@ -14,10 +14,6 @@ describe("dinheiro em pt-BR vira centavos inteiros", () => {
 });
 
 describe("listas digitadas", () => {
-  it("hashtags separadas por espaco, virgula ou ponto e virgula, sem repetir", () => {
-    expect(parseHashtags("#oferta  #verao, #oferta;#nexo")).toEqual(["#oferta", "#verao", "#nexo"]);
-    expect(parseHashtags("   ")).toEqual([]);
-  });
   it("linhas nao vazias", () => expect(parseLines("a\n\n  b \r\nc")).toEqual(["a", "b", "c"]));
 });
 
@@ -47,7 +43,7 @@ describe("formularios", () => {
     expect(quotaForm.safeParse({ quota: "-1", reason: "ajuste combinado com o cliente" }).success).toBe(false);
   });
   it("conteudo exige data existente (31/02 nao passa)", () => {
-    const base = { cycleId: "3f2b6c1e-8a53-4c3a-9a53-6d2b8d7d0a11", title: "Post", format: "ARTE", channel: "INSTAGRAM", pillar: "", objective: "", description: "", assigneeId: "", countsTowardQuota: true };
+    const base = { cycleId: "3f2b6c1e-8a53-4c3a-9a53-6d2b8d7d0a11", title: "Post", format: "ARTE", channel: "INSTAGRAM", assigneeId: "", countsTowardQuota: true };
     expect(contentForm.safeParse({ ...base, plannedOn: "2026-11-30" }).success).toBe(true);
     expect(contentForm.safeParse({ ...base, plannedOn: "2026-02-31" }).success).toBe(false);
   });

@@ -28,7 +28,6 @@ function portalNav(isOwner: boolean): NavEntry[] {
       items: [
         { href: "/portal/metrics", label: "Indicadores", icon: "metrics" },
         { href: "/portal/reports", label: "Relatórios", icon: "reports" },
-        { href: "/portal/links", label: "Central de links", icon: "links" },
         { href: "/portal/improvements", label: "Melhorias", icon: "improvements" },
       ],
     },

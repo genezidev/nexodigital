@@ -59,9 +59,6 @@ async function writeAndSend(title: string, caption: string, withFile: boolean) {
   await admin.getByRole("button", { name: "Iniciar produção" }).click();
   await expect(admin.getByText("Em produção").first()).toBeVisible();
   await admin.getByLabel("Legenda").fill(caption);
-  await admin.getByLabel("Chamada para ação (CTA)").fill("Peça pelo WhatsApp");
-  await admin.getByLabel("Hashtags").fill("#padaria #pãoquente");
-  await admin.getByLabel("Briefing (interno, nunca aparece para o cliente)").fill("BRIEFING-INTERNO-E2E");
   await admin.getByRole("button", { name: "Salvar rascunho" }).click();
   await expect(admin.getByText("Rascunho salvo.")).toBeVisible();
   if (withFile) {
@@ -180,10 +177,9 @@ test.describe.serial("fase 2: jornada completa", () => {
     await expect(owner.getByText(titleRev)).toBeVisible();
     await owner.getByRole("link", { name: `Revisar e decidir ${titleOk}` }).click();
     await expect(owner.getByRole("heading", { level: 1, name: titleOk })).toBeVisible();
-    // O cliente ve legenda, CTA, hashtags e a previa; nunca briefing nem notas internas.
+    // O cliente ve legenda e previa; nunca notas internas.
     await expect(owner.getByText("Hoje tem pão fresquinho às 7h. Venha provar!")).toBeVisible();
     await expect(owner.getByText("previa.png")).toBeVisible();
-    expect(await owner.content()).not.toContain("BRIEFING-INTERNO-E2E");
     await owner.getByRole("button", { name: "Aprovar versão 1" }).click();
     const d = owner.getByRole("dialog", { name: "Aprovar a versão 1" });
     await d.getByLabel("Comentário (opcional)").fill("Ficou ótimo!");

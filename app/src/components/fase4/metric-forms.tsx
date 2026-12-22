@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Upload } from "lucide-react";
+import { Pencil, Plus, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -161,6 +161,74 @@ export function RecordMetricDialog({ clientId, accounts }: { clientId: string; a
         <Input id="rm-evid" inputMode="url" value={evidenceUrl} onChange={(e) => setEvidenceUrl(e.target.value)} autoComplete="off" />
       </Field>
       <Field id="rm-note" label="Observação (opcional)"><Textarea id="rm-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} /></Field>
+    </FormDialog>
+  );
+}
+
+// ---------- atualizar um numero ----------
+
+export interface UpdatableMetric {
+  accountId: string;
+  metricKey: string;
+  origin: MetricOrigin;
+  periodStart: string;
+  periodEnd: string;
+  value: number;
+  source: string;
+  evidenceUrl: string | null;
+}
+
+/** Valor novo no mesmo periodo vira revisao (o anterior fica no historico); em foto de um dia, outra data e outro ponto. */
+export function UpdateMetricDialog({ clientId, rowId, label, row, canPublish }: { clientId: string; rowId: string; label: string; row: UpdatableMetric; canPublish: boolean }) {
+  const def = METRIC_CATALOG.find((m) => m.key === row.metricKey);
+  const snapshot = def?.kind === "SNAPSHOT";
+  const [value, setValue] = useState(String(row.value).replace(".", ","));
+  const [dayOn, setDayOn] = useState(row.periodStart);
+  const [publish, setPublish] = useState(false);
+  const d = useDialogAction("Número atualizado.", () => setPublish(false));
+  return (
+    <FormDialog
+      open={d.open}
+      onOpenChange={(o) => {
+        if (o) {
+          setValue(String(row.value).replace(".", ","));
+          setDayOn(row.periodStart);
+          setPublish(false);
+        }
+        d.setOpen(o);
+      }}
+      trigger={<Button variant="outline" size="sm"><Pencil aria-hidden="true" /> Atualizar<span className="sr-only"> {label}</span></Button>}
+      title="Atualizar número"
+      description={`${label}. O valor anterior continua guardado no histórico.`}
+      submitLabel="Salvar"
+      submitting={d.busy}
+      formError={d.error}
+      onSubmit={(e) => {
+        const n = Number(value.replace(/\./g, "").replace(",", "."));
+        if (value.trim() === "" || !Number.isFinite(n)) {
+          e.preventDefault();
+          d.setError("Informe o valor como número.");
+          return;
+        }
+        const periodStart = snapshot ? dayOn : row.periodStart;
+        const periodEnd = snapshot ? dayOn : row.periodEnd;
+        void d.run(e, () => api.recordMetric(clientId, { accountId: row.accountId, metricKey: row.metricKey, origin: row.origin, periodStart, periodEnd, value: n, source: row.source, evidenceUrl: row.evidenceUrl, note: null, ...(publish ? { publish: true } : {}) }));
+      }}
+    >
+      <Field id={`up-value-${rowId}`} label={def?.unit === "PERCENTUAL" ? "Valor novo (%)" : "Valor novo"}>
+        <Input id={`up-value-${rowId}`} inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" />
+      </Field>
+      {snapshot ? (
+        <Field id={`up-day-${rowId}`} label="Dia da coleta" hint="Mudar o dia cria um novo ponto e mantém o anterior.">
+          <Input id={`up-day-${rowId}`} type="date" value={dayOn} onChange={(e) => setDayOn(e.target.value)} />
+        </Field>
+      ) : null}
+      {canPublish ? (
+        <div className="flex items-start gap-3">
+          <input id={`up-pub-${rowId}`} type="checkbox" className="mt-1 size-5 accent-[var(--primary)]" checked={publish} onChange={(e) => setPublish(e.target.checked)} />
+          <label htmlFor={`up-pub-${rowId}`} className="text-sm">Publicar para o cliente agora (só este número)</label>
+        </div>
+      ) : null}
     </FormDialog>
   );
 }
