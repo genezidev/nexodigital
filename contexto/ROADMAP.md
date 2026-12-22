@@ -164,15 +164,15 @@ Entrega A, ciclo pela mensalidade (urgente: hoje não dá para planejar janeiro 
 - [x] Melhorias organizadas por ciclo (construído e testado em 2026-12-22; publicado na 0.18.0 em 2026-12-22)
 
 Entrega B, excluir e aprovar por prazo:
-- [x] Excluir conteúdo (também o registro de post já publicado) (construído em 2026-12-22; ainda não publicado, vai na 0.19.0)
-- [x] Excluir roteiro (construído em 2026-12-22; ainda não publicado, vai na 0.19.0)
-- [x] Administrador aprova quando o cliente passa do prazo de 3 dias, inclusive os que já estão parados, com o registro de que foi por prazo (construído em 2026-12-22; ainda não publicado, vai na 0.19.0)
+- [x] Excluir conteúdo (também o registro de post já publicado) (publicado na 0.19.0 em 2026-12-22)
+- [x] Excluir roteiro (publicado na 0.19.0 em 2026-12-22)
+- [x] Administrador aprova quando o cliente passa do prazo de 3 dias, inclusive os que já estão parados, com o registro de que foi por prazo (publicado na 0.19.0 em 2026-12-22)
 
 Entrega C, Meus posts:
-- [x] Selo de bônus no que entra por "Registrar post já publicado", inclusive nos já registrados (construído em 2026-12-22; ainda não publicado, vai na 0.19.0)
-- [x] Filtros (no pacote ou bônus, ciclo, formato, busca) (construído em 2026-12-22; ainda não publicado, vai na 0.19.0)
-- [x] Visão em lista (padrão) ou em cards, com prévia em janela (pop-up) (construído em 2026-12-22; ainda não publicado, vai na 0.19.0)
-- [x] Meus posts no painel da agência, escolhendo o cliente (construído em 2026-12-22; ainda não publicado, vai na 0.19.0)
+- [x] Selo de bônus no que entra por "Registrar post já publicado", inclusive nos já registrados (publicado na 0.19.0 em 2026-12-22)
+- [x] Filtros (no pacote ou bônus, ciclo, formato, busca) (publicado na 0.19.0 em 2026-12-22)
+- [x] Visão em lista (padrão) ou em cards, com prévia em janela (pop-up) (publicado na 0.19.0 em 2026-12-22)
+- [x] Meus posts no painel da agência, escolhendo o cliente (publicado na 0.19.0 em 2026-12-22)
 
 Entrega D, banco de ideias:
 - [ ] Cadastro de referências por link, pela agência, pelo responsável e pelo colaborador do cliente, com formato e ciclo

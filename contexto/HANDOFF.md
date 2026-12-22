@@ -10,7 +10,10 @@
 - Design: design/DESIGN.md preenchido com os tokens da especificação
 - App: pasta `app/` (Next.js 16.4.6, React 19.3.0, Prisma 7.10.1 + @prisma/adapter-pg 7.10.1 + pg 8.23.1, Better Auth 1.7.27, Zod 4.6.7, Vitest 4.1.12, tsx 4.23.15, dotenv 18.0.10), versões fixas. Vitest 5.1.1 deu conflito com @types/node 20.
 
-## Fase 4.7, entregas B e C construidas (2026-12-22, spec 0012; NAO commitadas, NAO publicadas)
+## 0.19.0 publicada em producao (2026-12-22)
+- Entregas B e C da spec 0012 no ar; backup `nexo-20261222-112239.dump`; volta para a 0.18.0. Dono ainda confere nas telas. Proximo: entrega D (banco de ideias).
+
+## Fase 4.7, entregas B e C construidas (2026-12-22, spec 0012; publicadas na 0.19.0)
 - Excluir peca e roteiro (so ADMIN, `nexo_purge_item`), aprovar por prazo (3 dias uteis, `approved_by_deadline_at`), Meus posts com bonus/filtros/lista/cards/pop-up e tela da agencia (`/admin/posts`).
 - Migration `20261224100000_fase47_exclusao_prazo` (aditiva). Volta em `prisma/rollback/`.
 - Verificacao 2026-12-22: lint, tipos, build, unit 773, integracao 469, HTTP 271 (apos atualizar a lista de campos do cliente), e2e 128. Commit 562be4e no GitHub; pacote 0.19.0 pronto e testado (`releases/0.19.0.md`). Proximo: dono enviar e publicar; depois entrega D (banco de ideias).
