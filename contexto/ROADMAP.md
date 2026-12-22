@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 85% feito · 15% falta** (89 de 105 itens)
+**Andamento do projeto: 87% feito · 13% falta** (91 de 105 itens)
 
-`█████████████████████████░░░░░` 85%
+`██████████████████████████░░░░` 87%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -17,7 +17,7 @@
 | Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 10/11 | `█████████░` 91% |
 | Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 24/26 | `█████████░` 92% |
 | Fase 4.6: melhorias do teste completo (pedidos de 2026-12-05, spec 0011) | 12/16 | `████████░░` 75% |
-| Fase 4.7: melhorias pedidas em 2026-12-21 (spec 0012; antes dos lotes 4 e 5 da 4.6) | 10/12 | `████████░░` 83% |
+| Fase 4.7: melhorias pedidas em 2026-12-21 (spec 0012; antes dos lotes 4 e 5 da 4.6) | 12/12 | `██████████` 100% |
 | Fase 5: segurança final, testes críticos, backups e acesso piloto | 5/8 | `██████░░░░` 62% |
 
 <!-- BARRA:FIM -->
@@ -175,8 +175,8 @@ Entrega C, Meus posts:
 - [x] Meus posts no painel da agência, escolhendo o cliente (publicado na 0.19.0 em 2026-12-22)
 
 Entrega D, banco de ideias:
-- [ ] Cadastro de referências por link, pela agência, pelo responsável e pelo colaborador do cliente, com formato e ciclo
-- [ ] Prévia em pop-up, filtros e marcar como usada (sem repetir link)
+- [x] Cadastro de referências por link, pela agência, pelo responsável e pelo colaborador do cliente, com formato e ciclo (construído em 2026-12-22; ainda não publicado, vai na 0.20.0)
+- [x] Prévia em pop-up, filtros e marcar como usada (sem repetir link) (construído em 2026-12-22; ainda não publicado, vai na 0.20.0)
 
 ## Fase 5: segurança final, testes críticos, backups e acesso piloto
 

@@ -43,6 +43,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         { href: "/admin/contents", label: "Conteúdos", icon: "contents" },
         { href: "/admin/scripts", label: "Roteiros", icon: "scripts" },
         { href: "/admin/posts", label: "Meus posts", icon: "posts" },
+        { href: "/admin/ideas", label: "Banco de ideias", icon: "ideas" },
       ],
     },
     {

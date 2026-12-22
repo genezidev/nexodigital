@@ -15,6 +15,7 @@ import { Sparkles, Link2, BarChart3, Images, BellRing,
   Repeat,
   Home,
   LayoutDashboard,
+  Lightbulb,
   LogOut,
   Menu,
   ScrollText,
@@ -70,6 +71,7 @@ const ICONS = {
   meetings: CalendarClock,
   reminders: BellRing,
   posts: Images,
+  ideas: Lightbulb,
   settings: Settings,
 } satisfies Record<string, LucideIcon>;
 

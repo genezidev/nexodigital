@@ -20,6 +20,10 @@ export type Action =
   | "cycle:manage"
   // Spec 0012: so ADMIN (nenhum papel da tabela recebe).
   | "content:approve_overdue"
+  // Spec 0012: banco de ideias (marcar como usada e so da agencia).
+  | "idea:read"
+  | "idea:write"
+  | "idea:use"
   // Fase 2: conteudos, versoes, aprovacao e comentarios
   | "content:read"
   | "content:write"
@@ -77,6 +81,8 @@ export type Action =
   | "reminder:write";
 
 const CLIENT_SIDE_COMMON: readonly Action[] = [
+  "idea:read",
+  "idea:write",
   "client:read",
   "subscription:read",
   "cycle:read",
@@ -102,6 +108,9 @@ const BY_MEMBER_ROLE: Record<string, readonly Action[]> = {
   // classificacao de cota, e NAO aprova em nome do cliente. content:write e script:write sao padrao
   // e podem ser revogados por entrada "-content:write" em client_members.permissions.
   STAFF: [
+    "idea:read",
+    "idea:write",
+    "idea:use",
     "client:read",
     "member:read",
     "invitation:read",

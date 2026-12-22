@@ -21,6 +21,11 @@ export function instagramEmbedUrl(raw: string | null | undefined): string | null
   return `${INSTAGRAM_ORIGIN}/${kind}/${m[2]}/embed/captioned/`;
 }
 
+/** Endereco limpo do post (sem parametros de rastreio nem nome do perfil), para nao guardar o mesmo link duas vezes. */
+export function instagramPostUrl(raw: string | null | undefined): string | null {
+  return instagramEmbedUrl(raw)?.replace("embed/captioned/", "") ?? null;
+}
+
 const MIN_HEIGHT = 200;
 const MAX_HEIGHT = 2400;
 

@@ -236,6 +236,8 @@ const backupCodesOut = z.object({ backupCodes: z.array(z.string()) });
 export type Scope = { kind: "admin"; clientId: string } | { kind: "portal" };
 const base = (scope: Scope) => (scope.kind === "admin" ? `/api/admin/clients/${encodeURIComponent(scope.clientId)}` : "/api/portal");
 const enc = encodeURIComponent;
+/** Banco de ideias: com o cliente, a rota da agencia; sem, a do portal. */
+const ideaPath = (clientId: string | undefined) => (clientId ? `/api/admin/clients/${enc(clientId)}/ideas` : "/api/portal/ideas");
 const idBody = z.object({ id: z.string() });
 const statusBody = z.object({ ok: z.literal(true), status: z.string().optional() });
 const uploadTarget = z.object({
@@ -289,6 +291,10 @@ const apiFase2 = {
   patchSubscription: (clientId: string, id: string, input: { status?: "ATIVA" | "PAUSADA" | "ENCERRADA"; endsOn?: string | null; billingDay?: number }) =>
     call("PATCH", `/api/admin/clients/${enc(clientId)}/subscriptions/${enc(id)}`, okBody, input),
   openCycle: (clientId: string, input: CycleInput) => call("POST", `/api/admin/clients/${enc(clientId)}/cycles`, idBody, input),
+  createIdea: (scope: string | undefined, body: unknown) => call("POST", ideaPath(scope), z.object({ id: z.string() }), body),
+  editIdea: (scope: string | undefined, id: string, body: unknown) => call("PATCH", `${ideaPath(scope)}/${enc(id)}`, okBody, body),
+  deleteIdea: (scope: string | undefined, id: string) => call("DELETE", `${ideaPath(scope)}/${enc(id)}`, okBody),
+  setIdeaUsed: (clientId: string, id: string, body: { used: boolean; contentId?: string | null }) => call("POST", `${ideaPath(clientId)}/${enc(id)}/used`, okBody, body),
   approveByDeadline: (clientId: string, contentId: string) => call("POST", `/api/admin/clients/${enc(clientId)}/contents/${enc(contentId)}/approve-overdue`, okBody, {}),
   setCyclePeriod: (clientId: string, cycleId: string, input: { startsOn: string; endsOn: string }) => call("PUT", `/api/admin/clients/${enc(clientId)}/cycles/${enc(cycleId)}/period`, okBody, input),
   setCycleQuota: (clientId: string, cycleId: string, input: { quota: number; reason: string }) =>

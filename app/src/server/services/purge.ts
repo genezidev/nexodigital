@@ -48,6 +48,7 @@ const LABELS: [string, string][] = [
   ["subscriptions", "Assinaturas"],
   ["editorial_cycles", "Ciclos mensais"],
   ["contents", "Peças de conteúdo"],
+  ["content_ideas", "Ideias do banco"],
   ["approvals", "Aprovações"],
   ["comments", "Comentários"],
   ["scripts", "Roteiros"],

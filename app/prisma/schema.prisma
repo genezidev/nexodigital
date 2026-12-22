@@ -1541,3 +1541,24 @@ model ItemFollowup {
   @@id([kind, entityId])
   @@map("item_followups")
 }
+
+// Banco de ideias (spec 0012). As chaves para cliente, ciclo, peca e autor ficam so no banco (ON DELETE SET NULL por coluna).
+model ContentIdea {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId      String    @map("client_id") @db.Uuid
+  url           String
+  title         String
+  format        String
+  cycleId       String?   @map("cycle_id") @db.Uuid
+  note          String?
+  usedAt        DateTime? @map("used_at") @db.Timestamptz(3)
+  contentId     String?   @map("content_id") @db.Uuid
+  createdById   String    @map("created_by_id") @db.Uuid
+  createdBySide String    @map("created_by_side")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([clientId, url])
+  @@index([clientId, createdAt(sort: Desc)])
+  @@map("content_ideas")
+}

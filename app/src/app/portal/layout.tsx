@@ -20,6 +20,7 @@ function portalNav(isOwner: boolean): NavEntry[] {
         { href: "/portal/contents", label: "Conteúdos", icon: "contents" },
         { href: "/portal/scripts", label: "Roteiros", icon: "scripts" },
         { href: "/portal/posts", label: "Meus posts", icon: "posts" },
+        { href: "/portal/ideas", label: "Banco de ideias", icon: "ideas" },
       ],
     },
     {

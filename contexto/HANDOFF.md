@@ -10,6 +10,10 @@
 - Design: design/DESIGN.md preenchido com os tokens da especificação
 - App: pasta `app/` (Next.js 16.4.6, React 19.3.0, Prisma 7.10.1 + @prisma/adapter-pg 7.10.1 + pg 8.23.1, Better Auth 1.7.27, Zod 4.6.7, Vitest 4.1.12, tsx 4.23.15, dotenv 18.0.10), versões fixas. Vitest 5.1.1 deu conflito com @types/node 20.
 
+## Fase 4.7, entrega D construida (2026-12-22; NAO commitada, NAO publicada)
+- Banco de ideias (`content_ideas`, `/admin/ideas`, `/portal/ideas`). Migration `20261225100000_fase47_ideias` (aditiva; recria `nexo_purge_client` para levar as ideias).
+- Verificacao completa: unit 773, integracao 469, HTTP 274, e2e 129, tudo OK. Proximo: commit, 0.20.0 (testar atualizacao e volta), depois lotes 4 e 5.
+
 ## 0.19.0 publicada em producao (2026-12-22)
 - Entregas B e C da spec 0012 no ar; backup `nexo-20261222-112239.dump`; volta para a 0.18.0. Dono ainda confere nas telas. Proximo: entrega D (banco de ideias).
 
