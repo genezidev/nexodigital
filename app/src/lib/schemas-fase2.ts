@@ -63,6 +63,7 @@ export const cycleBody = z.strictObject({
   quota: z.number().int().min(0).max(1000).optional(),
   reason: optText(1000, "A justificativa"),
 });
+export const periodBody = z.strictObject({ startsOn: z.iso.date("Informe a data de início."), endsOn: z.iso.date("Informe a data de fim.") });
 export const quotaBody = z.strictObject({ quota: z.number().int().min(0).max(1000), reason });
 export const reasonBody = z.strictObject({ reason });
 

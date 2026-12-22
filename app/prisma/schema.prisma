@@ -493,6 +493,8 @@ model EditorialCycle {
   subscriptionId    String      @map("subscription_id") @db.Uuid
   year              Int
   month             Int
+  startsOn          DateTime    @default(dbgenerated()) @map("starts_on") @db.Date
+  endsOn            DateTime    @default(dbgenerated()) @map("ends_on") @db.Date
   quota             Int
   previousQuota     Int?        @map("previous_quota")
   quotaChangeReason String?     @map("quota_change_reason")

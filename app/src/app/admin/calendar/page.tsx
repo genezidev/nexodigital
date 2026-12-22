@@ -5,13 +5,12 @@ import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
 import { RescheduleDialog } from "@/components/fase2/content-actions";
 import { adminHref } from "@/lib/admin-links";
-import { daysInMonth } from "@/lib/calendar-grid";
 import { CONTENT_STATUS_LABEL, FORMAT_LABEL, todayIsoIn } from "@/lib/labels";
 import { calendarQuery } from "@/lib/schemas-fase2";
 import { can } from "@/server/authorization/permissions";
 import { getDb } from "@/server/db/client";
 import { calendarItemOut } from "@/server/http/dto-fase2";
-import { loadAdminScope, one, type SearchParams } from "@/server/page-data";
+import { loadAdminScope, loadOpenCycles, one, type SearchParams } from "@/server/page-data";
 import { calendarFor } from "@/server/services/queries";
 
 export const metadata: Metadata = { title: "Calendário" };
@@ -30,7 +29,8 @@ export default async function AdminCalendarPage({ searchParams }: { searchParams
     });
     const q = parsed.success ? parsed.data : calendarQuery.parse({ year: today.slice(0, 4), month: today.slice(5, 7) });
     const items = (await calendarFor(getDb(), scope.selected.ctx, q)).map((i) => calendarItemOut.parse(i));
-    return { scope, data: { q, items, view: one(params, "view") === "list" ? ("list" as const) : ("grid" as const), canWrite: can(scope.selected.ctx, "content:write") } };
+    const cycles = await loadOpenCycles(scope.selected.ctx);
+    return { scope, data: { q, items, cycles, view: one(params, "view") === "list" ? ("list" as const) : ("grid" as const), canWrite: can(scope.selected.ctx, "content:write") } };
   });
   if (!loaded.ok) return loaded.view;
   const { scope, data } = loaded.data;
@@ -45,10 +45,8 @@ export default async function AdminCalendarPage({ searchParams }: { searchParams
       </>
     );
   }
-  const { q, items, view, canWrite } = data;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const min = `${q.year}-${pad(q.month)}-01`;
-  const max = `${q.year}-${pad(q.month)}-${pad(daysInMonth(q.year, q.month))}`;
+  const { q, items, cycles, view, canWrite } = data;
+  const periods = new Map(cycles.map((c) => [c.id, c]));
 
   return (
     <>
@@ -73,7 +71,7 @@ export default async function AdminCalendarPage({ searchParams }: { searchParams
           canWrite
             ? (i) =>
                 i.status === "CANCELADO" || i.status === "PUBLICADO" || i.status === "ANALISADO" ? null : (
-                  <RescheduleDialog clientId={sel.id} contentId={i.id} current={i.plannedOn} min={min} max={max} name={i.title} />
+                  <RescheduleDialog clientId={sel.id} contentId={i.id} current={i.plannedOn} min={periods.get(i.cycleId ?? "")?.startsOn ?? i.plannedOn} max={periods.get(i.cycleId ?? "")?.endsOn ?? i.plannedOn} name={i.title} />
                 )
             : undefined
         }

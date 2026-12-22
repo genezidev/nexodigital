@@ -7,6 +7,7 @@ import { resolveTenantContext, type TenantContext } from "@/server/authorization
 import type { Db } from "@/server/db/client";
 import { CleanupAbortedError } from "@/server/domain/cleanup-policy";
 import { AssetQuarantinedError } from "@/server/errors";
+import { makePhase2 } from "./helpers/phase2";
 import { createScript, editScript } from "@/server/services/scripts";
 import { bindInstallation, cleanupFiles, deliverDownload, receiveUpload, requestDownload, requestUpload, type FileDeps } from "@/server/services/files";
 import { createLocalStorage } from "@/server/storage/local-disk";
@@ -114,6 +115,7 @@ function dbWithoutAvailable(db: Db): Db {
 beforeAll(async () => {
   w = await makeWorld();
   ownerA = await ctxFor(w.ownerA.id, w.clientA);
+  await makePhase2(w.clientA, w.admin.id, w.ownerA.id); // o banco precisa conhecer algum arquivo, mesmo se este teste rodar primeiro
 });
 afterAll(async () => {
   for (const r of roots) await fs.rm(r, { recursive: true, force: true });

@@ -69,6 +69,8 @@ export const cycleAgencyOut = z.object({
   subscriptionId: z.string(),
   year: z.number(),
   month: z.number(),
+  startsOn: day,
+  endsOn: day,
   quota: z.number(),
   previousQuota: z.number().nullable(),
   quotaChangeReason: z.string().nullable(),
@@ -106,7 +108,7 @@ export const progressPortalOut = z.object({
   published: z.number(),
 });
 
-export const cyclePortalOut = z.object({ id: z.string(), year: z.number(), month: z.number(), quota: z.number(), status: z.string() });
+export const cyclePortalOut = z.object({ id: z.string(), year: z.number(), month: z.number(), startsOn: day, endsOn: day, quota: z.number(), status: z.string() });
 
 // ---------- conteudo ----------
 
@@ -154,7 +156,7 @@ export const contentPortalOut = z.object({
   assigneeName: z.string().nullable(),
 });
 
-export const calendarItemOut = z.object({ id: z.string(), title: z.string(), format: z.string(), channel: z.string(), status: z.string(), plannedOn: day });
+export const calendarItemOut = z.object({ id: z.string(), title: z.string(), format: z.string(), channel: z.string(), status: z.string(), plannedOn: day, cycleId: z.string() });
 
 export const versionAgencyOut = z.object({
   id: z.string(),

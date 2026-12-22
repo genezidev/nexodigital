@@ -14,6 +14,7 @@ export interface CalendarEntry {
   format: string;
   status: string;
   plannedOn: string;
+  cycleId?: string;
 }
 
 /**

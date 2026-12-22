@@ -1,3 +1,4 @@
+import { cycleLabel } from "@/lib/cycle-period";
 import { BadgeCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { guarded } from "@/components/app/page-error";
@@ -8,7 +9,7 @@ import { EmptyState } from "@/components/app/states";
 import { SubscriptionStatusBadge } from "@/components/app/status-badges";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCents } from "@/lib/formatting/money";
-import { competenceLabel, formatDay } from "@/lib/labels";
+import { formatDay } from "@/lib/labels";
 import { getDb } from "@/server/db/client";
 import { cyclePortalOut, progressPortalOut, subscriptionPortalOut } from "@/server/http/dto-fase2";
 import { loadPortalScope } from "@/server/page-data";
@@ -98,7 +99,7 @@ export default async function PortalPlanPage() {
         </Card>
 
         <ProgressCard
-          title={cycle ? `Entregas de ${competenceLabel(cycle.year, cycle.month)}` : "Entregas do mês"}
+          title={cycle ? `Entregas de ${cycleLabel(cycle)}` : "Entregas do mês"}
           description="Publicações do mês em relação ao que o seu plano prevê."
           progress={progress}
         />

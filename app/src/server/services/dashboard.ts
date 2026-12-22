@@ -1,3 +1,4 @@
+import { cycleLabel } from "@/lib/cycle-period";
 import type { TenantContext } from "@/server/authorization/context";
 import { can } from "@/server/authorization/permissions";
 import type { Db } from "@/server/db/client";
@@ -86,7 +87,7 @@ export async function loadClientDashboard(db: Db, ctx: TenantContext, timezone: 
   return {
     today,
     metricsUpdatedAt: metrics?.updatedAt ? metrics.updatedAt.slice(0, 10) : null,
-    plan: plan?.subscription ? { planName: plan.subscription.planName, cycleLabel: plan.cycle ? `${String(plan.cycle.month).padStart(2, "0")}/${plan.cycle.year}` : null, progress: plan.progress } : null,
+    plan: plan?.subscription ? { planName: plan.subscription.planName, cycleLabel: plan.cycle ? cycleLabel(plan.cycle) : null, progress: plan.progress } : null,
     metrics: metrics ? metrics.cards.slice(0, 4) : null,
     metricAccounts: metrics ? metrics.accounts.map((a) => ({ id: a.id, network: a.network, handle: a.handle })) : [],
     improvements: improvements ? improvements.slice(0, 3) : null,

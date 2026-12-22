@@ -1,3 +1,4 @@
+import { periodFor } from "@/lib/cycle-period";
 import { Prisma } from "@/generated/prisma/client";
 import type { SubscriptionStatus } from "@/generated/prisma/enums";
 import { systemContextForAdmin, systemContextForStaffArea, type TenantContext } from "@/server/authorization/context";
@@ -149,10 +150,6 @@ export async function changeSubscription(db: Db, ctx: TenantContext, id: string,
 
 // ---------- Ciclo ----------
 
-function monthBounds(year: number, month: number) {
-  return { start: new Date(Date.UTC(year, month - 1, 1)), end: new Date(Date.UTC(year, month, 0)) };
-}
-
 export async function openCycle(db: Db, ctx: TenantContext, input: { subscriptionId: string; year: number; month: number; quota?: number; reason?: string }) {
   assertCan(ctx, "cycle:manage");
   try {
@@ -160,14 +157,14 @@ export async function openCycle(db: Db, ctx: TenantContext, input: { subscriptio
       const sub = await getSubscription(s, input.subscriptionId);
       if (!sub) throw new NotFoundError();
       if (sub.status !== "ATIVA") throw new DomainRuleError("SUBSCRIPTION_NOT_ACTIVE", "So assinatura ATIVA abre ciclo.");
-      const { start, end } = monthBounds(input.year, input.month);
-      if (sub.startsOn > end || (sub.endsOn && sub.endsOn < start)) {
+      const { startsOn, endsOn } = periodFor(input.year, input.month, sub.startsOn.getUTCDate());
+      if (sub.startsOn > endsOn || (sub.endsOn && sub.endsOn < startsOn)) {
         throw new DomainRuleError("CYCLE_OUTSIDE_SUBSCRIPTION", "O mes do ciclo esta fora da vigencia da assinatura.");
       }
       const quota = input.quota ?? sub.quota;
       const adjusted = quota !== sub.quota;
       const reason = adjusted ? requireReason(input.reason, "Ajustar a cota do ciclo") : undefined;
-      const cycle = await insertCycle(s, { subscriptionId: sub.id, year: input.year, month: input.month, quota, ...(adjusted ? { previousQuota: sub.quota, quotaChangeReason: reason } : {}) });
+      const cycle = await insertCycle(s, { subscriptionId: sub.id, year: input.year, month: input.month, startsOn, endsOn, quota, ...(adjusted ? { previousQuota: sub.quota, quotaChangeReason: reason } : {}) });
       await recordAudit(s, { action: "cycle.created", entityType: "cycle", entityId: cycle.id, diff: { year: input.year, month: input.month, quota, previousQuota: adjusted ? sub.quota : undefined } });
       return cycle;
     });
@@ -187,6 +184,22 @@ export async function adjustCycleQuota(db: Db, ctx: TenantContext, cycleId: stri
     if (cycle.status !== "ABERTO") throw new DomainRuleError("CYCLE_CLOSED", "Ciclo encerrado nao aceita ajuste de cota.");
     await updateCycle(s, cycleId, { quota, previousQuota: cycle.quota, quotaChangeReason: why });
     await recordAudit(s, { action: "cycle.quota_adjusted", entityType: "cycle", entityId: cycleId, diff: { from: cycle.quota, to: quota } });
+  });
+}
+
+/** Ajuste manual do periodo (mensalidade que nao bate com o padrao). Pecas ja planejadas nao mudam de data nem de ciclo. */
+export async function adjustCyclePeriod(db: Db, ctx: TenantContext, cycleId: string, input: { startsOn: string; endsOn: string }) {
+  assertCan(ctx, "cycle:manage");
+  const startsOn = new Date(`${input.startsOn}T00:00:00Z`);
+  const endsOn = new Date(`${input.endsOn}T00:00:00Z`);
+  const days = (endsOn.getTime() - startsOn.getTime()) / 86_400_000;
+  if (!(days >= 0 && days <= 61)) throw new DomainRuleError("INVALID_PERIOD", "O fim do ciclo precisa ser depois do início, com no máximo 62 dias.");
+  return withTenant(db, ctx, async (s) => {
+    const cycle = await getCycle(s, cycleId);
+    if (!cycle) throw new NotFoundError();
+    if (cycle.status !== "ABERTO") throw new DomainRuleError("CYCLE_CLOSED", "Ciclo encerrado nao muda de periodo.");
+    await updateCycle(s, cycleId, { startsOn, endsOn });
+    await recordAudit(s, { action: "cycle.period_adjusted", entityType: "cycle", entityId: cycleId, diff: { from: [cycle.startsOn.toISOString().slice(0, 10), cycle.endsOn.toISOString().slice(0, 10)], to: [input.startsOn, input.endsOn] } });
   });
 }
 

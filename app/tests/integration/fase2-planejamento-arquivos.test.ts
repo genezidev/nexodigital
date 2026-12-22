@@ -114,7 +114,7 @@ describe("fase 2, plano, assinatura e ciclo", () => {
     const arte = await createContent(appDb, staff, { cycleId, title: "Arte fictícia", format: "ARTE", plannedOn: new Date("2026-11-13T00:00:00Z") });
     expect(arte.countsTowardQuota).toBe(true);
     await expect(createContent(appDb, owner, { cycleId, title: "x", format: "ARTE", plannedOn: new Date("2026-11-13T00:00:00Z") })).rejects.toBeInstanceOf(ForbiddenError);
-    await expect(createContent(appDb, staff, { cycleId, title: "fora do mes", format: "ARTE", plannedOn: new Date("2026-12-01T00:00:00Z") })).rejects.toMatchObject({ code: "OUTSIDE_CYCLE_MONTH" });
+    await expect(createContent(appDb, staff, { cycleId, title: "fora do periodo", format: "ARTE", plannedOn: new Date("2026-12-10T00:00:00Z") })).rejects.toMatchObject({ code: "OUTSIDE_CYCLE_MONTH" });
     await expect(classifyContent(appDb, staff, arte.id, { isBonus: true })).rejects.toBeInstanceOf(ForbiddenError);
     await classifyContent(appDb, admin, arte.id, { isBonus: true });
     const log = (await auditOf("content.classification_changed", arte.id))[0];
@@ -141,7 +141,7 @@ describe("fase 2, plano, assinatura e ciclo", () => {
     await transitionContent(appDb, admin, c.id, "PUBLICADO", { publishedAt: new Date(), publicationUrl: "https://www.instagram.com/p/ficticio/" });
     expect(await auditOf("content.published", c.id)).toHaveLength(1);
     await transitionContent(appDb, admin, c.id, "ANALISADO");
-    await expect(rescheduleContent(appDb, admin, c.id, "2026-11-01", new Date("2026-11-24T00:00:00Z"))).rejects.toMatchObject({ code: "PUBLISHED_IN_PAST" });
+    await expect(rescheduleContent(appDb, admin, c.id, "2026-11-10", new Date("2026-11-24T00:00:00Z"))).rejects.toMatchObject({ code: "PUBLISHED_IN_PAST" });
 
     const d = await createContent(appDb, admin, { cycleId, title: "Cancelar", format: "ARTE", plannedOn: new Date("2026-11-17T00:00:00Z") });
     await transitionContent(appDb, admin, d.id, "CANCELADO", { cancelReason: "cliente desistiu da peca" });
@@ -149,7 +149,7 @@ describe("fase 2, plano, assinatura e ciclo", () => {
     await expect(transitionContent(appDb, admin, d.id, "EM_PRODUCAO")).rejects.toMatchObject({ code: "TERMINAL" });
     await expect(rescheduleContent(appDb, admin, d.id, "2026-11-20")).rejects.toMatchObject({ code: "CANCELLED" });
     const e = await createContent(appDb, admin, { cycleId, title: "Reagendar", format: "ARTE", plannedOn: new Date("2026-11-18T00:00:00Z") });
-    await expect(rescheduleContent(appDb, admin, e.id, "2026-12-02")).rejects.toMatchObject({ code: "OUTSIDE_CYCLE_MONTH" });
+    await expect(rescheduleContent(appDb, admin, e.id, "2026-12-10")).rejects.toMatchObject({ code: "OUTSIDE_CYCLE_MONTH" });
     await rescheduleContent(appDb, admin, e.id, "2026-11-25");
     expect((await ownerDb.content.findUniqueOrThrow({ where: { id: e.id } })).plannedOn.toISOString().slice(0, 10)).toBe("2026-11-25");
   });

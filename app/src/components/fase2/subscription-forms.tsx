@@ -323,3 +323,56 @@ export function CycleActions({ clientId, cycleId, status, label }: { clientId: s
     />
   );
 }
+
+export function AdjustPeriodDialog({ clientId, cycleId, startsOn, endsOn, label }: { clientId: string; cycleId: string; startsOn: string; endsOn: string; label: string }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [from, setFrom] = useState(startsOn);
+  const [to, setTo] = useState(endsOn);
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        setFormError(null);
+        setFrom(startsOn);
+        setTo(endsOn);
+      }}
+      trigger={
+        <Button variant="ghost" size="sm">
+          Período<span className="sr-only"> de {label}</span>
+        </Button>
+      }
+      title="Período do ciclo"
+      description="Ajuste para bater com a mensalidade. As peças já planejadas continuam neste ciclo, com as mesmas datas."
+      submitLabel="Salvar período"
+      submitting={busy}
+      formError={formError}
+      onSubmit={(e) => {
+        e.preventDefault();
+        setBusy(true);
+        setFormError(null);
+        api
+          .setCyclePeriod(clientId, cycleId, { startsOn: from, endsOn: to })
+          .then(() => {
+            toast.success("Período do ciclo atualizado.");
+            setOpen(false);
+            router.refresh();
+          })
+          .catch((err) => setFormError(err instanceof Error ? err.message : "Não foi possível salvar o período."))
+          .finally(() => setBusy(false));
+      }}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id={`per-from-${cycleId}`} label="Começa em">
+          <Input id={`per-from-${cycleId}`} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        </Field>
+        <Field id={`per-to-${cycleId}`} label="Termina em">
+          <Input id={`per-to-${cycleId}`} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        </Field>
+      </div>
+    </FormDialog>
+  );
+}

@@ -29,7 +29,7 @@ export async function getCycle(s: Scoped, id: string) {
 
 export async function insertCycle(
   s: Scoped,
-  data: { subscriptionId: string; year: number; month: number; quota: number; previousQuota?: number; quotaChangeReason?: string },
+  data: { subscriptionId: string; year: number; month: number; startsOn: Date; endsOn: Date; quota: number; previousQuota?: number; quotaChangeReason?: string },
 ) {
   assertCan(s.ctx, "cycle:manage");
   return s.tx.editorialCycle.create({ data: { ...data, clientId: s.ctx.clientId } });

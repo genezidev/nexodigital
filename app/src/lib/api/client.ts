@@ -96,7 +96,7 @@ const KNOWN: Record<string, string> = {
   MATERIAL_LOCKED: "Conteúdo publicado não tem o material editado. Registre a correção como comentário.",
   NO_DRAFT: "Não há rascunho para enviar. Salve o material antes.",
   NOT_MATERIAL: "Nada de material para salvar.",
-  OUTSIDE_CYCLE_MONTH: "A data precisa ficar dentro do mês do ciclo.",
+  OUTSIDE_CYCLE_MONTH: "A data precisa ficar dentro do período do ciclo (veja as datas na lista de ciclos).",
   PUBLISHED_IN_PAST: "Peça já publicada não é reagendada para o passado.",
   CYCLE_CLOSED: "Este ciclo está encerrado e não aceita a alteração.",
   CYCLE_EXISTS: "Já existe um ciclo para esta assinatura neste mês.",
@@ -289,6 +289,7 @@ const apiFase2 = {
   patchSubscription: (clientId: string, id: string, input: { status?: "ATIVA" | "PAUSADA" | "ENCERRADA"; endsOn?: string | null; billingDay?: number }) =>
     call("PATCH", `/api/admin/clients/${enc(clientId)}/subscriptions/${enc(id)}`, okBody, input),
   openCycle: (clientId: string, input: CycleInput) => call("POST", `/api/admin/clients/${enc(clientId)}/cycles`, idBody, input),
+  setCyclePeriod: (clientId: string, cycleId: string, input: { startsOn: string; endsOn: string }) => call("PUT", `/api/admin/clients/${enc(clientId)}/cycles/${enc(cycleId)}/period`, okBody, input),
   setCycleQuota: (clientId: string, cycleId: string, input: { quota: number; reason: string }) =>
     call("PUT", `/api/admin/clients/${enc(clientId)}/cycles/${enc(cycleId)}/quota`, okBody, input),
   closeCycle: (clientId: string, cycleId: string) => call("POST", `/api/admin/clients/${enc(clientId)}/cycles/${enc(cycleId)}/close`, okBody, {}),

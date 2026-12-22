@@ -1,6 +1,6 @@
 import "server-only";
 import type { NextRequest } from "next/server";
-import { cycleBody, cycleListQuery, portalPlanQuery, planBody, planVersionBody, quotaBody, reasonBody, subscriptionBody, subscriptionListQuery, subscriptionPatchBody, toDay } from "@/lib/schemas-fase2";
+import { cycleBody, cycleListQuery, portalPlanQuery, planBody, planVersionBody, periodBody, quotaBody, reasonBody, subscriptionBody, subscriptionListQuery, subscriptionPatchBody, toDay } from "@/lib/schemas-fase2";
 import { getDb } from "@/server/db/client";
 import { requireAdmin, requireStaffArea } from "@/server/http/actor";
 import type { Authorized } from "@/server/http/api";
@@ -9,6 +9,7 @@ import { cycleAgencyOut, cyclePortalOut, page, planOut, progressAgencyOut, progr
 import { parseBody } from "@/server/http/handler";
 import { json } from "@/server/http/respond";
 import {
+  adjustCyclePeriod,
   adjustCycleQuota,
   changeSubscription,
   closeCycle,
@@ -100,6 +101,12 @@ export async function postCloseCycle(a: Authorized, cycleId: string, requestId: 
 export async function postReopenCycle(a: Authorized, req: NextRequest, cycleId: string, requestId: string) {
   const b = await parseBody(req, reasonBody);
   await reopenCycle(getDb(), a.ctx, uuid(cycleId), b.reason);
+  return json({ ok: true }, 200, requestId);
+}
+
+export async function putCyclePeriod(a: Authorized, req: NextRequest, cycleId: string, requestId: string) {
+  const b = await parseBody(req, periodBody);
+  await adjustCyclePeriod(getDb(), a.ctx, uuid(cycleId), b);
   return json({ ok: true }, 200, requestId);
 }
 

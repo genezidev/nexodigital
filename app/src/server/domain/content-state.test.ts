@@ -189,7 +189,7 @@ describe("edicao: o que invalida a aprovacao", () => {
 });
 
 describe("reagendar no calendario", () => {
-  const base = { cycleYear: 2026, cycleMonth: 11, today: "2026-11-24" };
+  const base = { cycleStartsOn: "2026-11-01", cycleEndsOn: "2026-11-30", today: "2026-11-24" };
   it("dentro do mes do ciclo, ok; fora do mes, recusado", () => {
     expect(checkReschedule({ ...base, status: "PLANEJADO", newDate: "2026-11-30" }).ok).toBe(true);
     expect(checkReschedule({ ...base, status: "PLANEJADO", newDate: "2026-12-01" })).toMatchObject({ ok: false, code: "OUTSIDE_CYCLE_MONTH" });
@@ -208,6 +208,6 @@ describe("reagendar no calendario", () => {
     for (const newDate of ["2026-02-30", "2026-13-01", "26-11-10", "", "2026-11-1", "hoje"]) {
       expect(checkReschedule({ ...base, status: "PLANEJADO", newDate })).toMatchObject({ ok: false, code: "INVALID_DATE" });
     }
-    expect(checkReschedule({ cycleYear: 2028, cycleMonth: 2, today: "2028-02-01", status: "PLANEJADO", newDate: "2028-02-29" }).ok).toBe(true); // bissexto
+    expect(checkReschedule({ cycleStartsOn: "2028-02-01", cycleEndsOn: "2028-02-29", today: "2028-02-01", status: "PLANEJADO", newDate: "2028-02-29" }).ok).toBe(true); // bissexto
   });
 });

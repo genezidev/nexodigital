@@ -1,3 +1,4 @@
+import { periodContains, periodText } from "@/lib/cycle-period";
 import { Prisma } from "@/generated/prisma/client";
 import type { Channel, ContentFormat, ContentStatus, Visibility } from "@/generated/prisma/enums";
 import type { TenantContext } from "@/server/authorization/context";
@@ -112,8 +113,8 @@ export async function createContent(db: Db, ctx: TenantContext, input: NewConten
     const cycle = await getCycle(s, input.cycleId);
     if (!cycle) throw new NotFoundError();
     if (cycle.status !== "ABERTO") throw new DomainRuleError("CYCLE_CLOSED", "Ciclo encerrado nao recebe conteudo novo.");
-    if (input.plannedOn.getUTCFullYear() !== cycle.year || input.plannedOn.getUTCMonth() + 1 !== cycle.month) {
-      throw new DomainRuleError("OUTSIDE_CYCLE_MONTH", "A data prevista precisa ficar dentro do mes do ciclo.");
+    if (!periodContains(cycle, input.plannedOn)) {
+      throw new DomainRuleError("OUTSIDE_CYCLE_MONTH", `A data prevista precisa ficar dentro do periodo do ciclo (${periodText(cycle)}).`);
     }
     const counts = input.format === "STORY" ? false : (input.countsTowardQuota ?? true);
     if (counts !== (input.format !== "STORY")) assertCan(ctx, "content:classify");
@@ -209,7 +210,7 @@ export async function rescheduleContent(db: Db, ctx: TenantContext, contentId: s
     const content = await requireContent(s, contentId);
     const cycle = await getCycle(s, content.cycleId);
     if (!cycle) throw new NotFoundError();
-    const r = checkReschedule({ status: content.status, cycleYear: cycle.year, cycleMonth: cycle.month, newDate, today: iso(today) });
+    const r = checkReschedule({ status: content.status, cycleStartsOn: iso(cycle.startsOn), cycleEndsOn: iso(cycle.endsOn), newDate, today: iso(today) });
     if (!r.ok) throw new DomainRuleError(r.code, r.message);
     await updateContent(s, contentId, { plannedOn: new Date(`${newDate}T00:00:00.000Z`) });
     await recordAudit(s, { action: "content.rescheduled", entityType: "content", entityId: contentId, diff: { from: iso(content.plannedOn), to: newDate } });

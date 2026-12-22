@@ -1,3 +1,4 @@
+import { cycleLabel, pickCurrentCycle } from "@/lib/cycle-period";
 import { Repeat } from "lucide-react";
 import type { Metadata } from "next";
 import { PurgeDialog } from "@/components/app/purge-dialog";
@@ -7,13 +8,13 @@ import { PageHeader } from "@/components/app/page-header";
 import { ProgressCard } from "@/components/app/progress-card";
 import { EmptyState } from "@/components/app/states";
 import { CycleStatusBadge, SubscriptionStatusBadge } from "@/components/app/status-badges";
-import { AdjustQuotaDialog, CycleActions, NewSubscriptionDialog, OpenCycleDialog, SubscriptionStatusActions } from "@/components/fase2/subscription-forms";
+import { AdjustPeriodDialog, AdjustQuotaDialog, CycleActions, NewSubscriptionDialog, OpenCycleDialog, SubscriptionStatusActions } from "@/components/fase2/subscription-forms";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCents } from "@/lib/formatting/money";
 import { adminHref } from "@/lib/admin-links";
-import { competenceLabel, formatDay, formatPercent, todayIsoIn } from "@/lib/labels";
+import { formatDay, formatPercent, todayIsoIn } from "@/lib/labels";
 import { can } from "@/server/authorization/permissions";
 import { getDb } from "@/server/db/client";
 import { loadAdminScope, loadPlanning, type SearchParams } from "@/server/page-data";
@@ -53,10 +54,9 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
   for (const p of plans) latest.set(p.code, Math.max(latest.get(p.code) ?? 0, p.version));
   const planOptions = plans.filter((p) => latest.get(p.code) === p.version).map((p) => ({ id: p.id, name: p.name, version: p.version, monthlyAmountCents: p.monthlyAmountCents, monthlyQuota: p.monthlyQuota }));
   const active = planning.subscriptions.find((s) => s.status === "ATIVA");
-  const cycleLabel = (c: { year: number; month: number }) => competenceLabel(c.year, c.month);
   const today = todayIsoIn(sel.timezone, new Date());
   const first = planning.cycles.length === 0;
-  const currentCycle = planning.cycles.find((c) => c.status === "ABERTO");
+  const currentCycle = pickCurrentCycle(planning.cycles.filter((c) => c.status === "ABERTO"), today);
 
   return (
     <>
@@ -191,6 +191,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
                                   Ver peças
                                 </Link>
                               </Button>
+                              {canManage && c.status === "ABERTO" ? <AdjustPeriodDialog clientId={sel.id} cycleId={c.id} startsOn={c.startsOn} endsOn={c.endsOn} label={cycleLabel(c)} /> : null}
                               {canManage && c.status === "ABERTO" ? <AdjustQuotaDialog clientId={sel.id} cycleId={c.id} current={c.quota} label={cycleLabel(c)} /> : null}
                               {canManage ? <CycleActions clientId={sel.id} cycleId={c.id} status={c.status} label={cycleLabel(c)} /> : null}
                             </div>

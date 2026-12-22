@@ -81,7 +81,7 @@ export async function createFollowUps(db: Db, now: Date = new Date()): Promise<n
     const cycles = await tx.$executeRaw`
       WITH ending AS (
         SELECT y.id, y.client_id, c.name AS client_name, y.month, y.year, y.quota,
-               ((make_date(y.year, y.month, 1) + interval '1 month - 1 day')::date - (${now}::timestamptz AT TIME ZONE c.timezone)::date) AS days_left,
+               (y.ends_on - (${now}::timestamptz AT TIME ZONE c.timezone)::date) AS days_left,
                (SELECT count(*) FROM contents x WHERE x.cycle_id = y.id AND x.counts_toward_quota AND NOT x.is_bonus AND x.status IN ('PUBLICADO', 'ANALISADO'))::int AS published
           FROM editorial_cycles y JOIN clients c ON c.id = y.client_id
          WHERE c.status = 'ACTIVE' AND y.status = 'ABERTO' AND y.quota > 0

@@ -1,3 +1,8 @@
+import { cookies } from "next/headers";
+import { CyclePicker } from "@/components/app/cycle-picker";
+import { RememberCycle } from "@/components/app/remember-cycle";
+import { ALL_CYCLES, chooseCycle, cycleCookie } from "@/lib/cycle-choice";
+import { cycleLabel } from "@/lib/cycle-period";
 import { FileText, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -14,13 +19,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { adminHref } from "@/lib/admin-links";
-import { CONTENT_STATUS_LABEL, FORMAT_LABEL, competenceLabel, formatDay, isOverdue, todayIsoIn } from "@/lib/labels";
+import { CONTENT_STATUS_LABEL, FORMAT_LABEL, formatDay, isOverdue, todayIsoIn } from "@/lib/labels";
 import { contentListQuery } from "@/lib/schemas-fase2";
 import { can } from "@/server/authorization/permissions";
 import { getDb } from "@/server/db/client";
-import { contentAgencyOut } from "@/server/http/dto-fase2";
+import { contentAgencyOut, cycleAgencyOut } from "@/server/http/dto-fase2";
 import { loadAdminScope, loadAssignees, loadOpenCycles, one, type SearchParams } from "@/server/page-data";
-import { pageContentsFor } from "@/server/services/queries";
+import { pageContentsFor, pageCyclesFor } from "@/server/services/queries";
 
 export const metadata: Metadata = { title: "Conteúdos" };
 
@@ -31,10 +36,14 @@ export default async function AdminContentsPage({ searchParams }: { searchParams
     if (!scope.selected) return { scope, data: null };
     const ctx = scope.selected.ctx;
     // Filtros invalidos na URL caem no padrao (nunca 500).
-    const parsed = contentListQuery.safeParse({ status: one(params, "status"), format: one(params, "format"), cycleId: one(params, "cycle"), q: one(params, "q"), page: one(params, "page"), pageSize: 20 });
+    const openCycles = await loadOpenCycles(ctx);
+    const allCycles = (await pageCyclesFor(getDb(), ctx, { page: 1, pageSize: 60, dir: "desc" })).items.map((c) => cycleAgencyOut.parse(c));
+    const today = todayIsoIn(scope.selected.timezone, new Date());
+    const cookie = cycleCookie("conteudos", scope.selected.id);
+    const chosen = chooseCycle(allCycles, today, one(params, "cycle"), (await cookies()).get(cookie)?.value);
+    const parsed = contentListQuery.safeParse({ status: one(params, "status"), format: one(params, "format"), cycleId: chosen === ALL_CYCLES ? undefined : chosen, q: one(params, "q"), page: one(params, "page"), pageSize: 20 });
     const q = parsed.success ? parsed.data : contentListQuery.parse({});
     const result = await pageContentsFor(getDb(), ctx, { page: q.page, pageSize: q.pageSize, dir: q.dir, sort: q.sort, status: q.status, format: q.format, cycleId: q.cycleId, q: q.q });
-    const cycles = await loadOpenCycles(ctx);
     const assignees = await loadAssignees(ctx);
     return {
       scope,
@@ -42,10 +51,13 @@ export default async function AdminContentsPage({ searchParams }: { searchParams
         q,
         items: result.items.map((i) => contentAgencyOut.parse(i)),
         total: result.total,
-        cycles,
+        cycles: openCycles,
+        allCycles,
+        chosen,
+        cookie,
         assignees,
         canWrite: can(ctx, "content:write"),
-        today: todayIsoIn(scope.selected.timezone, new Date()),
+        today,
       },
     };
   });
@@ -62,10 +74,11 @@ export default async function AdminContentsPage({ searchParams }: { searchParams
       </>
     );
   }
-  const { q, items, total, cycles, assignees, canWrite, today } = data;
-  const cycleOptions = cycles.map((c) => ({ id: c.id, label: competenceLabel(c.year, c.month) }));
-  const filtered = !!(q.q || q.status || q.format || q.cycleId);
-  const extra = { client: sel.id, status: q.status, format: q.format, cycle: q.cycleId };
+  const { q, items, total, cycles, allCycles, chosen, cookie, assignees, canWrite, today } = data;
+  // O ciclo que esta na tela vem primeiro nos formularios de nova peca e de registro.
+  const cycleOptions = [...cycles].sort((a, b) => Number(b.id === chosen) - Number(a.id === chosen)).map((c) => ({ id: c.id, label: cycleLabel(c) }));
+  const filtered = !!(q.q || q.status || q.format);
+  const extra = { client: sel.id, status: q.status, format: q.format, cycle: chosen };
 
   return (
     <>
@@ -83,7 +96,10 @@ export default async function AdminContentsPage({ searchParams }: { searchParams
         }
       />
       <ClientScopeBar action="/admin/contents" clients={scope.clients} selectedId={sel.id} />
+      <RememberCycle cookie={cookie} value={chosen} />
+      <CyclePicker basePath="/admin/contents" clientId={sel.id} value={chosen} options={[...allCycles.map((c) => ({ value: c.id, label: cycleLabel(c) })), { value: ALL_CYCLES, label: "Todos os ciclos" }]} />
       <FilterForm action="/admin/contents" clientId={sel.id}>
+        <input type="hidden" name="cycle" value={chosen} />
         <div className="flex min-w-[12rem] flex-1 flex-col gap-2 sm:max-w-xs">
           <Label htmlFor="q">Buscar pelo título</Label>
           <Input id="q" name="q" type="search" defaultValue={q.q ?? ""} maxLength={100} />

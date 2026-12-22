@@ -1,3 +1,4 @@
+import { cycleLabel } from "@/lib/cycle-period";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "@/components/app/external-link";
@@ -15,8 +16,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/formatting/date";
-import { CHANNEL_LABEL, DECISION_LABEL, FORMAT_LABEL, competenceLabel, formatDay, isOverdue, todayIsoIn } from "@/lib/labels";
-import { daysInMonth } from "@/lib/calendar-grid";
+import { CHANNEL_LABEL, DECISION_LABEL, FORMAT_LABEL, formatDay, isOverdue, todayIsoIn } from "@/lib/labels";
 import { can } from "@/server/authorization/permissions";
 import { getDb } from "@/server/db/client";
 import { getServerEnv } from "@/server/config/env";
@@ -52,10 +52,10 @@ export default async function AdminContentDetail({ params, searchParams }: { par
       assets: v.assets.map((x) => linkedAssetAgencyOut.parse(x)),
       mediaLinks: v.mediaLinks.map((x) => mediaLinkAgencyOut.parse(x)),
       uploadsEnabled: getServerEnv().UPLOADS_ENABLED,
-      cycle: { year: cv.cycle.year, month: cv.cycle.month, status: cv.cycle.status },
+      cycle: { year: cv.cycle.year, month: cv.cycle.month, status: cv.cycle.status, startsOn: cv.cycle.startsOn.toISOString().slice(0, 10), endsOn: cv.cycle.endsOn.toISOString().slice(0, 10) },
       progress: cv.progress,
       assignees,
-      openCycles: openCycles.map((c) => ({ id: c.id, label: competenceLabel(c.year, c.month) })).filter((c) => c.id !== content.cycleId),
+      openCycles: openCycles.map((c) => ({ id: c.id, label: cycleLabel(c) })).filter((c) => c.id !== content.cycleId),
       limits: loadUploadLimits(),
       today: todayIsoIn(scope.selected.timezone, new Date()),
       flags: { write: can(ctx, "content:write"), classify: can(ctx, "content:classify"), comment: can(ctx, "comment:create") },
@@ -91,8 +91,6 @@ export default async function AdminContentDetail({ params, searchParams }: { par
     asset: { id: a.asset.id, originalName: a.asset.originalName, category: a.asset.category, bytes: a.asset.bytes, status: a.asset.status },
     editable: a.link.versionId === draft?.id,
   }));
-  const monthStart = `${cycle.year}-${String(cycle.month).padStart(2, "0")}-01`;
-  const monthEnd = `${cycle.year}-${String(cycle.month).padStart(2, "0")}-${String(daysInMonth(cycle.year, cycle.month)).padStart(2, "0")}`;
   const overdue = isOverdue(content.plannedOn, content.status, d.today);
   const assigneeName = d.assignees.find((a) => a.id === content.assigneeId)?.name;
   const materialLocked = LOCKED.has(content.status) || !d.flags.write;
@@ -118,7 +116,7 @@ export default async function AdminContentDetail({ params, searchParams }: { par
           d.flags.write && !LOCKED.has(content.status) ? (
             <>
               <ShareToggle clientId={sel.id} contentId={content.id} visibility={content.visibility} />
-              <RescheduleDialog clientId={sel.id} contentId={content.id} current={content.plannedOn} min={monthStart} max={monthEnd} />
+              <RescheduleDialog clientId={sel.id} contentId={content.id} current={content.plannedOn} min={cycle.startsOn} max={cycle.endsOn} />
             </>
           ) : d.flags.write && content.registeredPublished && content.status !== "CANCELADO" ? (
             <RemoveRegisteredPostButton clientId={sel.id} contentId={content.id} />
@@ -136,7 +134,7 @@ export default async function AdminContentDetail({ params, searchParams }: { par
               <Info label="Formato" value={FORMAT_LABEL[content.format] ?? content.format} />
               <Info label="Canal" value={CHANNEL_LABEL[content.channel] ?? content.channel} />
               <Info label="Data prevista" value={formatDay(content.plannedOn)} />
-              <Info label="Ciclo" value={`${competenceLabel(cycle.year, cycle.month)} (${cycle.status === "ABERTO" ? "aberto" : "encerrado"})`} />
+              <Info label="Ciclo" value={`${cycleLabel(cycle)} (${cycle.status === "ABERTO" ? "aberto" : "encerrado"})`} />
               <Info label="Responsável" value={assigneeName ?? (content.assigneeId ? "Membro da equipe" : "N/D")} />
               {content.pillar ? <Info label="Pilar" value={content.pillar} /> : null}
               {content.objective ? <Info label="Objetivo (interno)" value={content.objective} /> : null}
@@ -160,7 +158,7 @@ export default async function AdminContentDetail({ params, searchParams }: { par
           </CardContent>
         </Card>
 
-        <ProgressCard title={`Progresso de ${competenceLabel(cycle.year, cycle.month)}`} progress={d.progress} />
+        <ProgressCard title={`Progresso de ${cycleLabel(cycle)}`} progress={d.progress} />
 
         {d.flags.classify ? (
           <Card>

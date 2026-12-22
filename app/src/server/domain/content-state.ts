@@ -166,15 +166,15 @@ export function parseIsoDate(value: string): { year: number; month: number; day:
 }
 
 /** Datas como "AAAA-MM-DD" (data local do cliente). `today` vem de fora para a funcao continuar pura. */
-export function checkReschedule(input: { status: ContentStatus; cycleYear: number; cycleMonth: number; newDate: string; today: string }): RescheduleResult {
+export function checkReschedule(input: { status: ContentStatus; cycleStartsOn: string; cycleEndsOn: string; newDate: string; today: string }): RescheduleResult {
   const date = parseIsoDate(input.newDate);
   if (!date || !parseIsoDate(input.today)) return { ok: false, code: "INVALID_DATE", message: "Data invalida." };
   if (input.status === "CANCELADO") return { ok: false, code: "CANCELLED", message: "Peca cancelada nao e reagendada." };
-  if (date.year !== input.cycleYear || date.month !== input.cycleMonth) {
+  if (input.newDate < input.cycleStartsOn || input.newDate > input.cycleEndsOn) {
     return {
       ok: false,
       code: "OUTSIDE_CYCLE_MONTH",
-      message: "A data precisa ficar dentro do mes do ciclo; para sair dele, mova a peca de ciclo (ADMIN, com justificativa).",
+      message: "A data precisa ficar dentro do periodo do ciclo; para sair dele, mova a peca de ciclo (ADMIN, com justificativa).",
     };
   }
   if ((input.status === "PUBLICADO" || input.status === "ANALISADO") && input.newDate < input.today) {

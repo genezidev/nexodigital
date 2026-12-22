@@ -2,7 +2,7 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 78% feito · 22% falta** (76 de 98 itens)
+**Andamento do projeto: 78% feito · 22% falta** (82 de 105 itens)
 
 `███████████████████████░░░░░░░` 78%
 
@@ -17,8 +17,8 @@
 | Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 10/11 | `█████████░` 91% |
 | Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 24/26 | `█████████░` 92% |
 | Fase 4.6: melhorias do teste completo (pedidos de 2026-12-05, spec 0011) | 12/16 | `████████░░` 75% |
-| Fase 5: segurança final, testes críticos, backups e acesso piloto | 2/8 | `██░░░░░░░░` 25% |
-| Fase 6: integrações futuras (só depois de validadas) | 0/5 | `░░░░░░░░░░` 0% |
+| Fase 4.7: melhorias pedidas em 2026-12-21 (spec 0012; antes dos lotes 4 e 5 da 4.6) | 3/12 | `██░░░░░░░░` 25% |
+| Fase 5: segurança final, testes críticos, backups e acesso piloto | 5/8 | `██████░░░░` 62% |
 
 <!-- BARRA:FIM -->
 
@@ -58,7 +58,7 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 - [x] HTTPS no ar em `nexo.genezi.com.br` e primeiro acesso do dono (2026-11-25)
 - [x] Backup diário do banco com restauração testada (2026-11-26)
 - [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.7.1, 0.8.0, 0.9.0, 0.10.0, 0.11.0, 0.12.0, 0.13.0, 0.14.0, 0.15.0, 0.16.0 e 0.17.0
-- [ ] Cópia do backup fora da VPS (decisão do dono: Cloudflare R2)
+- [ ] Cópia do backup fora da VPS (decisão do dono: Cloudflare R2; fica para o final)
 - [ ] Cloudflare na frente (proxy) com HTTPS ponta a ponta
 - [ ] CSP com nonce (hoje a política é mais frouxa, anotada como B-3)
 - [ ] Monitoramento de espaço, erros e disponibilidade (disco, memória e carga já avisados pelos scripts do dono; monitor do Nexo proposto em 2026-12-04, spec 0010, aguardando aprovação)
@@ -156,6 +156,28 @@ Lote 5, assinatura:
 - [ ] Assinatura de contrato pelo cliente com validade no Brasil
 - [ ] Cadastro da assinatura da pessoa para usar nos documentos
 
+## Fase 4.7: melhorias pedidas em 2026-12-21 (spec 0012; antes dos lotes 4 e 5 da 4.6)
+
+Entrega A, ciclo pela mensalidade (urgente: hoje não dá para planejar janeiro no ciclo de dezembro):
+- [x] Ciclo acompanha o período da mensalidade (ex.: 10/12 a 09/01), com ajuste do período dos ciclos que já existem (construído e testado em 2026-12-22; ainda não publicado, vai na 0.18.0)
+- [x] Conteúdos vistos por ciclo, lembrando o ciclo escolhido (construído e testado em 2026-12-22; ainda não publicado, vai na 0.18.0)
+- [x] Melhorias organizadas por ciclo (construído e testado em 2026-12-22; ainda não publicado, vai na 0.18.0)
+
+Entrega B, excluir e aprovar por prazo:
+- [ ] Excluir conteúdo (também o registro de post já publicado)
+- [ ] Excluir roteiro
+- [ ] Administrador aprova quando o cliente passa do prazo de 3 dias, inclusive os que já estão parados, com o registro de que foi por prazo
+
+Entrega C, Meus posts:
+- [ ] Selo de bônus no que entra por "Registrar post já publicado", inclusive nos já registrados
+- [ ] Filtros (no pacote ou bônus, ciclo, formato, busca)
+- [ ] Visão em lista (padrão) ou em cards, com prévia em janela (pop-up)
+- [ ] Meus posts no painel da agência, escolhendo o cliente
+
+Entrega D, banco de ideias:
+- [ ] Cadastro de referências por link, pela agência, pelo responsável e pelo colaborador do cliente, com formato e ciclo
+- [ ] Prévia em pop-up, filtros e marcar como usada (sem repetir link)
+
 ## Fase 5: segurança final, testes críticos, backups e acesso piloto
 
 - [ ] Revisão independente de segurança final (adiada para o fim, por decisão do dono)
@@ -163,17 +185,9 @@ Lote 5, assinatura:
 - [ ] Publicar o segundo fator (0.14.0) e ativar na conta do dono, testando com o celular (publicado em 2026-12-04; ativação e teste **adiados pelo dono para o final**)
 - [ ] LGPD: retenção, exportação e exclusão de dados
 - [x] Limpeza da VPS: removidas imagens e pacotes antigos (0.2.0 a 0.14.0) em 2026-12-21; disco em 24%
-- [ ] Cadastro do primeiro cliente real (logo, plano, contrato anexado manualmente pelo gestor)
-- [ ] Acesso piloto autorizado com o primeiro cliente
-- [ ] Revisão visual das telas por uma pessoa em celular e computador (hoje só há checagem automática de acessibilidade)
-
-## Fase 6: integrações futuras (só depois de validadas)
-
-- [ ] Conexão direta com o Instagram (depende de app Meta com App Review)
-- [ ] Postiz como serviço separado (licença AGPL, nunca embutido)
-- [ ] Central de links própria
-- [ ] Relatórios em PDF automáticos
-- [ ] Conciliação bancária opcional
+- [x] Cadastro do primeiro cliente real (logo, plano, contrato anexado manualmente pelo gestor) (confirmado pelo dono em 2026-12-21)
+- [x] Acesso piloto autorizado com o primeiro cliente (confirmado pelo dono em 2026-12-21)
+- [x] Revisão visual das telas por uma pessoa em celular e computador (confirmado pelo dono em 2026-12-21)
 
 ## Backlog (fora da conta do percentual)
 

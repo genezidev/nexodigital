@@ -1,3 +1,5 @@
+import { pickCurrentCycle } from "@/lib/cycle-period";
+import { todayIsoIn } from "@/lib/labels";
 import type { TenantContext } from "@/server/authorization/context";
 import { assertCan, can } from "@/server/authorization/permissions";
 import type { Db } from "@/server/db/client";
@@ -91,7 +93,7 @@ export function currentCompetence(timeZone: string, now: Date = new Date()): { y
 
 /**
  * Portal: plano contratado (so o retrato da assinatura) e progresso de UM ciclo, so numeros. Sem `cycleId`, vale o
- * ciclo da competencia atual no fuso do cliente (ou o mais recente anterior; sem nenhum, o primeiro futuro).
+ * ciclo da periodo que contem hoje no fuso do cliente (ou o mais recente ja iniciado; sem nenhum, o primeiro futuro).
  */
 export async function loadPortalPlan(db: Db, ctx: TenantContext, opts: { cycleId?: string; now?: Date } = {}) {
   assertCan(ctx, "subscription:read");
@@ -105,9 +107,8 @@ export async function loadPortalPlan(db: Db, ctx: TenantContext, opts: { cycleId
     if (!cycle) throw new NotFoundError();
   } else {
     const client = await withTenant(db, ctx, (s) => getClientById(s, ctx.clientId));
-    const now = currentCompetence(client?.timezone ?? "UTC", opts.now);
     const cycles = (await pageCyclesFor(db, ctx, { page: 1, pageSize: 50, subscriptionId: sub.id, dir: "desc" })).items;
-    cycle = cycles.find((c) => c.year * 12 + c.month <= now.year * 12 + now.month) ?? cycles.at(-1) ?? null;
+    cycle = pickCurrentCycle(cycles, todayIsoIn(client?.timezone ?? "UTC", opts.now ?? new Date()));
   }
   const progress = cycle ? await getCycleProgress(db, ctx, cycle.id) : null;
   return { subscription, cycle, progress };
