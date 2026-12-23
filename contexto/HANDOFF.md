@@ -10,9 +10,9 @@
 - Design: design/DESIGN.md preenchido com os tokens da especificação
 - App: pasta `app/` (Next.js 16.4.6, React 19.3.0, Prisma 7.10.1 + @prisma/adapter-pg 7.10.1 + pg 8.23.1, Better Auth 1.7.27, Zod 4.6.7, Vitest 4.1.12, tsx 4.23.15, dotenv 18.0.10), versões fixas. Vitest 5.1.1 deu conflito com @types/node 20.
 
-## 0.21.0 preparada, falta publicar (2026-12-22; lote 4 da spec 0011, commit ec93a30)
+## 0.21.0 publicada em producao (2026-12-22; lote 4 da spec 0011, commit ec93a30)
 - Busca, paginas, lista/grade e filtro por periodo (`lib/period.ts`, `lib/list-view.ts`, `components/app/list-toolbar.tsx`). Sem migration.
-- Verificacao completa: unit 781, integracao 469, HTTP 274, e2e 130, tudo OK. Pacote em `.deploy-tmp/nexo-app-0.21.0.tar.gz`, testado com atualizacao e volta (`releases/0.21.0.md`). Proximo: dono publicar; depois lote 5 (depende de decisao e pesquisa).
+- Verificacao completa: unit 781, integracao 469, HTTP 274, e2e 130, tudo OK. Pacote em `.deploy-tmp/nexo-app-0.21.0.tar.gz`, testado com atualizacao e volta (`releases/0.21.0.md`). No ar; backup `nexo-20261222-234115.dump`; volta: `NEXO_VERSION=0.20.0`. Dono ainda confere nas telas. Proximo: lote 5 (depende de decisao e pesquisa).
 
 ## 0.20.0 publicada em producao (2026-12-22)
 - Banco de ideias (entrega D, commit 33bded1) e correcao do `mysql2`. Pacote em `.deploy-tmp/nexo-app-0.20.0.tar.gz`, testado com atualizacao e volta; detalhes em `releases/0.20.0.md`.

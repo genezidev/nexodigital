@@ -149,8 +149,8 @@ Lote 3, simplificar:
 - [x] Central de links: saiu do menu da agência e do portal (dados guardados) (construído e verificado em 2026-12-21; publicado na 0.17.0 em 2026-12-21)
 
 Lote 4, organização:
-- [x] Varredura das listas: busca, paginação e visão em lista ou grade (construído em 2026-12-22; ainda não publicado, vai na 0.21.0)
-- [x] Filtro por período nos indicadores (agência e cliente) e nas telas com data (construído em 2026-12-22; ainda não publicado, vai na 0.21.0)
+- [x] Varredura das listas: busca, paginação e visão em lista ou grade (publicado na 0.21.0, 2026-12-22)
+- [x] Filtro por período nos indicadores (agência e cliente) e nas telas com data (publicado na 0.21.0, 2026-12-22)
 
 Lote 5, assinatura:
 - [ ] Assinatura de contrato pelo cliente com validade no Brasil
