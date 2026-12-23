@@ -10,6 +10,9 @@
 - Design: design/DESIGN.md preenchido com os tokens da especificação
 - App: pasta `app/` (Next.js 16.4.6, React 19.3.0, Prisma 7.10.1 + @prisma/adapter-pg 7.10.1 + pg 8.23.1, Better Auth 1.7.27, Zod 4.6.7, Vitest 4.1.12, tsx 4.23.15, dotenv 18.0.10), versões fixas. Vitest 5.1.1 deu conflito com @types/node 20.
 
+## 0.22.0 preparada, falta publicar (2026-12-23)
+- Cabecalho Content-Security-Policy. Pacote em `.deploy-tmp/nexo-app-0.22.0.tar.gz`, testado com atualizacao e volta (`releases/0.22.0.md`). Proximo: dono publicar.
+
 ## Lote 5 decidido (2026-12-22)
 - Sem programacao: contrato assinado na Autentique (plano gratis, 10 documentos/mes), link colado no Nexo. Integracao por API so se o volume pedir. Spec 0011 encerrada.
 - Pendente: dono conferir telas (spec 0012 e lote 4), aviso no celular, MFA, atualizacao da VPS, revisao de seguranca final, backup no Cloudflare.
