@@ -2,16 +2,16 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 95% feito · 5% falta** (99 de 104 itens)
+**Andamento do projeto: 96% feito · 4% falta** (100 de 104 itens)
 
-`█████████████████████████████░` 95%
+`█████████████████████████████░` 96%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
 | Fase 0: inspeção, arquitetura, setup e documentação | 5/5 | `██████████` 100% |
 | Fase 1: login, empresas, layout, clientes e convites (2026-11-24) | 5/5 | `██████████` 100% |
 | Fase 2: planos, ciclos, conteúdos, aprovação, roteiros e arquivos (2026-11-24 e 25) | 7/7 | `██████████` 100% |
-| Publicação e infraestrutura | 6/7 | `█████████░` 86% |
+| Publicação e infraestrutura | 7/7 | `██████████` 100% |
 | Fase 2.5: ajustes depois do teste do dono (2026-11-26) | 2/2 | `██████████` 100% |
 | Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27) | 5/5 | `██████████` 100% |
 | Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 10/10 | `██████████` 100% |
@@ -60,7 +60,7 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 - [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.7.1, 0.8.0, 0.9.0, 0.10.0, 0.11.0, 0.12.0, 0.13.0, 0.14.0, 0.15.0, 0.16.0, 0.17.0, 0.18.0, 0.19.0, 0.20.0, 0.21.0, 0.22.0 e 0.23.0
 - [x] Cópia do backup fora da VPS no Cloudflare R2: envio diário, conferência byte a byte e restauração testada (2026-12-23)
 - [x] Cabeçalho Content-Security-Policy (publicado na 0.22.0 em 2026-12-23; sem nonce, que não combina com a forma como as páginas são montadas)
-- [ ] Monitoramento de espaço, erros e disponibilidade (spec 0010 aprovada pelo dono em 2026-12-23; disco, memória e carga já avisados pelos scripts dele)
+- [x] Monitoramento de espaço, erros e disponibilidade (spec 0010, instalado na VPS em 2026-12-23; disco, memória e carga seguem nos scripts do dono; queda da máquina inteira ainda depende de um vigia externo)
 
 ## Fase 2.5: ajustes depois do teste do dono (2026-11-26)
 

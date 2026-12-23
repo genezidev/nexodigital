@@ -29,7 +29,9 @@ Nunca escreva valor de senha, chave ou token aqui: só onde fica guardado e quem
 | A cada três meses | `restaurar-teste.sh` na VPS; acessos revisados |
 | Antes de vencer | Certificado do Nexo expira em 2027-02-23 (renovação automática ainda sem prova) |
 
-Backup fora da VPS (Cloudflare R2, bucket `nexo-backups`, configurado em 2026-12-23): às 03:55, `/opt/nexo/enviar-backup-r2.sh` envia o backup das 03:40, baixa de volta e compara; registro em `/opt/backups/nexo/r2.log`. A chave (só esse bucket) fica em `/opt/nexo/segredos/r2.env`. Nada é apagado no R2. Fontes: `deploy/enviar-backup-r2.sh` e `deploy/ligar-backup-r2.sh`.
+Backup fora da VPS (Cloudflare R2, bucket `nexo-backups`, configurado em 2026-12-23): às 03:55, `/opt/nexo/enviar-backup-r2.sh` envia o backup das 03:40, baixa de volta e compara; registro em `/opt/backups/nexo/r2.log`. A chave (só esse bucket) fica em `/opt/nexo/segredos/r2.env`. Uma regra do próprio R2 (`apagar-apos-90-dias`, criada em 2026-12-23) apaga cópias com mais de 90 dias. Fontes: `deploy/enviar-backup-r2.sh` e `deploy/ligar-backup-r2.sh`.
+Monitor (spec 0010, ligado em 2026-12-23): `/opt/nexo/monitor-nexo.sh` a cada 5 minutos, aviso no Telegram do dono; registro em `/opt/backups/nexo/monitor.log`. `--simular` mostra o que ele vê, `--teste` envia uma mensagem. Para desligar, remover a linha do cron. Ele roda na própria VPS: se a máquina inteira cair, não avisa.
+
 Para restaurar numa VPS perdida: baixar o `.dump` mais novo pelo painel do Cloudflare e usar `pg_restore`, criando antes o papel `nexo_app`.
 
 ## Incidente

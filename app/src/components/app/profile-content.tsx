@@ -1,8 +1,11 @@
+import { Download } from "lucide-react";
+import Link from "next/link";
 import { EmailPreferencesForm } from "@/components/app/email-preferences-form";
 import { InstallApp } from "@/components/app/install-app";
 import { PushToggle } from "@/components/app/push-toggle";
 import { ChangeNameForm, ChangePasswordForm, ThemeChooser } from "@/components/app/profile-forms";
 import type { ThemeChoice } from "@/components/app/theme";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 // Conteudo do perfil, compartilhado por /portal/profile e /admin/profile. So dados da PROPRIA pessoa (sessao).
@@ -73,6 +76,25 @@ export function ProfileContent({
           <EmailPreferencesForm initial={emailPrefs} available={emailAvailable} />
         </CardContent>
       </Card>
+      {push ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Seus dados pessoais</CardTitle>
+            <CardDescription>
+              Baixe uma cópia do que o Nexo guarda sobre você. Veja também o{" "}
+              <Link className="underline underline-offset-4" href="/privacidade">
+                aviso de privacidade
+              </Link>
+              .
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <a className={buttonVariants({ variant: "outline" })} href="/api/me/export" download>
+              <Download aria-hidden="true" /> Baixar meus dados
+            </a>
+          </CardContent>
+        </Card>
+      ) : null}
       <Card>
         <CardHeader>
           <CardTitle>Tema</CardTitle>

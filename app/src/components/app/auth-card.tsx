@@ -1,4 +1,5 @@
 import { Lock } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/app/brand";
 import { PublicThemeToggle } from "@/components/app/public-theme-toggle";
@@ -70,6 +71,11 @@ export function AuthCard({
               <Lock className="size-4" aria-hidden="true" /> Acesso exclusivo por convite
             </p>
           ) : null}
+          <p className="text-center text-sm">
+            <Link className="text-muted-foreground underline underline-offset-4" href="/privacidade">
+              Privacidade dos seus dados
+            </Link>
+          </p>
         </div>
         {/* Depois do formulario no DOM: o primeiro Tab vai para o campo de e-mail; visualmente fica no canto. */}
         <PublicThemeToggle className="absolute top-4 right-4" />
