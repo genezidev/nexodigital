@@ -10,8 +10,8 @@
 - Design: design/DESIGN.md preenchido com os tokens da especificação
 - App: pasta `app/` (Next.js 16.4.6, React 19.3.0, Prisma 7.10.1 + @prisma/adapter-pg 7.10.1 + pg 8.23.1, Better Auth 1.7.27, Zod 4.6.7, Vitest 4.1.12, tsx 4.23.15, dotenv 18.0.10), versões fixas. Vitest 5.1.1 deu conflito com @types/node 20.
 
-## 0.23.0 preparada, falta publicar (2026-12-23)
-- Lista compacta no banco de ideias e video liberado na previa. Pacote em `.deploy-tmp/nexo-app-0.23.0.tar.gz`, testado com atualizacao e volta (`releases/0.23.0.md`). Proximo: dono publicar.
+## 0.23.0 publicada (2026-12-23)
+- Lista compacta no banco de ideias e video liberado na previa. Pacote em `.deploy-tmp/nexo-app-0.23.0.tar.gz`, testado com atualizacao e volta (`releases/0.23.0.md`). Publicada: healthy, login 200, drain sem erro. Falta o dono conferir a lista do banco de ideias e um Reel na previa.
 
 ## 0.22.0 publicada (2026-12-23)
 - Cabecalho Content-Security-Policy. Pacote em `.deploy-tmp/nexo-app-0.22.0.tar.gz`, testado com atualizacao e volta (`releases/0.22.0.md`). Publicada: healthy, login 200, CSP presente, drain sem erro. Falta o dono conferir a previa do Instagram no banco de ideias.
