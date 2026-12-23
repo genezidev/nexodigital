@@ -323,7 +323,7 @@ function receiptNumber(year: number | null, seq: number | null): string | null {
 
 // ---------- Leitura (agencia e dono) ----------
 
-export async function loadInvoices(db: Db, ctx: TenantContext, q: { page: number; pageSize: number; status?: InvoiceStatus }) {
+export async function loadInvoices(db: Db, ctx: TenantContext, q: { page: number; pageSize: number; status?: InvoiceStatus; q?: string; from?: string; to?: string }) {
   assertCan(ctx, "finance:read");
   return withTenant(db, ctx, async (s) => {
     const { items, total } = await pageInvoices(s, q);

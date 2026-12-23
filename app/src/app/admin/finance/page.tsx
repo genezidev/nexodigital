@@ -1,5 +1,7 @@
-import { Wallet } from "lucide-react";
+import { Wallet, Search } from "lucide-react";
 import type { Metadata } from "next";
+import { ListToolbar, keptParams } from "@/components/app/list-toolbar";
+import { parseListParams } from "@/lib/list-view";
 import Link from "next/link";
 import { ClientScopeBar, NoClientSelected } from "@/components/app/client-scope-bar";
 import { guarded } from "@/components/app/page-error";
@@ -13,7 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { adminHref } from "@/lib/admin-links";
 import { formatCents } from "@/lib/formatting/money";
-import { competenceLabel, formatDay } from "@/lib/labels";
+import { competenceLabel, formatDay, todayIsoIn } from "@/lib/labels";
 import { can } from "@/server/authorization/permissions";
 import { getDb } from "@/server/db/client";
 import { loadAdminScope, one, type SearchParams } from "@/server/page-data";
@@ -27,14 +29,15 @@ const PAGE_SIZE = 20;
 // Financeiro do cliente escolhido (agencia). Quem nao tem finance:read neste cliente (STAFF sem concessao) recebe a tela
 // de acesso negado: o servico e o banco repetem a recusa; esta tela nunca e a unica barreira.
 export default async function FinancePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const sp = await searchParams;
+  const filters = parseListParams((k) => one(sp, k));
   const loaded = await guarded("/admin", async () => {
-    const sp = await searchParams;
     const scope = await loadAdminScope(sp);
     if (!scope.selected) return { scope, denied: false, list: null, subs: [], canManage: false, page: 1, overview: scope.isAdmin ? await loadFinanceOverview(getDb(), scope.actor) : (null as FinanceOverview | null) };
     const ctx = scope.selected.ctx;
     if (!can(ctx, "finance:read")) return { scope, denied: true, list: null, subs: [], canManage: false, page: 1, overview: null as FinanceOverview | null };
     const page = Math.min(Math.max(Number(one(sp, "page")) || 1, 1), 100_000);
-    const list = await loadInvoices(getDb(), ctx, { page, pageSize: PAGE_SIZE });
+    const list = await loadInvoices(getDb(), ctx, { page, pageSize: PAGE_SIZE, q: filters.q, from: filters.period.from, to: filters.period.to });
     const canManage = can(ctx, "finance:manage");
     const subs = canManage ? (await pageSubscriptionsFor(getDb(), ctx, { page: 1, pageSize: 50, dir: "desc" })).items.filter((s) => s.status === "ATIVA").map((s) => ({ id: s.id, planName: s.planName })) : [];
     return { scope, denied: false, list, subs, canManage, page, overview: null as FinanceOverview | null };
@@ -111,7 +114,10 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
         }
       />
       <ClientScopeBar action="/admin/finance" clients={scope.clients} selectedId={sel.id} />
-      {list.items.length === 0 ? (
+      <ListToolbar basePath="/admin/finance" list={filters} clientId={sel.id} today={todayIsoIn(sel.timezone, new Date())} views={false} searchLabel="Buscar cobrança" />
+      {list.items.length === 0 && (filters.q || filters.period.mode !== "tudo") ? (
+        <EmptyState icon={Search} title="Nada encontrado" description="Nada corresponde à busca ou ao período escolhido." />
+      ) : list.items.length === 0 ? (
         <EmptyState icon={Wallet} title="Nenhuma cobrança ainda" description={canManage ? "Crie uma cobrança avulsa ou gere a mensalidade da assinatura." : "Quando houver cobranças deste cliente, elas aparecem aqui."} />
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
@@ -155,7 +161,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
           </Table>
         </div>
       )}
-      <Pagination basePath="/admin/finance" page={page} pageSize={PAGE_SIZE} total={list.total} params={{ client: sel.id }} />
+      <Pagination basePath="/admin/finance" page={page} pageSize={PAGE_SIZE} total={list.total} q={filters.q} params={keptParams(filters, sel.id)} />
     </>
   );
 }

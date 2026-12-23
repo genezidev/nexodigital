@@ -1,5 +1,8 @@
 import { ScrollText } from "lucide-react";
 import type { Metadata } from "next";
+import { PeriodFilter } from "@/components/app/list-toolbar";
+import { todayIsoIn } from "@/lib/labels";
+import { parsePeriod } from "@/lib/period";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
 import { Pagination } from "@/components/app/pagination";
@@ -16,10 +19,12 @@ export const metadata: Metadata = { title: "Auditoria" };
 
 // Auditoria entre clientes: so ADMIN. O diff nunca e exibido nem consultado aqui.
 export default async function AuditPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const period = parsePeriod((k) => (Array.isArray(params[k]) ? params[k][0] : params[k]));
   const loaded = await guarded("/admin", async () => {
     const actor = await requireAdminPageActor();
-    const { page, pageSize } = parsePageParams(await searchParams, { pageSize: 25 });
-    const result = await getAuditPageForAdmin(getDb(), actor, { page, pageSize });
+    const { page, pageSize } = parsePageParams(params, { pageSize: 25 });
+    const result = await getAuditPageForAdmin(getDb(), actor, { page, pageSize, from: period.from, to: period.to });
 
     return { result };
   });
@@ -29,7 +34,10 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader crumbs={[{ label: "Painel", href: "/admin" }, { label: "Auditoria" }]} title="Auditoria" description="Registro de ações sensíveis, do mais recente para o mais antigo." />
-      {result.total === 0 ? (
+      <PeriodFilter basePath="/admin/audit" period={period} today={todayIsoIn("America/Maceio", new Date())} />
+      {result.total === 0 && period.mode !== "tudo" ? (
+        <EmptyState icon={ScrollText} title="Nada neste período" description="Nenhuma ação registrada no período escolhido." />
+      ) : result.total === 0 ? (
         <EmptyState icon={ScrollText} title="Nenhum registro ainda" description="As ações de administração (criar cliente, convidar, bloquear) aparecem aqui." />
       ) : (
         <>
@@ -65,7 +73,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
               </TableBody>
             </Table>
           </div>
-          <Pagination basePath="/admin/audit" page={result.page} pageSize={result.pageSize} total={result.total} />
+          <Pagination basePath="/admin/audit" page={result.page} pageSize={result.pageSize} total={result.total} params={{ ...period.params }} />
         </>
       )}
     </>

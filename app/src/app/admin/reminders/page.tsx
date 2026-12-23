@@ -1,5 +1,10 @@
-import { BellRing } from "lucide-react";
+import { BellRing, Search } from "lucide-react";
 import type { Metadata } from "next";
+import { ListToolbar, keptParams } from "@/components/app/list-toolbar";
+import { Pagination } from "@/components/app/pagination";
+import { LIST_PAGE_SIZE, gridClass, matchesText, parseListParams, slicePage } from "@/lib/list-view";
+import { inPeriod } from "@/lib/period";
+import { todayIsoIn } from "@/lib/labels";
 import { ClientScopeBar, NoClientSelected } from "@/components/app/client-scope-bar";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
@@ -13,7 +18,7 @@ import { can } from "@/server/authorization/permissions";
 import { getDb } from "@/server/db/client";
 import { formatMeetingWhen } from "@/server/domain/meeting-state";
 import { AUDIENCE_LABEL, REMINDER_STATUS_LABEL, REPEAT_LABEL, TARGET_LABEL, type ReminderAudience, type ReminderRepeat, type ReminderStatus, type ReminderTarget } from "@/server/domain/reminder-schedule";
-import { loadAdminScope, type SearchParams } from "@/server/page-data";
+import { loadAdminScope, one, type SearchParams } from "@/server/page-data";
 import { listReminders, reminderDeliveries } from "@/server/services/reminders";
 
 export const metadata: Metadata = { title: "Lembretes" };
@@ -21,8 +26,10 @@ export const metadata: Metadata = { title: "Lembretes" };
 const DESCRIPTION = "Avisos agendados para o cliente lembrar do que precisa fazer.";
 
 export default async function AdminRemindersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = await searchParams;
+  const list = parseListParams((k) => one(params, k));
   const loaded = await guarded("/admin", async () => {
-    const scope = await loadAdminScope(await searchParams);
+    const scope = await loadAdminScope(params);
     if (!scope.selected) return { scope, items: null, deliveries: null, canWrite: false };
     const ctx = scope.selected.ctx;
     const items = await listReminders(getDb(), ctx);
@@ -43,15 +50,24 @@ export default async function AdminRemindersPage({ searchParams }: { searchParam
       </>
     );
   }
+  const filtered = items.filter((r) => {
+    const when = r.nextRunAt ?? r.lastSentAt;
+    return inPeriod(list.period, when ? todayIsoIn(r.timezone, when) : null) && matchesText(list.q, r.title, r.message);
+  });
+  const paged = slicePage(filtered, list.page, LIST_PAGE_SIZE);
   return (
     <>
       <PageHeader crumbs={crumbs} title="Lembretes" description={sel.name} actions={canWrite ? <NewReminderDialog clientId={sel.id} timezone={sel.timezone} /> : undefined} />
       <ClientScopeBar action="/admin/reminders" clients={scope.clients} selectedId={sel.id} />
-      {items.length === 0 ? (
+      {items.length > 0 ? <ListToolbar basePath="/admin/reminders" list={list} clientId={sel.id} today={todayIsoIn(sel.timezone, new Date())} /> : null}
+      {items.length > 0 && filtered.length === 0 ? (
+        <EmptyState icon={Search} title="Nada encontrado" description="Nada corresponde à busca ou ao período escolhido." />
+      ) : items.length === 0 ? (
         <EmptyState icon={BellRing} title="Nenhum lembrete agendado" description="Agende um aviso com data e hora. Ele chega no sino, por e-mail e no aparelho de quem ativou as notificações." />
       ) : (
-        <ul className="grid grid-cols-[minmax(0,1fr)] gap-4">
-          {items.map((r) => (
+        <>
+        <ul className={gridClass(list.view)}>
+          {paged.items.map((r) => (
             <li key={r.id}>
               <Card data-testid="reminder">
                 <CardHeader>
@@ -100,6 +116,8 @@ export default async function AdminRemindersPage({ searchParams }: { searchParam
             </li>
           ))}
         </ul>
+        <Pagination basePath="/admin/reminders" page={paged.page} pageSize={LIST_PAGE_SIZE} total={paged.total} q={list.q} params={keptParams(list, sel.id)} />
+        </>
       )}
     </>
   );

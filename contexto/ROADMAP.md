@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 87% feito · 13% falta** (91 de 105 itens)
+**Andamento do projeto: 89% feito · 11% falta** (93 de 105 itens)
 
-`██████████████████████████░░░░` 87%
+`███████████████████████████░░░` 89%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -16,7 +16,7 @@
 | Fase 3: financeiro, contratos e relatórios (2026-11-26 e 27) | 5/5 | `██████████` 100% |
 | Fase 4: indicadores, links, melhorias, reuniões, painéis e e-mail (2026-11-26 a 12-01) | 10/11 | `█████████░` 91% |
 | Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 24/26 | `█████████░` 92% |
-| Fase 4.6: melhorias do teste completo (pedidos de 2026-12-05, spec 0011) | 12/16 | `████████░░` 75% |
+| Fase 4.6: melhorias do teste completo (pedidos de 2026-12-05, spec 0011) | 14/16 | `█████████░` 88% |
 | Fase 4.7: melhorias pedidas em 2026-12-21 (spec 0012; antes dos lotes 4 e 5 da 4.6) | 12/12 | `██████████` 100% |
 | Fase 5: segurança final, testes críticos, backups e acesso piloto | 5/8 | `██████░░░░` 62% |
 
@@ -149,8 +149,8 @@ Lote 3, simplificar:
 - [x] Central de links: saiu do menu da agência e do portal (dados guardados) (construído e verificado em 2026-12-21; publicado na 0.17.0 em 2026-12-21)
 
 Lote 4, organização:
-- [ ] Varredura das listas: busca, paginação e visão em lista ou grade
-- [ ] Filtro por período nos indicadores (agência e cliente) e nas telas com data
+- [x] Varredura das listas: busca, paginação e visão em lista ou grade (construído em 2026-12-22; ainda não publicado, vai na 0.21.0)
+- [x] Filtro por período nos indicadores (agência e cliente) e nas telas com data (construído em 2026-12-22; ainda não publicado, vai na 0.21.0)
 
 Lote 5, assinatura:
 - [ ] Assinatura de contrato pelo cliente com validade no Brasil

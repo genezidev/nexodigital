@@ -343,8 +343,6 @@ export async function loadMetrics(db: Db, ctx: TenantContext, opts: { from?: str
       where: {
         clientId: ctx.clientId,
         ...(agency ? { isCurrent: true } : {}),
-        ...(opts.from ? { periodEnd: { gte: day(opts.from) } } : {}),
-        ...(opts.to ? { periodStart: { lte: day(opts.to) } } : {}),
       },
       orderBy: [{ periodEnd: "desc" }, { revision: "desc" }],
       take: 2000,
@@ -367,9 +365,13 @@ export async function loadMetrics(db: Db, ctx: TenantContext, opts: { from?: str
       out = out.map((r) => ({ ...r, history: byKey.get(rowKey(r)) }));
     }
     const accounts = await s.tx.socialAccount.findMany({ where: { clientId: ctx.clientId }, select: { id: true, network: true, handle: true, active: true } });
-    const cards: MetricCard[] = buildCards(out.map(toPoint));
+    // O periodo filtra o que aparece; a comparacao do cartao ainda enxerga o periodo anterior a ele.
+    const pendingPublish = agency ? out.filter((r) => !r.published).length : 0;
+    const cards: MetricCard[] = buildCards(out.filter((r) => !opts.to || r.periodStart <= opts.to).map(toPoint)).filter((c) => !opts.from || c.current.periodEnd >= opts.from);
+    const any = out.length > 0;
+    out = out.filter((r) => (!opts.from || r.periodEnd >= opts.from) && (!opts.to || r.periodStart <= opts.to));
     const lastPublished = agency ? null : (rows.map((r) => r.publishedAt).filter((d): d is Date => d !== null).sort((a, b) => b.getTime() - a.getTime())[0] ?? null);
-    return { rows: out, cards, accounts, updatedAt: lastPublished ? lastPublished.toISOString() : null, pendingPublish: agency ? out.filter((r) => !r.published).length : 0 };
+    return { rows: out, cards, accounts, updatedAt: lastPublished ? lastPublished.toISOString() : null, pendingPublish, any };
   });
 }
 

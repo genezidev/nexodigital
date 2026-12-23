@@ -1,5 +1,10 @@
-import { FileBarChart } from "lucide-react";
+import { FileBarChart, Search } from "lucide-react";
 import type { Metadata } from "next";
+import { ListToolbar, keptParams } from "@/components/app/list-toolbar";
+import { Pagination } from "@/components/app/pagination";
+import { LIST_PAGE_SIZE, gridClass, matchesText, parseListParams, slicePage } from "@/lib/list-view";
+import { inPeriod } from "@/lib/period";
+import { todayIsoIn } from "@/lib/labels";
 import { ClientScopeBar, NoClientSelected } from "@/components/app/client-scope-bar";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
@@ -8,14 +13,16 @@ import { EditReportDraftDialog, NewReportDialog, NewReportVersionButton, Publish
 import { ReportCard } from "@/components/fase3/report-card";
 import { can } from "@/server/authorization/permissions";
 import { getDb } from "@/server/db/client";
-import { loadAdminScope, type SearchParams } from "@/server/page-data";
+import { loadAdminScope, one, type SearchParams } from "@/server/page-data";
 import { listReports } from "@/server/services/reports";
 
 export const metadata: Metadata = { title: "Relatórios" };
 
 export default async function AdminReportsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = await searchParams;
+  const list = parseListParams((k) => one(params, k));
   const loaded = await guarded("/admin", async () => {
-    const scope = await loadAdminScope(await searchParams);
+    const scope = await loadAdminScope(params);
     if (!scope.selected) return { scope, items: null, canWrite: false, canPublish: false };
     const ctx = scope.selected.ctx;
     return { scope, items: await listReports(getDb(), ctx), canWrite: can(ctx, "report:write"), canPublish: can(ctx, "report:publish") };
@@ -33,15 +40,21 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
       </>
     );
   }
+  const filtered = items.filter((r) => inPeriod(list.period, r.current.periodStart, r.current.periodEnd) && matchesText(list.q, r.title, r.current.summary));
+  const paged = slicePage(filtered, list.page, LIST_PAGE_SIZE);
   return (
     <>
       <PageHeader crumbs={crumbs} title="Relatórios" description={sel.name} actions={canWrite ? <NewReportDialog clientId={sel.id} /> : undefined} />
       <ClientScopeBar action="/admin/reports" clients={scope.clients} selectedId={sel.id} />
-      {items.length === 0 ? (
+      {items.length > 0 ? <ListToolbar basePath="/admin/reports" list={list} clientId={sel.id} today={todayIsoIn(sel.timezone, new Date())} /> : null}
+      {items.length > 0 && filtered.length === 0 ? (
+        <EmptyState icon={Search} title="Nada encontrado" description="Nada corresponde à busca ou ao período escolhido." />
+      ) : items.length === 0 ? (
         <EmptyState icon={FileBarChart} title="Nenhum relatório ainda" description="Crie um rascunho. O cliente só vê depois que o administrador publicar." />
       ) : (
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-          {items.map((r) => (
+        <>
+        <div className={gridClass(list.view)}>
+          {paged.items.map((r) => (
             <ReportCard
               key={r.id}
               r={r}
@@ -64,6 +77,8 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
             />
           ))}
         </div>
+        <Pagination basePath="/admin/reports" page={paged.page} pageSize={LIST_PAGE_SIZE} total={paged.total} q={list.q} params={keptParams(list, sel.id)} />
+        </>
       )}
     </>
   );

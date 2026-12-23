@@ -54,12 +54,15 @@ export async function listAudit(s: Scoped, limit = 50) {
 }
 
 /** Auditoria entre clientes: so ADMIN (escopo criado por systemContextForAdmin). Nunca devolve o diff. */
-export async function listAuditPage(s: SystemScoped, query: { page: number; pageSize: number }) {
+export async function listAuditPage(s: SystemScoped, query: { page: number; pageSize: number; from?: string; to?: string }) {
   if (s.sys.reason !== "admin") throw new ForbiddenError();
   const pageSize = Math.min(Math.max(Math.trunc(query.pageSize) || 25, 1), 100);
   const page = Math.max(Math.trunc(query.page) || 1, 1);
+  // Dia no fuso padrao do produto (America/Maceio, sem horario de verao).
+  const where = query.from || query.to ? { createdAt: { ...(query.from ? { gte: new Date(`${query.from}T00:00:00-03:00`) } : {}), ...(query.to ? { lte: new Date(`${query.to}T23:59:59.999-03:00`) } : {}) } } : {};
   const [items, total] = await Promise.all([
     s.tx.auditLog.findMany({
+      where,
       select: {
         id: true,
         action: true,
@@ -73,7 +76,7 @@ export async function listAuditPage(s: SystemScoped, query: { page: number; page
       skip: (page - 1) * pageSize,
       take: pageSize,
     }),
-    s.tx.auditLog.count(),
+    s.tx.auditLog.count({ where }),
   ]);
   return { items, total, page, pageSize };
 }

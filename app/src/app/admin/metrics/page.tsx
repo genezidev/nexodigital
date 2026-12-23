@@ -1,5 +1,7 @@
 import { BarChart3, Download } from "lucide-react";
 import type { Metadata } from "next";
+import { PeriodFilter } from "@/components/app/list-toolbar";
+import { parsePeriod } from "@/lib/period";
 import { ClientScopeBar, NoClientSelected } from "@/components/app/client-scope-bar";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
@@ -10,11 +12,11 @@ import { ImportMetricsDialog, NewAccountDialog, PublishMetricsDialog, RecordMetr
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDay } from "@/lib/labels";
+import { formatDay, todayIsoIn } from "@/lib/labels";
 import { can } from "@/server/authorization/permissions";
 import { getDb } from "@/server/db/client";
 import { metricDef, ORIGIN_LABEL } from "@/server/domain/metrics";
-import { loadAdminScope, type SearchParams } from "@/server/page-data";
+import { loadAdminScope, one, type SearchParams } from "@/server/page-data";
 import { loadMetrics, NETWORK_LABEL, type Network } from "@/server/services/metrics";
 
 export const metadata: Metadata = { title: "Indicadores" };
@@ -22,11 +24,13 @@ export const metadata: Metadata = { title: "Indicadores" };
 const label = (a: { network: string; handle: string }) => `${NETWORK_LABEL[a.network as Network] ?? a.network} ${a.handle}`;
 
 export default async function AdminMetricsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = await searchParams;
+  const period = parsePeriod((k) => one(params, k));
   const loaded = await guarded("/admin", async () => {
-    const scope = await loadAdminScope(await searchParams);
+    const scope = await loadAdminScope(params);
     if (!scope.selected) return { scope, data: null, canWrite: false, canImport: false, canPublish: false };
     const ctx = scope.selected.ctx;
-    return { scope, data: await loadMetrics(getDb(), ctx), canWrite: can(ctx, "metric:write"), canImport: can(ctx, "metric:import"), canPublish: can(ctx, "metric:publish") };
+    return { scope, data: await loadMetrics(getDb(), ctx, { from: period.from, to: period.to }), canWrite: can(ctx, "metric:write"), canImport: can(ctx, "metric:import"), canPublish: can(ctx, "metric:publish") };
   });
   if (!loaded.ok) return loaded.view;
   const { scope, data, canWrite, canImport, canPublish } = loaded.data;
@@ -43,6 +47,7 @@ export default async function AdminMetricsPage({ searchParams }: { searchParams:
     );
   }
   const accounts = data.accounts.map((a) => ({ id: a.id, label: label(a), active: a.active }));
+  const range = new URLSearchParams(Object.entries({ from: period.from, to: period.to }).filter((e): e is [string, string] => !!e[1])).toString();
   const name = (id: string) => accounts.find((a) => a.id === id)?.label ?? "Canal";
   return (
     <>
@@ -54,7 +59,7 @@ export default async function AdminMetricsPage({ searchParams }: { searchParams:
         {canWrite && accounts.some((a) => a.active) ? <ImportMetricsDialog clientId={sel.id} accounts={accounts} canConfirm={canImport} /> : null}
         {canPublish ? <PublishMetricsDialog clientId={sel.id} pending={data.pendingPublish} /> : null}
         {data.rows.length > 0 ? (
-          <a className={buttonVariants({ variant: "outline" })} href={`/api/admin/clients/${sel.id}/metrics/export`} download>
+          <a className={buttonVariants({ variant: "outline" })} href={`/api/admin/clients/${sel.id}/metrics/export${range ? `?${range}` : ""}`} download>
             <Download aria-hidden="true" /> Baixar CSV
           </a>
         ) : null}
@@ -64,8 +69,11 @@ export default async function AdminMetricsPage({ searchParams }: { searchParams:
           <strong>{data.pendingPublish} número(s) ainda estão como rascunho:</strong> só você vê. O cliente só enxerga os números depois que você usar <em>Publicar para o cliente</em>.
         </p>
       ) : null}
+      {data.any ? <PeriodFilter basePath="/admin/metrics" period={period} today={todayIsoIn(sel.timezone, new Date())} keep={{ client: sel.id }} /> : null}
       {accounts.length === 0 ? (
         <EmptyState icon={BarChart3} title="Nenhum canal cadastrado" description="Cadastre o canal do cliente (por exemplo, o Instagram) para registrar ou importar números." />
+      ) : data.any && data.rows.length === 0 ? (
+        <EmptyState icon={BarChart3} title="Nenhum número neste período" description="Escolha outro mês, semana ou datas acima." />
       ) : data.rows.length === 0 ? (
         <EmptyState icon={BarChart3} title="Nenhum número ainda" description="Registre um número ou importe um CSV. O cliente só vê depois que você publicar." />
       ) : (

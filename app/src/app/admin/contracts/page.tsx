@@ -1,5 +1,10 @@
-import { FileSignature } from "lucide-react";
+import { FileSignature, Search } from "lucide-react";
 import type { Metadata } from "next";
+import { ListToolbar, keptParams } from "@/components/app/list-toolbar";
+import { Pagination } from "@/components/app/pagination";
+import { LIST_PAGE_SIZE, gridClass, matchesText, parseListParams, slicePage } from "@/lib/list-view";
+import { inPeriod } from "@/lib/period";
+import { todayIsoIn } from "@/lib/labels";
 import { ClientScopeBar, NoClientSelected } from "@/components/app/client-scope-bar";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
@@ -11,7 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDay } from "@/lib/labels";
 import { can } from "@/server/authorization/permissions";
 import { getDb } from "@/server/db/client";
-import { loadAdminScope, type SearchParams } from "@/server/page-data";
+import { loadAdminScope, one, type SearchParams } from "@/server/page-data";
 import { listContracts } from "@/server/services/contracts";
 
 export const metadata: Metadata = { title: "Contratos" };
@@ -19,8 +24,10 @@ export const metadata: Metadata = { title: "Contratos" };
 const STATUS_LABEL: Record<string, string> = { RASCUNHO: "Rascunho", ENVIADO: "Enviado", ASSINADO: "Assinado", ENCERRADO: "Encerrado" };
 
 export default async function AdminContractsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = await searchParams;
+  const list = parseListParams((k) => one(params, k));
   const loaded = await guarded("/admin", async () => {
-    const scope = await loadAdminScope(await searchParams);
+    const scope = await loadAdminScope(params);
     if (!scope.selected) return { scope, items: null, denied: false, canManage: false };
     const ctx = scope.selected.ctx;
     if (!can(ctx, "contract:read")) return { scope, items: null, denied: true, canManage: false };
@@ -40,17 +47,23 @@ export default async function AdminContractsPage({ searchParams }: { searchParam
       </>
     );
   }
+  const filtered = (items ?? []).filter((c) => inPeriod(list.period, c.startsOn, c.endsOn) && matchesText(list.q, c.title));
+  const paged = slicePage(filtered, list.page, LIST_PAGE_SIZE);
   return (
     <>
       <PageHeader crumbs={crumbs} title="Contratos" description={sel.name} actions={canManage ? <NewContractDialog clientId={sel.id} /> : undefined} />
       <ClientScopeBar action="/admin/contracts" clients={scope.clients} selectedId={sel.id} />
+      {items && items.length > 0 ? <ListToolbar basePath="/admin/contracts" list={list} clientId={sel.id} today={todayIsoIn(sel.timezone, new Date())} /> : null}
       {denied || !items ? (
         <AccessDenied homeHref="/admin" />
+      ) : items.length > 0 && filtered.length === 0 ? (
+        <EmptyState icon={Search} title="Nada encontrado" description="Nada corresponde à busca ou ao período escolhido." />
       ) : items.length === 0 ? (
         <EmptyState icon={FileSignature} title="Nenhum contrato ainda" description={canManage ? "Crie o primeiro contrato deste cliente com o link do documento." : "Quando houver contratos deste cliente, eles aparecem aqui."} />
       ) : (
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-          {items.map((c) => (
+        <>
+        <div className={gridClass(list.view)}>
+          {paged.items.map((c) => (
             <Card key={c.id}>
               <CardHeader>
                 <CardTitle className="flex flex-wrap items-center gap-2">
@@ -106,6 +119,8 @@ export default async function AdminContractsPage({ searchParams }: { searchParam
             </Card>
           ))}
         </div>
+        <Pagination basePath="/admin/contracts" page={paged.page} pageSize={LIST_PAGE_SIZE} total={paged.total} q={list.q} params={keptParams(list, sel.id)} />
+        </>
       )}
     </>
   );

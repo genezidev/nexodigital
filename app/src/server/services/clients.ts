@@ -166,7 +166,7 @@ export async function listMyClientsForActor(db: Db, userId: string) {
   return withSystemScoped(db, systemContextForSession(userId), (s) => listMyClients(s, userId));
 }
 
-export async function getAuditPageForAdmin(db: Db, actor: Actor, query: { page: number; pageSize: number }) {
+export async function getAuditPageForAdmin(db: Db, actor: Actor, query: { page: number; pageSize: number; from?: string; to?: string }) {
   assertAdmin(actor);
   const sys = await systemContextForAdmin(db, actor.userId);
   return withSystemScoped(db, sys, (s) => listAuditPage(s, query));

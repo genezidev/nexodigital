@@ -36,9 +36,14 @@ export async function findInvoiceByKey(s: Scoped, idempotencyKey: string) {
   return s.tx.invoice.findFirst({ where: { clientId: s.ctx.clientId, idempotencyKey } });
 }
 
-export async function pageInvoices(s: Scoped, q: { page: number; pageSize: number; status?: InvoiceStatus }) {
+export async function pageInvoices(s: Scoped, q: { page: number; pageSize: number; status?: InvoiceStatus; q?: string; from?: string; to?: string }) {
   assertCan(s.ctx, "finance:read");
-  const where = { clientId: s.ctx.clientId, ...(q.status ? { status: q.status } : {}) };
+  const where = {
+    clientId: s.ctx.clientId,
+    ...(q.status ? { status: q.status } : {}),
+    ...(q.q ? { description: { contains: q.q, mode: "insensitive" as const } } : {}),
+    ...(q.from || q.to ? { dueOn: { ...(q.from ? { gte: new Date(`${q.from}T00:00:00Z`) } : {}), ...(q.to ? { lte: new Date(`${q.to}T00:00:00Z`) } : {}) } } : {}),
+  };
   const [items, total] = await Promise.all([
     s.tx.invoice.findMany({ where, orderBy: [{ dueOn: "desc" }, { id: "asc" }], skip: (q.page - 1) * q.pageSize, take: q.pageSize }),
     s.tx.invoice.count({ where }),

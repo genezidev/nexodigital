@@ -1,5 +1,9 @@
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, Search } from "lucide-react";
 import type { Metadata } from "next";
+import { ListToolbar, keptParams } from "@/components/app/list-toolbar";
+import { Pagination } from "@/components/app/pagination";
+import { LIST_PAGE_SIZE, gridClass, matchesText, parseListParams, slicePage } from "@/lib/list-view";
+import { inPeriod } from "@/lib/period";
 import { ClientScopeBar, NoClientSelected } from "@/components/app/client-scope-bar";
 import { guarded } from "@/components/app/page-error";
 import { PageHeader } from "@/components/app/page-header";
@@ -11,14 +15,16 @@ import { todayIsoIn } from "@/lib/labels";
 import { can } from "@/server/authorization/permissions";
 import { getDb } from "@/server/db/client";
 import { isMeetingFrozen } from "@/server/domain/meeting-state";
-import { loadAdminScope, type SearchParams } from "@/server/page-data";
+import { loadAdminScope, one, type SearchParams } from "@/server/page-data";
 import { loadMeetings } from "@/server/services/meetings";
 
 export const metadata: Metadata = { title: "Reuniões" };
 
 export default async function AdminMeetingsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = await searchParams;
+  const list = parseListParams((k) => one(params, k));
   const loaded = await guarded("/admin", async () => {
-    const scope = await loadAdminScope(await searchParams);
+    const scope = await loadAdminScope(params);
     if (!scope.selected) return { scope, items: null, canWrite: false, canShare: false };
     const ctx = scope.selected.ctx;
     return { scope, items: await loadMeetings(getDb(), ctx), canWrite: can(ctx, "meeting:write"), canShare: can(ctx, "meeting:share") };
@@ -38,15 +44,21 @@ export default async function AdminMeetingsPage({ searchParams }: { searchParams
     );
   }
   const today = todayIsoIn(sel.timezone, new Date());
+  const filtered = items.filter((m) => inPeriod(list.period, m.localDate) && matchesText(list.q, m.title, m.agenda, m.minutes, ...m.participants));
+  const paged = slicePage(filtered, list.page, LIST_PAGE_SIZE);
   return (
     <>
       <PageHeader crumbs={crumbs} title="Reuniões" description={sel.name} actions={canWrite ? <NewMeetingDialog clientId={sel.id} timezone={sel.timezone} /> : undefined} />
       <ClientScopeBar action="/admin/meetings" clients={scope.clients} selectedId={sel.id} />
-      {items.length === 0 ? (
+      {items.length > 0 ? <ListToolbar basePath="/admin/meetings" list={list} clientId={sel.id} today={today} /> : null}
+      {items.length > 0 && filtered.length === 0 ? (
+        <EmptyState icon={Search} title="Nada encontrado" description="Nada corresponde à busca ou ao período escolhido." />
+      ) : items.length === 0 ? (
         <EmptyState icon={CalendarClock} title="Nenhuma reunião registrada" description="Agende a reunião, registre a ata, as decisões e as tarefas. O cliente só vê o que o administrador compartilhar." />
       ) : (
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-          {items.map((m) => (
+        <>
+        <div className={gridClass(list.view)}>
+          {paged.items.map((m) => (
             <MeetingCard
               key={m.id}
               m={m}
@@ -70,6 +82,8 @@ export default async function AdminMeetingsPage({ searchParams }: { searchParams
             />
           ))}
         </div>
+        <Pagination basePath="/admin/meetings" page={paged.page} pageSize={LIST_PAGE_SIZE} total={paged.total} q={list.q} params={keptParams(list, sel.id)} />
+        </>
       )}
     </>
   );

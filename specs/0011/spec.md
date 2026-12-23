@@ -67,6 +67,14 @@ Excluir lembrete, reunião, melhoria, número de indicador, página e botão de 
 1. Varredura de todas as listas: busca, paginação e escolha entre lista e grade onde fizer sentido.
 2. Filtro por período (mês, semana ou datas) nos indicadores, para agência e cliente, e nas outras telas com data.
 
+**Critérios do lote 4 (o dono mandou começar em 2026-12-22; detalhes definidos pelo agente, a confirmar no teste):**
+1. Reuniões, relatórios, contratos e lembretes (agência e portal, onde existem): busca sem diferenciar acento, período, 12 por página e lista ou grade. Melhorias: busca, páginas e grade, com o ciclo de antes no lugar do período.
+2. Financeiro: busca pela descrição e período pelo vencimento, no banco, mantendo as 20 por página. Auditoria: período.
+3. Indicadores (agência e cliente): período; o cartão continua comparando com o período anterior, mesmo fora do filtro, e o CSV baixa o que está filtrado.
+4. Período: atalhos de semana e mês, escolha do mês e datas livres, na URL (funciona sem JavaScript); valor inválido é ignorado.
+5. O período e a busca nunca mostram nada que a pessoa já não via: filtram o que o serviço (com RLS) devolveu.
+6. Fora deste lote, porque já tinham busca ou filtro: conteúdos, roteiros, clientes, Meus posts, banco de ideias, aprovações e calendário.
+
 ### Lote 5: assinatura de contrato
 Assinatura pelo cliente com validade no Brasil e cadastro da assinatura da pessoa. Depende de decisão e de pesquisa antes da construção. Contratos hoje são links externos e o envio de arquivos está desligado em produção; uma imagem de assinatura, sozinha, não garante validade. A validade jurídica deve ser confirmada com um advogado.
 
