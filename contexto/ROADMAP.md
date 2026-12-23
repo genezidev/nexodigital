@@ -175,8 +175,8 @@ Entrega C, Meus posts:
 - [x] Meus posts no painel da agência, escolhendo o cliente (publicado na 0.19.0 em 2026-12-22)
 
 Entrega D, banco de ideias:
-- [x] Cadastro de referências por link, pela agência, pelo responsável e pelo colaborador do cliente, com formato e ciclo (construído em 2026-12-22; ainda não publicado, vai na 0.20.0)
-- [x] Prévia em pop-up, filtros e marcar como usada (sem repetir link) (construído em 2026-12-22; ainda não publicado, vai na 0.20.0)
+- [x] Cadastro de referências por link, pela agência, pelo responsável e pelo colaborador do cliente, com formato e ciclo (publicado na 0.20.0, 2026-12-22)
+- [x] Prévia em pop-up, filtros e marcar como usada (sem repetir link) (publicado na 0.20.0, 2026-12-22)
 
 ## Fase 5: segurança final, testes críticos, backups e acesso piloto
 
