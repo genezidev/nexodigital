@@ -1,6 +1,6 @@
 # LGPD: aviso de privacidade, cópia dos próprios dados e guarda
 
-Estado: em construção em 2026-12-23, pedido pelo dono ("fazer de acordo com a lei brasileira"). Controlador: Nexo Digital (CNPJ na página). Prazos de guarda aprovados pelo dono; texto ainda sem revisão de advogado.
+Estado: publicada na 0.24.0 em 2026-12-23, pedido pelo dono ("fazer de acordo com a lei brasileira"). Controlador: Nexo Digital (CNPJ na página). Prazos de guarda aprovados pelo dono; texto ainda sem revisão de advogado.
 
 ## Entrega
 - Página pública `/privacidade`, com link nas telas de entrada e no perfil.
@@ -13,7 +13,7 @@ Chegam pelo contato do aviso; responder em até 15 dias. Confirmar a identidade 
 ## Antes de publicar
 - [x] Dono aprovar os prazos (contrato ativo; 5 anos para financeiro e contratos; 14 dias no servidor e 90 dias no R2). Aprovado em 2026-12-23.
 - [x] Regra no R2 que apaga cópias com mais de 90 dias (criada em 2026-12-23).
-- [ ] Dono preencher `PRIVACY_EMAIL` na VPS.
+- [x] Dono preencher `PRIVACY_EMAIL` na VPS.
 
 ## Incidente com dados
 Conter (tirar acesso, trocar segredos), anotar o que vazou e quando, avisar o dono, e comunicar a ANPD e as pessoas afetadas quando houver risco ou dano relevante.

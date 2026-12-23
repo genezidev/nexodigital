@@ -2,9 +2,9 @@
 
 <!-- BARRA:INICIO (gerado por scripts/atualizar-roadmap.py; não edite à mão) -->
 
-**Andamento do projeto: 96% feito · 4% falta** (100 de 104 itens)
+**Andamento do projeto: 97% feito · 3% falta** (101 de 104 itens)
 
-`█████████████████████████████░` 96%
+`█████████████████████████████░` 97%
 
 | Etapa | Feito | Andamento |
 |---|---|---|
@@ -18,7 +18,7 @@
 | Fase 4.5: ajustes do teste do dono (pedidos de 2026-12-01, em andamento) | 24/26 | `█████████░` 92% |
 | Fase 4.6: melhorias do teste completo (pedidos de 2026-12-05, spec 0011) | 16/16 | `██████████` 100% |
 | Fase 4.7: melhorias pedidas em 2026-12-21 (spec 0012; antes dos lotes 4 e 5 da 4.6) | 13/13 | `██████████` 100% |
-| Fase 5: segurança final, testes críticos, backups e acesso piloto | 6/8 | `████████░░` 75% |
+| Fase 5: segurança final, testes críticos, backups e acesso piloto | 7/8 | `█████████░` 88% |
 
 <!-- BARRA:FIM -->
 
@@ -182,7 +182,7 @@ Entrega D, banco de ideias:
 - [ ] Revisão independente de segurança final (adiada pelo dono; confirmado em 2026-12-23)
 - [x] MFA para o administrador (construído em 2026-12-04, spec 0009; publicado na 0.14.0 no mesmo dia)
 - [x] Publicar o segundo fator (0.14.0) e ativar na conta do dono (publicado em 2026-12-04; ativado pelo dono em 2026-12-23)
-- [ ] LGPD: retenção, exportação e exclusão de dados
+- [x] LGPD: aviso de privacidade, prazos de guarda e cópia dos próprios dados (publicado na 0.24.0 em 2026-12-23; excluir uma pessoa só continua manual; texto sem revisão de advogado)
 - [x] Limpeza da VPS: removidas imagens e pacotes antigos (0.2.0 a 0.14.0) em 2026-12-21; disco em 24%
 - [x] Cadastro do primeiro cliente real (logo, plano, contrato anexado manualmente pelo gestor) (confirmado pelo dono em 2026-12-21)
 - [x] Acesso piloto autorizado com o primeiro cliente (confirmado pelo dono em 2026-12-21)
