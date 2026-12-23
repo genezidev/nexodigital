@@ -29,7 +29,8 @@ Nunca escreva valor de senha, chave ou token aqui: só onde fica guardado e quem
 | A cada três meses | `restaurar-teste.sh` na VPS; acessos revisados |
 | Antes de vencer | Certificado do Nexo expira em 2027-02-23 (renovação automática ainda sem prova) |
 
-Backup fora da VPS (Cloudflare R2): ainda não configurado.
+Backup fora da VPS (Cloudflare R2, bucket `nexo-backups`, configurado em 2026-12-23): às 03:55, `/opt/nexo/enviar-backup-r2.sh` envia o backup das 03:40, baixa de volta e compara; registro em `/opt/backups/nexo/r2.log`. A chave (só esse bucket) fica em `/opt/nexo/segredos/r2.env`. Nada é apagado no R2. Fontes: `deploy/enviar-backup-r2.sh` e `deploy/ligar-backup-r2.sh`.
+Para restaurar numa VPS perdida: baixar o `.dump` mais novo pelo painel do Cloudflare e usar `pg_restore`, criando antes o papel `nexo_app`.
 
 ## Incidente
 
