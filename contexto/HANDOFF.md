@@ -10,8 +10,8 @@
 - Design: design/DESIGN.md preenchido com os tokens da especificação
 - App: pasta `app/` (Next.js 16.4.6, React 19.3.0, Prisma 7.10.1 + @prisma/adapter-pg 7.10.1 + pg 8.23.1, Better Auth 1.7.27, Zod 4.6.7, Vitest 4.1.12, tsx 4.23.15, dotenv 18.0.10), versões fixas. Vitest 5.1.1 deu conflito com @types/node 20.
 
-## LGPD construida, falta aprovar e publicar (2026-12-23, spec 0013)
-- Pagina `/privacidade` e "Baixar meus dados"; teste e2e proprio passou; verificacao completa ainda nao rodou. Antes de publicar: dono aprovar prazos, regra de 90 dias no R2 e `PRIVACY_EMAIL` na VPS. Nao commitado.
+## 0.24.0 preparada (LGPD), falta publicar (2026-12-23)
+- Prazos aprovados e regra de 90 dias no R2 criada. Pacote em `.deploy-tmp/nexo-app-0.24.0.tar.gz` (`releases/0.24.0.md`). Publicar exige `PRIVACY_EMAIL` na VPS.
 
 ## Monitor ligado (2026-12-23)
 - Instalado no cron, 10 verificacoes ok na simulacao, mensagem de teste aceita pelo Telegram (dono confirmar no celular).
