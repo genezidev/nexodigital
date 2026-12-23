@@ -57,7 +57,7 @@ Fonte das fases: `contexto/ESPECIFICACAO-MESTRE.md`, seção 11.
 - [x] VPS: imagem Docker, compose, Nginx, segredos fora do Git, runbook
 - [x] HTTPS no ar em `nexo.genezi.com.br` e primeiro acesso do dono (2026-11-25)
 - [x] Backup diário do banco com restauração testada (2026-11-26)
-- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.7.1, 0.8.0, 0.9.0, 0.10.0, 0.11.0, 0.12.0, 0.13.0, 0.14.0, 0.15.0, 0.16.0, 0.17.0, 0.18.0, 0.19.0, 0.20.0, 0.21.0, 0.22.0 e 0.23.0
+- [x] Publicações com backup antes e volta marcada: 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.7.1, 0.8.0, 0.9.0, 0.10.0, 0.11.0, 0.12.0, 0.13.0, 0.14.0, 0.15.0, 0.16.0, 0.17.0, 0.18.0, 0.19.0, 0.20.0, 0.21.0, 0.22.0, 0.23.0 e 0.24.0
 - [x] Cópia do backup fora da VPS no Cloudflare R2: envio diário, conferência byte a byte e restauração testada (2026-12-23)
 - [x] Cabeçalho Content-Security-Policy (publicado na 0.22.0 em 2026-12-23; sem nonce, que não combina com a forma como as páginas são montadas)
 - [x] Monitoramento de espaço, erros e disponibilidade (spec 0010, instalado na VPS em 2026-12-23; disco, memória e carga seguem nos scripts do dono; queda da máquina inteira ainda depende de um vigia externo)
@@ -188,6 +188,14 @@ Entrega D, banco de ideias:
 - [x] Acesso piloto autorizado com o primeiro cliente (confirmado pelo dono em 2026-12-21)
 - [x] Revisão visual das telas por uma pessoa em celular e computador (confirmado pelo dono em 2026-12-21)
 
+## Conferências do dono (fora da conta do percentual)
+
+- Ler a página `/privacidade` e testar "Baixar meus dados" no perfil (0.24.0)
+- Confirmar que a mensagem de teste do monitor chegou no Telegram
+- Conferir no Cloudflare se o primeiro envio automático do backup apareceu (roda às 03:55)
+- Testar o aviso no celular e a instalação do aplicativo num aparelho de verdade
+- Decidir se apaga o token antigo do R2, que dá acesso a todos os buckets (conferir antes se outro sistema usa)
+
 ## Backlog (fora da conta do percentual)
 
 - O cliente concluir as próprias tarefas das reuniões (hoje só a agência conclui)
@@ -197,5 +205,7 @@ Entrega D, banco de ideias:
 - Participantes de reunião como contas, não só nomes
 - Menu do sino aberto tem falhas de acessibilidade anteriores (estrutura de lista dentro do menu; achado em 2026-12-03)
 - Pedido 14 da lista de 2026-12-01 chegou em branco: aguardando o dono
+- Excluir os dados de uma só pessoa pela tela (hoje é manual; LGPD, spec 0013)
+- Revisão do aviso de privacidade por advogado
 - Importar CSV real do Instagram (dispensado pelo dono em 2026-12-23: vai usar outra estratégia)
 - Cloudflare na frente do site (proxy) com HTTPS ponta a ponta (dono não quer agora, 2026-12-23)
