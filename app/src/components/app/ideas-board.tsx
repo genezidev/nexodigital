@@ -96,26 +96,31 @@ export function IdeasBoard({
             {items.map((i) => {
               const embed = instagramEmbedUrl(i.url);
               return (
-                <li key={i.id} data-testid="idea-card" className={cards ? "flex h-full flex-col justify-between gap-3 rounded-xl border bg-card p-4" : "flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between"}>
+                <li key={i.id} data-testid="idea-card" className={cards ? "flex h-full flex-col justify-between gap-3 rounded-xl border bg-card p-4" : "flex flex-col gap-2 px-4 py-3"}>
+                  {/* Na lista o texto ocupa a linha toda e e cortado: o completo aparece nos cards e ao editar. */}
                   <div className="flex min-w-0 flex-col gap-1">
-                    <div className="flex flex-wrap gap-2">
-                      <Badge variant={i.used ? "outline" : "warning"}>{i.used ? "Usada" : "Disponível"}</Badge>
-                      <Badge variant="outline">{IDEA_FORMAT_LABEL[i.format]}</Badge>
+                    <div className={cards ? "flex flex-col gap-1" : "flex min-w-0 flex-wrap items-center gap-2"}>
+                      <div className="flex flex-wrap gap-2">
+                        <Badge variant={i.used ? "outline" : "warning"}>{i.used ? "Usada" : "Disponível"}</Badge>
+                        <Badge variant="outline">{IDEA_FORMAT_LABEL[i.format]}</Badge>
+                      </div>
+                      <h2 className={cards ? "font-semibold break-words" : "line-clamp-1 min-w-[12rem] flex-1 font-semibold [overflow-wrap:anywhere]"} title={cards ? undefined : i.title}>
+                        {i.title}
+                      </h2>
                     </div>
-                    <h2 className="font-semibold break-words">{i.title}</h2>
                     <p className="text-sm text-muted-foreground">
                       {i.mine ? "Cadastrada por você" : i.byAgency ? "Cadastrada pela agência" : "Cadastrada pelo cliente"}
                       {i.cycleId && cycleName.has(i.cycleId) ? ` · ${cycleName.get(i.cycleId)}` : ""}
+                      {i.contentId ? (
+                        <>
+                          {" · Virou a peça "}
+                          <Link className="underline underline-offset-4" href={clientId ? `/admin/contents/${i.contentId}?client=${clientId}` : `/portal/contents/${i.contentId}`}>
+                            {i.contentTitle}
+                          </Link>
+                        </>
+                      ) : null}
                     </p>
-                    {i.note ? <p className="text-sm break-words whitespace-pre-line">{i.note}</p> : null}
-                    {i.contentId ? (
-                      <p className="text-sm">
-                        Virou a peça{" "}
-                        <Link className="underline underline-offset-4" href={clientId ? `/admin/contents/${i.contentId}?client=${clientId}` : `/portal/contents/${i.contentId}`}>
-                          {i.contentTitle}
-                        </Link>
-                      </p>
-                    ) : null}
+                    {i.note ? <p className={cards ? "text-sm break-words whitespace-pre-line" : "line-clamp-1 text-sm [overflow-wrap:anywhere] text-muted-foreground"}>{i.note}</p> : null}
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <span className="mr-1 text-sm">

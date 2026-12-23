@@ -28,6 +28,7 @@ function Frame({ src, title }: { src: string; title: string }) {
       src={src}
       title={`Prévia no Instagram: ${title}`}
       sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
       referrerPolicy="strict-origin-when-cross-origin"
       className="-mx-4 w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] shrink-0 border-y bg-white sm:mx-0 sm:w-full sm:max-w-full sm:rounded-lg sm:border-x"
       style={{ height }}
