@@ -1,6 +1,6 @@
 # Monitoramento do Nexo com aviso no Telegram (fase de infraestrutura)
 
-Estado: proposta de 2026-12-04, aguardando aprovação do dono. Origem: item "Monitoramento de espaço, erros e disponibilidade" do roadmap.
+Estado: aprovada pelo dono em 2026-12-23 (acrescentada a conferência da cópia no R2). Proposta de 2026-12-04. Origem: item "Monitoramento de espaço, erros e disponibilidade" do roadmap.
 
 ## O que já existe na VPS (leitura de 2026-12-04, feita pelo dono)
 
