@@ -75,7 +75,7 @@ Excluir lembrete, reunião, melhoria, número de indicador, página e botão de 
 5. O período e a busca nunca mostram nada que a pessoa já não via: filtram o que o serviço (com RLS) devolveu.
 6. Fora deste lote, porque já tinham busca ou filtro: conteúdos, roteiros, clientes, Meus posts, banco de ideias, aprovações e calendário.
 
-### Lote 5: assinatura de contrato
+### Lote 5: assinatura de contrato (decidido em 2026-12-22: manual pela Autentique, sem programação)
 Assinatura pelo cliente com validade no Brasil e cadastro da assinatura da pessoa. Depende de decisão e de pesquisa antes da construção. Contratos hoje são links externos e o envio de arquivos está desligado em produção; uma imagem de assinatura, sozinha, não garante validade. A validade jurídica deve ser confirmada com um advogado.
 
 ## Critérios verificáveis
